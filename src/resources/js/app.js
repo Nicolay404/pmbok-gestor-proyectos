@@ -40,7 +40,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+    // Reabre el diálogo cuyo formulario volvió con errores de validación.
+    document.querySelectorAll('dialog[data-open-on-load]').forEach((dialog) => {
+        if (dialog instanceof HTMLDialogElement && !dialog.open) {
+            dialog.showModal();
+        }
+    });
+
+        const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
     const sidebarNav = document.getElementById('navegacion-principal');
     if (sidebarToggle && sidebarNav) {
         sidebarToggle.addEventListener('click', () => {

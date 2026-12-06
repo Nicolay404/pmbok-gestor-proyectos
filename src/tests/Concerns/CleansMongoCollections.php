@@ -4,6 +4,7 @@ namespace Tests\Concerns;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use MongoDB\Laravel\Connection;
 
 trait CleansMongoCollections
@@ -22,5 +23,23 @@ trait CleansMongoCollections
         }
 
         RateLimiter::clear('login');
+    }
+
+    /**
+     * Limpia las colecciones de la spec 002 y de la spec 003 y simula el disco de evidencias.
+     */
+    protected function cleanSpec003Collections(): void
+    {
+        $this->cleanSpec002Collections();
+
+        /** @var Connection $connection */
+        $connection = DB::connection('mongodb');
+        $database = $connection->getDatabase();
+
+        foreach (['projects', 'deliverable_templates', 'project_statuses'] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+
+        Storage::fake('local');
     }
 }

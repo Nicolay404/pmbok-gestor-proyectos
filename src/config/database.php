@@ -36,6 +36,9 @@ return [
             'driver' => 'mongodb',
             'dsn' => env('DB_URI', 'mongodb://mongodb:27017'),
             'database' => env('DB_DATABASE', 'pmbok'),
+            // Los subdocumentos guardan su identificador como `id` (no `_id`) para que las
+            // actualizaciones atómicas con $elemMatch y el operador posicional lo encuentren (spec 003, ADR-004).
+            'rename_embedded_id_field' => false,
             'options' => [
                 'serverSelectionTimeoutMS' => 2000,
                 'connectTimeoutMS' => 2000,

@@ -1,11 +1,14 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
 
 @source '../views/**/*.blade.php';
+@source '../../app/Enums/**/*.php';
 
 /* Tokens de context/design/design-guidelines.md (secciones 4 y 5). Contrastes AA verificados allí. */
 @theme {
-    --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
     /* Base */
     --color-primario: #6d28d9;
@@ -24,6 +27,21 @@
     --color-salud-ambar-fondo: #fef3c7;
     --color-salud-rojo: #991b1b;
     --color-salud-rojo-fondo: #fee2e2;
+
+    /* Fases (carpetas pastel): el color acompaña siempre al nombre de la fase */
+    --color-fase-inicio: #5b21b6;
+    --color-fase-inicio-fondo: #ede7fe;
+    --color-fase-planificacion: #1d4ed8;
+    --color-fase-planificacion-fondo: #e3eefd;
+    --color-fase-ejecucion: #9a3412;
+    --color-fase-ejecucion-fondo: #fdece0;
+    --color-fase-seguimiento: #047857;
+    --color-fase-seguimiento-fondo: #e2f5ec;
+    --color-fase-cierre: #4b5563;
+    --color-fase-cierre-fondo: #eeeef2;
+
+    /* Estados de proyecto (insignias): tabla "Estados de proyecto" de la guía */
+    --color-estado-oscuro: #1f1b2e;
 
     --radius-contenedor: 24px;
     --radius-tarjeta: 16px;
