@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Phase;
 use App\Exceptions\Phases\PhaseException;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Project;
+use App\Models\ProjectStatusSetting;
 use App\Models\User;
+use App\Services\PortfolioQuery;
 use App\Services\ProjectService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -18,6 +22,42 @@ class ProjectController extends Controller
     public function __construct(
         private readonly ProjectService $service,
     ) {}
+
+    /**
+     * Portafolio: el Superadmin ve todos los proyectos y el gerente solo los suyos (FR-018).
+     */
+    public function index(Request $request, PortfolioQuery $query): View
+    {
+        Gate::authorize('viewAny', Project::class);
+
+        /** @var User $viewer */
+        $viewer = $request->user();
+        $result = $query->run($viewer, $request->query(), (int) $request->query('page', '1'));
+        $statuses = ProjectStatusSetting::catalog();
+
+        $phaseOptions = [];
+        foreach (Phase::ordered() as $phase) {
+            $phaseOptions[$phase->value] = ['label' => $phase->label(), 'count' => $result->counts['phase'][$phase->value] ?? 0];
+        }
+
+        $statusOptions = [];
+        foreach ($statuses as $key => $setting) {
+            $statusOptions[$key] = ['label' => $setting->label, 'count' => $result->counts['status'][$key] ?? 0];
+        }
+
+        $managerOptions = [];
+        foreach ($result->counts['manager'] as $id => $count) {
+            $managerOptions[$id] = ['label' => $result->managers->get($id)->name ?? 'Gerente eliminado', 'count' => $count];
+        }
+
+        return view('projects.index', [
+            'result' => $result,
+            'statuses' => $statuses,
+            'phaseOptions' => $phaseOptions,
+            'statusOptions' => $statusOptions,
+            'managerOptions' => $managerOptions,
+        ]);
+    }
 
     public function create(): View
     {

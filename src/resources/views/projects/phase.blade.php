@@ -22,6 +22,12 @@
                 Editar proyecto
             </a>
         @endcan
+        @can('changeStatus', $project)
+            <button type="button" data-open-dialog="dlg-status"
+                    class="inline-flex min-h-11 items-center rounded-full border border-texto-secundario bg-superficie px-4 text-sm font-medium text-texto hover:bg-fondo">
+                Cambiar estado
+            </button>
+        @endcan
         @can('retreat', $project)
             <button type="button" data-open-dialog="dlg-retreat"
                     class="inline-flex min-h-11 items-center rounded-full border border-texto-secundario bg-superficie px-4 text-sm font-medium text-texto hover:bg-fondo">
@@ -33,6 +39,15 @@
 
 @section('contenido')
     <div class="space-y-6">
+        @unless($project->status->allowsWork())
+            <p role="status" class="rounded-tarjeta border border-borde bg-superficie p-4 text-sm">
+                <strong>Proyecto {{ $statusSetting->label }}:</strong> no admite cambios de entregables ni de fase.
+                @if($project->status_reason)
+                    Motivo: {{ $project->status_reason }}
+                @endif
+            </p>
+        @endunless
+
         <section aria-labelledby="ciclo-titulo" class="rounded-tarjeta border border-borde bg-superficie p-5">
             <h2 id="ciclo-titulo" class="sr-only">Ciclo de vida</h2>
             <x-phase-stepper :project="$project" />
@@ -153,5 +168,8 @@
     @endif
     @can('retreat', $project)
         @include('projects.partials.retreat-dialog', ['project' => $project])
+    @endcan
+    @can('changeStatus', $project)
+        @include('projects.partials.status-dialog', ['project' => $project, 'statuses' => $statuses])
     @endcan
 @endsection
