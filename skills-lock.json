@@ -1,33 +1,61 @@
 {
-  "version": 2,
   "skills": {
+    "canvas-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "1866477474e694f562261008bb6a817e53f027b6347b062fbd1e2ee2eb83f20d",
+      "installMode": "copy",
+      "skillPath": "skills/canvas-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "chrome-extensions": {
-      "source": "GoogleChrome/modern-web-guidance",
       "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
-      "sourceType": "github",
+      "computedHash": "802ef1e0135ebd69e0eec533914754ba8ed0f080af86e55400de6e7fb22e6bae",
+      "installMode": "copy",
       "skillPath": "skills/chrome-extensions/SKILL.md",
-      "computedHash": "802ef1e0135ebd69e0eec533914754ba8ed0f080af86e55400de6e7fb22e6bae"
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "installMode": "copy",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "modern-web-guidance": {
-      "source": "GoogleChrome/modern-web-guidance",
       "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
-      "sourceType": "github",
+      "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002",
+      "installMode": "copy",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002"
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
     },
     "pmbok-project-management": {
-      "source": "zzafergok/skills",
       "commit": "3afb6750c9f8e6e2bab85e3a65f707b650cd5b18",
-      "sourceType": "github",
+      "computedHash": "4b0696e11e679bbe07e4dc322fb75597e327df510c37aa6813aaed93ae74f3d2",
+      "installMode": "copy",
       "skillPath": "06-product-strategy/pmbok-project-management/SKILL.md",
-      "computedHash": "4b0696e11e679bbe07e4dc322fb75597e327df510c37aa6813aaed93ae74f3d2"
+      "source": "zzafergok/skills",
+      "sourceType": "github"
     },
     "senior-architect": {
-      "source": "alirezarezvani/claude-skills",
-      "commit": "b0f2dfc1c27038155a910f7bc045d68b6e583a93",
-      "sourceType": "github",
+      "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "computedHash": "b147e81a6c240edb917368608c7d6f99e6b4cd8cfcbf4be4c0abe6cbeb467dd1",
+      "installMode": "copy",
       "skillPath": "engineering-team/skills/senior-architect/SKILL.md",
-      "computedHash": "b147e81a6c240edb917368608c7d6f99e6b4cd8cfcbf4be4c0abe6cbeb467dd1"
+      "source": "alirezarezvani/claude-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

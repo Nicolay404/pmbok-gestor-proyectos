@@ -2,3 +2,14 @@
 .env
 .env.*
 .claude/settings.local.json
+
+# Dependencias y artefactos locales
+node_modules/
+vendor/
+coverage/
+.phpunit.cache/
+
+# Estado local de Spec Kit (se versiona .specify/ salvo lo que excluye su propio .gitignore)
+.specify/feature.json
+__pycache__/
+*.pyc

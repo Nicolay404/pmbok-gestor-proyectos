@@ -1,0 +1,118 @@
+# AGENTS.md
+
+Instrucciones compartidas para **todos** los agentes de IA del equipo (Claude Code, Codex CLI, Antigravity CLI y cualquier otro compatible con `AGENTS.md`).
+
+> **Fuente única.** Codex y Antigravity leen este archivo directamente y `CLAUDE.md` solo lo importa. Toda regla nueva o cambio se escribe **aquí**. Si un agente escribe algo en `CLAUDE.md` o crea un `GEMINI.md`, `scripts/agents_sync.py` lo mueve a la sección final de este archivo para que el equipo lo revise. Detalle en [ADR-001](docs/decisions/ADR-001-flujo-multiagente.md).
+
+## 1. Proyecto
+
+Proyecto académico (UTPL, Arquitectura de Software): aplicación web para gestionar varios proyectos de desarrollo de software con el **PMBOK 7.ª edición**, con roles Superadmin (PMO) y Administrador (gerente), flujo estricto por fases, cuadros de mando integrales (CMI) y pipeline de calidad con SonarQube, Prometheus y Grafana.
+
+**Estado actual:** base de trabajo en equipo lista (Spec Kit, skills, flujo Git). Aún no hay código de la aplicación. Actualiza esta línea cuando se integre la spec 001.
+
+| Documento | Para qué |
+|---|---|
+| [`context/requirements/prompt.md`](context/requirements/prompt.md) | Enunciado del ingeniero. Es la fuente de requisitos; no se modifica. |
+| [`docs/roadmap.md`](docs/roadmap.md) | Las 12 specs, iteraciones, dependencias y prompts de `specify`. |
+| [`docs/equipo/responsables.md`](docs/equipo/responsables.md) | Quién es dueño de cada spec y su estado. |
+| [`docs/equipo/flujo-de-trabajo.md`](docs/equipo/flujo-de-trabajo.md) | Ciclo completo de una spec, de la rama al PR. |
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Principios no negociables (se genera con `speckit-constitution`). |
+| `specs/NNN-nombre/` | Artefactos de cada spec: `spec.md`, `plan.md`, `tasks.md`, etc. |
+| [`docs/decisions/`](docs/decisions/) | ADR con las decisiones de arquitectura. **ADR-002** resuelve los vacíos del enunciado (aprobaciones, KPIs, despliegue, SonarCloud, versiones, reparto). |
+| [`context/design/design-guidelines.md`](context/design/design-guidelines.md) | Dirección visual base: metáfora de carpetas, paleta morada, tokens con contraste AA, responsive y dashboard personalizable por widgets. |
+| [`docs/lecciones-aprendidas.md`](docs/lecciones-aprendidas.md) | Registro continuo de lecciones (insumo del cierre y del video). Añade una entrada en tu PR cuando aprendas algo. |
+
+## 2. Marco de referencia: PMBOK 7.ª edición
+
+Todos los entregables de gestión de proyectos siguen la **7.ª edición del PMBOK**: 12 principios, 8 dominios de desempeño (interesados, equipo, enfoque de desarrollo y ciclo de vida, planificación, trabajo del proyecto, entrega, medición, incertidumbre), modelos, métodos y artefactos, y adaptación (tailoring). No estructurar el trabajo por los 49 procesos ni las 10 áreas de conocimiento de la 6.ª edición salvo petición expresa.
+
+## 3. Stack aprobado (enunciado §6)
+
+- **Backend:** Laravel (última versión estable), MVC: Controllers delgados, Policies para autorización por proyecto, Form Requests para validación, Services para la lógica de negocio (EVM y KPIs).
+- **Frontend:** Blade con Tailwind CSS y una librería de gráficos en JavaScript para los CMI.
+- **Versiones fijadas (ADR-002 D6):** Laravel 13.x, PHP 8.4, `mongodb/laravel-mongodb` ^5.7, MongoDB 8.0.
+- **Datos:** MongoDB con `mongodb/laravel-mongodb`. Documentar qué se embebe, qué se referencia y los índices.
+- **Tests:** Pest o PHPUnit, escritos antes de la implementación. Cobertura de al menos 80 % en Services y Policies.
+- **Entorno:** Docker Compose (app, MongoDB, SonarQube, Prometheus, Grafana). Nadie necesita PHP instalado en su equipo.
+- **CI/CD:** GitHub Actions con Pint, Larastan, tests con cobertura, SonarQube con Quality Gate bloqueante y comentario automático en el PR.
+
+No añadir dependencias, capas ni tecnologías fuera de este stack sin justificarlas en el `plan.md` de la spec y en un ADR.
+
+**Comandos del proyecto:** se definirán en la spec 001. Quien la implemente debe documentar aquí cómo levantar el entorno, ejecutar tests, análisis estático y cobertura (siempre vía `docker compose`).
+
+## 4. Flujo de trabajo (Spec-Driven Development con Spec Kit)
+
+Cada spec del roadmap tiene **un responsable, una rama `NNN-nombre`, una carpeta `specs/NNN-nombre/` y uno o dos PR**. El ciclo es:
+
+1. `python scripts/spec.py iniciar NNN`: actualiza `main`, crea la rama y deja lista la carpeta de la spec. Imprime el prompt de `specify` para cada agente.
+2. `specify` → `clarify` → `plan` → `checklist` (opcional) → `tasks` → `analyze` → `implement` → `converge`.
+3. `python scripts/spec.py pre-pr`: trae lo último de `main`, verifica artefactos y sincronización de agentes, y prepara el PR.
+
+Cómo invocar los comandos de Spec Kit en cada agente:
+
+| Agente | Forma | Ejemplo |
+|---|---|---|
+| Claude Code | skill con `/` | `/speckit-specify ...` |
+| Codex CLI | skill con `$` | `$speckit-specify ...` |
+| Antigravity CLI (`agy`) | skill con `/` | `/speckit-specify ...` |
+
+Reglas para el agente durante el ciclo:
+
+- Al ejecutar `specify`, usa **siempre** el `SPECIFY_FEATURE_DIRECTORY` que imprime `scripts/spec.py` (por ejemplo `specs/004-fase-inicio`). No generes un número nuevo: los números de spec están fijados en el roadmap.
+- `spec.md` describe solo el **qué** y el **por qué**. La tecnología entra en `plan.md`.
+- No dejes marcas `[NEEDS CLARIFICATION]` abiertas antes de `plan`.
+- `tasks.md` pone los tests antes de la implementación (TDD).
+- No implementes si `analyze` reporta inconsistencias críticas.
+- Si una decisión aprobada cambia, actualiza `spec.md`, `plan.md`, `tasks.md` y el ADR afectado en el mismo PR.
+
+## 5. Reglas de Git obligatorias
+
+Estas reglas aplican a personas y agentes. El agente **debe** cumplirlas aunque nadie se lo recuerde:
+
+1. **Nunca** hacer commit ni push directo a `main`. Todo entra por Pull Request.
+2. Trabajar solo en la rama de la spec activa. No modificar `specs/` de otra persona sin acordarlo con su responsable.
+3. **Antes de abrir o actualizar un PR**, ejecutar `python scripts/spec.py pre-pr`. Esto hace `git fetch` y fusiona `origin/main` en la rama. Si hay conflictos, resolverlos, ejecutar los tests y repetir. No abrir el PR con la rama desactualizada: el CI lo rechaza.
+4. Integrar `main` con **merge** (`python scripts/spec.py actualizar`), no con rebase, y **nunca** `git push --force` en ramas compartidas.
+5. Commits pequeños con mensaje en español y prefijo: `feat(004): ...`, `fix(002): ...`, `docs(006): ...`, `test(008): ...`, `chore: ...`.
+6. No hacer commit de secretos (`.env`, tokens, contraseñas). Usar `.env.example`.
+7. La constitución (`.specify/memory/constitution.md`), `AGENTS.md` y la configuración de CI son **archivos compartidos**: cambiarlos requiere un PR propio aprobado por el equipo.
+8. Si una tarea toca archivos compartidos de la aplicación (rutas, `composer.json`, layouts, modelos base), avisar en el PR y mantener el cambio mínimo para reducir conflictos.
+
+## 6. Reglas de trabajo para agentes
+
+- Responde y documenta en **español**. Identificadores, comandos, nombres de archivos y código en inglés.
+- No inventes requisitos, datos ni decisiones de negocio. Si algo del enunciado es ambiguo, pregunta.
+- Haz preguntas de una en una durante `specify` y `clarify`.
+- Cuestiona propuestas con inconsistencias o riesgos; fundamenta tus recomendaciones.
+- No declares una tarea terminada sin ejecutar sus tests. No ocultes errores.
+- No instales, actualices ni elimines skills ni integraciones de Spec Kit por tu cuenta.
+- No edites a mano los archivos generados por Spec Kit (`.specify/scripts`, `.specify/templates`, `.claude/skills/speckit-*`, `.agents/skills/speckit-*`) ni los de skills externas.
+- No ejecutes operaciones destructivas, despliegues ni acciones con costo sin autorización explícita.
+- Para registrar una regla nueva del proyecto, edita **este** archivo, nunca `CLAUDE.md`. No crees `GEMINI.md`: Antigravity lo cargaría además de este archivo y duplicaría las reglas.
+- Redacción: no uses el guion largo (—) en documentos ni comentarios; usa comas, dos puntos o paréntesis.
+
+## 7. Skills del proyecto
+
+Instaladas con `npx skills` en `.claude/skills/` (Claude Code) y `.agents/skills/` (Codex y Antigravity). `skills-lock.json` fija origen y versión; se restauran con `npx skills install`. Detalle en [`docs/equipo/skills.md`](docs/equipo/skills.md).
+
+| Skill | Cuándo usarla |
+|---|---|
+| `speckit-*` | Ciclo SDD (constitution, specify, clarify, plan, checklist, tasks, analyze, implement, converge). |
+| `pmbok-project-management` | `specify` y `clarify` de las specs 004 a 010: entregables, terminología y dominios de PMBOK 7. |
+| `senior-architect` | `plan` de 001, 003, 008, 010 y 011: arquitectura, modelo de datos MongoDB, ADR, diagramas Mermaid. |
+| `frontend-design` | `plan` e `implement` de vistas: dirección visual, sistema de diseño, componentes Blade. Siempre junto con `context/design/design-guidelines.md`. |
+| `modern-web-guidance` | `implement` de HTML, CSS y JS del cliente: formularios, tablas, diálogos, accesibilidad, rendimiento. |
+| `canvas-design` | Piezas visuales estáticas: diagramas para el video, portada, material de presentación. |
+| `chrome-extensions` | Solo si se construye una extensión de Chrome (Manifest V3). No aplica a la app Laravel. |
+| `find-skills` | Buscar una skill nueva. Proponerla al equipo antes de instalarla. |
+
+## 8. Notas por agente
+
+- **Claude Code:** `CLAUDE.md` importa este archivo con `@AGENTS.md`. `.claude/settings.json` ejecuta `scripts/agents_sync.py` al iniciar sesión y después de cada edición.
+- **Codex CLI:** lee `AGENTS.md` de forma nativa. Las skills están en `.agents/skills/`.
+- **Antigravity CLI (`agy`):** lee `AGENTS.md` de forma nativa y las skills de `.agents/skills/`, que comparte con Codex. Reemplaza a Gemini CLI, que el equipo ya no usa. `agy inspect` muestra qué reglas y skills cargó.
+
+## 9. Pendiente de revisar
+
+<!-- agents-sync:pendiente -->
+Reglas movidas automáticamente desde `CLAUDE.md` o desde un `GEMINI.md` heredado. Revísalas en el siguiente PR: intégralas en la sección que corresponda o bórralas.

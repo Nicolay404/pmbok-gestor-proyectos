@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && (python scripts/agents_sync.py --fix --quiet || python3 scripts/agents_sync.py --fix --quiet || true)"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && (python scripts/agents_sync.py --fix --quiet || python3 scripts/agents_sync.py --fix --quiet || true)"
+          }
+        ]
+      }
+    ]
+  }
+}
