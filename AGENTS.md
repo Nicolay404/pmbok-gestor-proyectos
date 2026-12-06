@@ -78,6 +78,8 @@ Estas reglas aplican a personas y agentes. El agente **debe** cumplirlas aunque 
 7. **Sin atribución de IA:** los commits, PR, comentarios y documentos no llevan líneas como `Co-Authored-By` de un agente, "Generated with ...", enlaces de sesión ni firmas de herramientas de IA. El autor del commit es la persona responsable. (Claude Code ya lo tiene desactivado en `.claude/settings.json`; en otros agentes, revisa su configuración.)
 8. La constitución (`.specify/memory/constitution.md`), `AGENTS.md` y la configuración de CI son **archivos compartidos**: cambiarlos requiere un PR propio aprobado por el equipo.
 9. Si una tarea toca archivos compartidos de la aplicación (rutas, `composer.json`, layouts, modelos base), avisar en el PR y mantener el cambio mínimo para reducir conflictos.
+10. **Las ramas de spec se conservan:** `NNN-nombre` no se borra al fusionar su PR (no usar `--delete-branch` en ellas) y queda en origin como historial de la spec. Para retomarla se usa `python scripts/spec.py cambiar NNN`. Las ramas `chore/*` sí pueden borrarse.
+11. **PR sin revisor fijo:** no se asigna una persona concreta ni se la menciona con `@` en el PR; aprueba quien del equipo esté disponible (la protección de `main` exige 1 aprobación). La columna "Revisor/a" de `docs/equipo/responsables.md` es solo una sugerencia.
 
 ## 6. Reglas de trabajo para agentes
 
