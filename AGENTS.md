@@ -38,7 +38,9 @@ Todos los entregables de gestión de proyectos siguen la **7.ª edición del PMB
 
 No añadir dependencias, capas ni tecnologías fuera de este stack sin justificarlas en el `plan.md` de la spec y en un ADR.
 
-**Comandos del proyecto** (siempre vía `docker compose`; no hace falta PHP, Composer ni MongoDB en tu equipo):
+**Estructura:** el código de la aplicación (Laravel, Docker, `compose.yaml`, configuración de Sonar) vive en **`src/`** ([ADR-003](docs/decisions/ADR-003-codigo-en-src.md)). En la raíz quedan solo documentación, specs, scripts del equipo, CI y skills. No crees código de la aplicación fuera de `src/`.
+
+**Comandos del proyecto** (siempre vía `docker compose` y **desde `src/`**, con `cd src`; no hace falta PHP, Composer ni MongoDB en tu equipo):
 
 | Qué | Comando |
 |---|---|
@@ -48,7 +50,7 @@ No añadir dependencias, capas ni tecnologías fuera de este stack sin justifica
 | Análisis estático (Larastan) | `docker compose exec app composer analyse` |
 | Tests | `docker compose exec app composer test` |
 | Tests con cobertura | `docker compose exec app composer test:coverage` (genera `junit.xml` y `coverage.xml`) |
-| Tests del informe del PR | `docker compose exec app node --test ".github/scripts/*.test.cjs"` |
+| Tests del informe del PR | `docker compose exec app node --test "/var/www/ci-scripts/*.test.cjs"` |
 | SonarQube local (opcional) | `docker compose --profile calidad up -d sonarqube` y abrir http://localhost:9000 |
 
 El pipeline del PR (workflow "Calidad") ejecuta las mismas verificaciones, más SonarQube Cloud con Quality Gate, y publica un único comentario con el resumen. Si una verificación no se puede ejecutar, el PR no queda integrable. Escribe los archivos de texto con finales de línea LF (Pint lo exige).

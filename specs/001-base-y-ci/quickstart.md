@@ -8,6 +8,7 @@
 ## 1. Levantar el sistema (historia 3)
 
 ```bash
+cd src   # el código de la aplicación vive en src/ (ADR-003); todos los comandos se ejecutan desde aquí
 cp .env.example .env
 docker compose up -d
 docker compose logs -f app   # la primera vez instala dependencias y compila activos (unos minutos)

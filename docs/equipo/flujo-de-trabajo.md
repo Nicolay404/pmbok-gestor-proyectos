@@ -82,7 +82,7 @@ Cambian poco y generan conflictos si dos personas los tocan a la vez. Cambiarlos
 | `AGENTS.md` | Cualquiera, por PR. Revisar la sección "Pendiente de revisar". |
 | `docs/roadmap.md` | El líder, si cambia el alcance de una spec. |
 | `.github/workflows/` | Responsable de 001 y 011. |
-| `composer.json`, `routes/web.php`, layouts Blade, modelos base | Cualquiera, con cambios mínimos y avisando en el PR. |
+| `src/composer.json`, `src/routes/web.php`, layouts Blade, modelos base | Cualquiera, con cambios mínimos y avisando en el PR. |
 
 ## 6. Plan de paralelismo sugerido
 

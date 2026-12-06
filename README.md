@@ -8,9 +8,10 @@ Proyecto de la materia de Arquitectura de Software, UTPL. Stack: Laravel (MVC), 
 
 ## Arranque rápido
 
-Solo necesitas Docker. Los comandos completos (tests, análisis estático, cobertura) están en [`AGENTS.md`](AGENTS.md) §3 y la guía de validación en [`specs/001-base-y-ci/quickstart.md`](specs/001-base-y-ci/quickstart.md).
+Solo necesitas Docker. El código de la aplicación está en `src/`; el resto del repositorio es documentación, specs y herramientas del equipo. Los comandos completos (tests, análisis estático, cobertura) están en [`AGENTS.md`](AGENTS.md) §3 y la guía de validación en [`specs/001-base-y-ci/quickstart.md`](specs/001-base-y-ci/quickstart.md).
 
 ```bash
+cd src
 cp .env.example .env
 docker compose up -d
 # La primera vez instala dependencias y compila activos (unos minutos): docker compose logs -f app

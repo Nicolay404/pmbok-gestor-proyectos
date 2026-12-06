@@ -4,6 +4,8 @@ Cada decisión sigue el formato Decisión, Justificación y Alternativas. Las ve
 
 ## R1. Ubicación y forma de la aplicación
 
+> **Actualizado después de integrar la spec:** el código se movió a `src/` por decisión del equipo ([ADR-003](../../docs/decisions/ADR-003-codigo-en-src.md)). Lo siguiente describe la decisión original.
+
 - **Decisión:** aplicación Laravel 13 única en la raíz del repositorio (esqueleto estándar `app/`, `routes/`, `resources/`, `tests/`), junto a las carpetas de documentación existentes.
 - **Justificación:** monolito MVC simple (principio VII); las herramientas de Laravel, Sonar y CI esperan esta estructura y no hay que configurar rutas extra.
 - **Alternativas:** carpeta `app-web/` o `src/` (obliga a ajustar rutas en Docker, Sonar y CI sin beneficio); separar frontend y backend (contradice el principio VII).

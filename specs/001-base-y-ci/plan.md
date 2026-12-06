@@ -116,7 +116,7 @@ sonar-project.properties
 .github/scripts/informe-pr.cjs # lógica del comentario para actions/github-script
 ```
 
-**Decisión de estructura:** monolito Laravel en la raíz (research R1). `.github/workflows/flujo-equipo.yml` no se toca; el nuevo workflow se llama "Calidad".
+**Decisión de estructura:** monolito Laravel en la raíz (research R1). Después de integrar la spec, el código se movió a `src/` ([ADR-003](../../docs/decisions/ADR-003-codigo-en-src.md)); las rutas de este plan se leen con el prefijo `src/`. `.github/workflows/flujo-equipo.yml` no se toca; el nuevo workflow se llama "Calidad".
 
 ## Cambios en archivos compartidos
 
