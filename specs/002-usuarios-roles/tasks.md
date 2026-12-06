@@ -141,11 +141,11 @@
 
 ### Tests de la Historia 5 (escribir primero y comprobar que fallan)
 
-- [ ] T042 [P] [US5] Escribir tests de integración de `UserSeeder` (crea 1 Superadmin y 3 Administradores activos, es idempotente y las cuentas inician sesión) en `src/tests/Feature/UserSeederTest.php`
+- [X] T042 [P] [US5] Escribir tests de integración de `UserSeeder` (crea 1 Superadmin y 3 Administradores activos, es idempotente y las cuentas inician sesión) en `src/tests/Feature/UserSeederTest.php`
 
 ### Implementación de la Historia 5
 
-- [ ] T043 [US5] Implementar `UserSeeder` idempotente en `src/database/seeders/UserSeeder.php` y llamarlo desde `src/database/seeders/DatabaseSeeder.php`
+- [X] T043 [US5] Implementar `UserSeeder` idempotente en `src/database/seeders/UserSeeder.php` y llamarlo desde `src/database/seeders/DatabaseSeeder.php`
 
 **Checkpoint**: Datos semilla y navegación común demostrables en un entorno limpio.
 
