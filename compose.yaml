@@ -1,0 +1,49 @@
+# Entorno local reproducible: docker compose up -d
+# Servicios: app (Laravel) y mongodb. SonarQube Community es opcional (perfil "calidad").
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    # La primera vez instala dependencias y compila activos (unos minutos); luego arranca en segundos.
+    command: sh docker/app/start.sh
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      DB_URI: mongodb://mongodb:27017
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/estado') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+
+  mongodb:
+    image: mongo:8.0
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  sonarqube:
+    image: sonarqube:community
+    profiles: ["calidad"]
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+
+volumes:
+  mongodb-data:
+  sonarqube-data:
+  sonarqube-extensions:

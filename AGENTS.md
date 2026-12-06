@@ -8,7 +8,7 @@ Instrucciones compartidas para **todos** los agentes de IA del equipo (Claude Co
 
 Proyecto académico (UTPL, Arquitectura de Software): aplicación web para gestionar varios proyectos de desarrollo de software con el **PMBOK 7.ª edición**, con roles Superadmin (PMO) y Administrador (gerente), flujo estricto por fases, cuadros de mando integrales (CMI) y pipeline de calidad con SonarQube, Prometheus y Grafana.
 
-**Estado actual:** base de trabajo en equipo lista (Spec Kit, skills, flujo Git). Aún no hay código de la aplicación. Actualiza esta línea cuando se integre la spec 001.
+**Estado actual:** spec 001 implementada (esqueleto Laravel 13 en Docker, página `/estado` y pipeline de calidad en cada PR). Las demás specs se construyen sobre esta base.
 
 | Documento | Para qué |
 |---|---|
@@ -38,7 +38,20 @@ Todos los entregables de gestión de proyectos siguen la **7.ª edición del PMB
 
 No añadir dependencias, capas ni tecnologías fuera de este stack sin justificarlas en el `plan.md` de la spec y en un ADR.
 
-**Comandos del proyecto:** se definirán en la spec 001. Quien la implemente debe documentar aquí cómo levantar el entorno, ejecutar tests, análisis estático y cobertura (siempre vía `docker compose`).
+**Comandos del proyecto** (siempre vía `docker compose`; no hace falta PHP, Composer ni MongoDB en tu equipo):
+
+| Qué | Comando |
+|---|---|
+| Primer arranque | `cp .env.example .env` y `docker compose up -d`. La primera vez el contenedor instala dependencias y compila activos (unos minutos; sigue el avance con `docker compose logs -f app`) |
+| Ver la app | http://localhost:8000/estado (si el 8000 está ocupado, cambia `APP_PORT` en `.env`) |
+| Formato (Pint) | `docker compose exec app composer lint` (corregir: `docker compose exec app vendor/bin/pint`) |
+| Análisis estático (Larastan) | `docker compose exec app composer analyse` |
+| Tests | `docker compose exec app composer test` |
+| Tests con cobertura | `docker compose exec app composer test:coverage` (genera `junit.xml` y `coverage.xml`) |
+| Tests del informe del PR | `docker compose exec app node --test ".github/scripts/*.test.cjs"` |
+| SonarQube local (opcional) | `docker compose --profile calidad up -d sonarqube` y abrir http://localhost:9000 |
+
+El pipeline del PR (workflow "Calidad") ejecuta las mismas verificaciones, más SonarQube Cloud con Quality Gate, y publica un único comentario con el resumen. Si una verificación no se puede ejecutar, el PR no queda integrable. Escribe los archivos de texto con finales de línea LF (Pint lo exige).
 
 ## 4. Flujo de trabajo (Spec-Driven Development con Spec Kit)
 

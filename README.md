@@ -4,7 +4,18 @@ Aplicación web para gestionar varios proyectos de desarrollo de software siguie
 
 Proyecto de la materia de Arquitectura de Software, UTPL. Stack: Laravel (MVC), Blade y Tailwind, MongoDB, Docker Compose y GitHub Actions.
 
-> **Estado:** base de trabajo en equipo lista. La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md). Las instrucciones de instalación y uso de la app se añadirán con la spec 001 y se cerrarán en la 012.
+> **Estado:** spec 001 implementada (base técnica y pipeline de calidad). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
+
+## Arranque rápido
+
+Solo necesitas Docker. Los comandos completos (tests, análisis estático, cobertura) están en [`AGENTS.md`](AGENTS.md) §3 y la guía de validación en [`specs/001-base-y-ci/quickstart.md`](specs/001-base-y-ci/quickstart.md).
+
+```bash
+cp .env.example .env
+docker compose up -d
+# La primera vez instala dependencias y compila activos (unos minutos): docker compose logs -f app
+# Abrir http://localhost:8000/estado
+```
 
 ## Empezar (integrantes del equipo)
 

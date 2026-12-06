@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Pest" tests="3" assertions="5" errors="0" failures="0" skipped="0">
+    <testsuite name="Tests\Unit\SystemStatusServiceTest" tests="2">
+      <testcase name="informa operativo" classname="Tests.Unit.SystemStatusServiceTest" assertions="2"/>
+      <testcase name="toma la versión" classname="Tests.Unit.SystemStatusServiceTest" assertions="1"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\SmokeTest" tests="1">
+      <testcase name="arranca la aplicación" classname="Tests.Feature.SmokeTest" assertions="2"/>
+    </testsuite>
+  </testsuite>
+</testsuites>
