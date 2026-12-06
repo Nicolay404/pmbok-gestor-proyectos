@@ -122,7 +122,7 @@ sonar-project.properties
 
 - `AGENTS.md` §1 y §3: estado actual y comandos del proyecto (FR-010).
 - `scripts/spec.py`: `TESTS_POR_DEFECTO`.
-- Protección de `main`: añadir el check "Calidad / verificaciones" a los obligatorios (FR-014). Lo hace la persona administradora tras integrar el PR.
+- Protección de `main`: añadir el check `verificaciones` (se muestra como "Calidad / verificaciones") a los obligatorios (FR-014). Lo hace la persona administradora tras integrar el PR.
 - `.gitignore`: artefactos de Laravel (`storage/*.key`, `public/build`, `junit.xml`, `coverage.xml`).
 
 ## Riesgos

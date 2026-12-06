@@ -38,7 +38,7 @@ Quien abre o actualiza un Pull Request recibe, sin hacer nada más, el resultado
 
 ### Historia 2 - El umbral de calidad bloquea la integración (Prioridad: P1)
 
-Si el código nuevo no cumple el umbral de calidad (cobertura del código nuevo de al menos 80 % y duplicación menor al 3 %), o si alguna verificación falla, el PR no puede integrarse.
+Si el código nuevo no cumple el umbral de calidad (cobertura del código nuevo de al menos 80 % y duplicación de como máximo 3 %), o si alguna verificación falla, el PR no puede integrarse.
 
 **Por qué esta prioridad**: sin bloqueo, la retroalimentación es solo informativa y la calidad se degrada con cada PR.
 
@@ -97,7 +97,7 @@ El equipo ejecuta en local, con comandos documentados, el análisis estático, l
 ### Requisitos funcionales
 
 - **FR-001**: Cada PR hacia la rama principal DEBE ejecutar automáticamente el análisis estático del código, los tests con informe de cobertura y el análisis de calidad con umbral.
-- **FR-002**: El análisis de calidad DEBE aplicar un umbral que exija al menos 80 % de cobertura en el código nuevo y menos de 3 % de duplicación.
+- **FR-002**: El análisis de calidad DEBE aplicar un umbral que exija al menos 80 % de cobertura en el código nuevo y como máximo 3 % de duplicación.
 - **FR-003**: Si el umbral no se cumple, o falla alguna verificación, el sistema DEBE impedir la integración del PR.
 - **FR-004**: Al terminar las verificaciones, el sistema DEBE publicar en el PR un comentario con: cantidad de tests pasados, fallidos y omitidos; los nombres de los tests fallidos (como máximo 10, seguidos de "y N más" si hay más); porcentaje de cobertura; estado del umbral de calidad; un enlace al detalle del análisis y otro al registro completo de la ejecución.
 - **FR-005**: Cuando se publica un commit nuevo en el mismo PR, el sistema DEBE actualizar el comentario existente y no crear uno nuevo.
@@ -110,7 +110,7 @@ El equipo ejecuta en local, con comandos documentados, el análisis estático, l
 - **FR-012**: El repositorio DEBE incluir una configuración de ejemplo para los valores sensibles; los secretos reales NO DEBEN versionarse.
 - **FR-013**: El esqueleto DEBE incluir al menos un test de ejemplo que pase, para que el pipeline tenga qué ejecutar desde el primer PR.
 - **FR-014**: La regla de la rama principal DEBE exigir que las verificaciones del pipeline de calidad estén en verde, además de las ya existentes.
-- **FR-015**: Cada ejecución del pipeline DEBE terminar en 10 minutos como máximo; si una verificación supera ese tiempo, DEBE marcarse como fallida por tiempo agotado y aplicarse FR-006.
+- **FR-015**: Las verificaciones del pipeline DEBEN terminar en 10 minutos como máximo y el informe del PR DEBE publicarse en los 2 minutos siguientes; si una verificación supera ese tiempo, DEBE marcarse como fallida por tiempo agotado y aplicarse FR-006.
 
 ### Entidades clave
 
@@ -133,7 +133,7 @@ El equipo ejecuta en local, con comandos documentados, el análisis estático, l
 
 - El equipo (tres personas) y sus agentes de IA trabajan en equipos con sistemas distintos, por eso el entorno local usa contenedores y no requiere instalaciones adicionales.
 - El análisis de calidad en el pipeline usa el servicio en la nube gratuito para repositorios públicos definido en el ADR-002 (D4); el análisis local es opcional.
-- El umbral de calidad es el definido en la constitución y el ADR-002: cobertura del código nuevo de al menos 80 % y duplicación menor al 3 %.
+- El umbral de calidad es el definido en la constitución y el ADR-002: cobertura del código nuevo de al menos 80 % y duplicación de como máximo 3 %.
 - Las versiones del stack son las fijadas en la constitución (principio IX) y se concretan en el plan.
 - Esta spec no incluye monitoreo ni paneles de métricas, ni la construcción y publicación de la imagen del sistema al integrar en `main`, ni el perfil de producción (todo eso es de la spec 011). Tampoco incluye usuarios, roles ni autenticación (spec 002).
 - Las reglas de aprobación de la rama principal ya existen (una aprobación y verificaciones obligatorias); esta spec añade las verificaciones nuevas a esa lista.

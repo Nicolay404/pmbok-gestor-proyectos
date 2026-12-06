@@ -40,7 +40,7 @@ Cada decisión sigue el formato Decisión, Justificación y Alternativas. Las ve
 
 ## R7. Comportamiento ante fallos y tiempos
 
-- **Decisión:** `timeout-minutes: 10` en el job de calidad (FR-015). Cualquier paso que falle, o el escaneo sin `SONAR_TOKEN` (PR desde fork), marca el check como fallido. No hay `continue-on-error` en pasos que deciden el umbral.
+- **Decisión:** `timeout-minutes: 8` en el job de verificaciones y `2` en el del informe (FR-015: 10 minutos en total); `concurrency` por número de PR con `cancel-in-progress` para que solo el commit más reciente publique el informe. Cualquier paso que falle, o el escaneo sin `SONAR_TOKEN` (PR desde fork), marca el check como fallido. No hay `continue-on-error` en pasos que deciden el umbral.
 - **Justificación:** aplica las clarificaciones 1 y 3: el PR no se integra hasta que la verificación pase, sin excepción manual (la protección de `main` lo exige).
 - **Alternativas:** permitir fallos del servicio externo (rechazado en la clarificación 1).
 
