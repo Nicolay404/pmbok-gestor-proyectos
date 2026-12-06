@@ -46,21 +46,21 @@
 
 ### Tests de la Historia 1 (escribir primero y comprobar que fallan)
 
-- [ ] T011 [P] [US1] Escribir tests unitarios de `AuthService` (normalización de correo, éxito, fallo, inactivo, logout y auditoría) en `src/tests/Unit/AuthServiceTest.php`
-- [ ] T012 [P] [US1] Escribir tests unitarios de `PasswordResetService` (solicitud, expiración, reutilización, usuario inactivo, sanitización y auditoría) en `src/tests/Unit/PasswordResetServiceTest.php`
-- [ ] T013 [P] [US1] Escribir tests de integración HTTP de autenticación (login, logout, redirección de invitados, bloqueo de usuario desactivado con sesión activa, rate limiting y dashboard) en `src/tests/Feature/AuthenticationTest.php`
-- [ ] T014 [P] [US1] Escribir tests de integración HTTP de recuperación de contraseña (respuesta neutra, envío de notificación, restablecimiento exitoso, token inválido/expirado y usuario inactivo) en `src/tests/Feature/PasswordResetTest.php`
+- [X] T011 [P] [US1] Escribir tests unitarios de `AuthService` (normalización de correo, éxito, fallo, inactivo, logout y auditoría) en `src/tests/Unit/AuthServiceTest.php`
+- [X] T012 [P] [US1] Escribir tests unitarios de `PasswordResetService` (solicitud, expiración, reutilización, usuario inactivo, sanitización y auditoría) en `src/tests/Unit/PasswordResetServiceTest.php`
+- [X] T013 [P] [US1] Escribir tests de integración HTTP de autenticación (login, logout, redirección de invitados, bloqueo de usuario desactivado con sesión activa, rate limiting y dashboard) en `src/tests/Feature/AuthenticationTest.php`
+- [X] T014 [P] [US1] Escribir tests de integración HTTP de recuperación de contraseña (respuesta neutra, envío de notificación, restablecimiento exitoso, token inválido/expirado y usuario inactivo) en `src/tests/Feature/PasswordResetTest.php`
 
 ### Implementación de la Historia 1
 
-- [ ] T015 [P] [US1] Crear modelo `PasswordResetToken` según `data-model.md` (`PasswordResetToken.email`, `PasswordResetToken.token`, `PasswordResetToken.expires_at`, `PasswordResetToken.created_at`) en `src/app/Models/PasswordResetToken.php`
-- [ ] T016 [P] [US1] Crear notificación en español `ResetPasswordNotification` en `src/app/Notifications/ResetPasswordNotification.php`
-- [ ] T017 [US1] Implementar `AuthService` en `src/app/Services/AuthService.php`
-- [ ] T018 [US1] Implementar `PasswordResetService` en `src/app/Services/PasswordResetService.php`
-- [ ] T019 [P] [US1] Crear Form Requests `LoginRequest` (con rate limiting), `ForgotPasswordRequest` y `ResetPasswordRequest` validando `User.email` y `User.password` según `data-model.md` en `src/app/Http/Requests/LoginRequest.php`, `src/app/Http/Requests/ForgotPasswordRequest.php` y `src/app/Http/Requests/ResetPasswordRequest.php`
-- [ ] T020 [US1] Implementar controladores delgados `src/app/Http/Controllers/Auth/LoginController.php`, `src/app/Http/Controllers/Auth/PasswordResetController.php` y `src/app/Http/Controllers/DashboardController.php`
-- [ ] T021 [P] [US1] Crear vistas Blade en español (WCAG 2.2 AA) `src/resources/views/auth/login.blade.php`, `src/resources/views/auth/forgot-password.blade.php`, `src/resources/views/auth/reset-password.blade.php` y `src/resources/views/dashboard.blade.php`
-- [ ] T022 [US1] Registrar las rutas de autenticación, recuperación e inicio en `src/routes/web.php` preservando `GET /estado`
+- [X] T015 [P] [US1] Crear modelo `PasswordResetToken` según `data-model.md` (`PasswordResetToken.email`, `PasswordResetToken.token`, `PasswordResetToken.expires_at`, `PasswordResetToken.created_at`) en `src/app/Models/PasswordResetToken.php`
+- [X] T016 [P] [US1] Crear notificación en español `ResetPasswordNotification` en `src/app/Notifications/ResetPasswordNotification.php`
+- [X] T017 [US1] Implementar `AuthService` en `src/app/Services/AuthService.php`
+- [X] T018 [US1] Implementar `PasswordResetService` en `src/app/Services/PasswordResetService.php`
+- [X] T019 [P] [US1] Crear Form Requests `LoginRequest` (con rate limiting), `ForgotPasswordRequest` y `ResetPasswordRequest` validando `User.email` y `User.password` según `data-model.md` en `src/app/Http/Requests/LoginRequest.php`, `src/app/Http/Requests/ForgotPasswordRequest.php` y `src/app/Http/Requests/ResetPasswordRequest.php`
+- [X] T020 [US1] Implementar controladores delgados `src/app/Http/Controllers/Auth/LoginController.php`, `src/app/Http/Controllers/Auth/PasswordResetController.php` y `src/app/Http/Controllers/DashboardController.php`
+- [X] T021 [P] [US1] Crear vistas Blade en español (WCAG 2.2 AA) `src/resources/views/auth/login.blade.php`, `src/resources/views/auth/forgot-password.blade.php`, `src/resources/views/auth/reset-password.blade.php` y `src/resources/views/dashboard.blade.php`
+- [X] T022 [US1] Registrar las rutas de autenticación, recuperación e inicio en `src/routes/web.php` preservando `GET /estado`
 
 **Checkpoint**: Historia 1 completa y validada en verde con Pest.
 

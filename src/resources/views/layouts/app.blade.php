@@ -47,12 +47,12 @@
                 @stack('menu_especificaciones')
 
                 @if($usuario && $usuario->isSuperadmin())
-                    <a href="{{ route('users.index') }}"
+                    <a href="{{ Route::has('users.index') ? route('users.index') : url('/usuarios') }}"
                        @if(request()->routeIs('users.*')) aria-current="page" @endif
                        class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium transition {{ request()->routeIs('users.*') ? 'bg-primario-suave text-primario font-semibold' : 'text-texto hover:bg-fondo' }}">
                         <span>Usuarios</span>
                     </a>
-                    <a href="{{ route('audit-logs.index') }}"
+                    <a href="{{ Route::has('audit-logs.index') ? route('audit-logs.index') : url('/auditoria') }}"
                        @if(request()->routeIs('audit-logs.*')) aria-current="page" @endif
                        class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium transition {{ request()->routeIs('audit-logs.*') ? 'bg-primario-suave text-primario font-semibold' : 'text-texto hover:bg-fondo' }}">
                         <span>Auditoría</span>
