@@ -33,7 +33,7 @@ PREFIJOS_LIBRES = ("chore/", "fix/", "docs/", "hotfix/")
 
 # La spec 001 debe fijar aquí el comando de tests del proyecto, por ejemplo:
 # TESTS_POR_DEFECTO = "docker compose exec -T app php artisan test"
-TESTS_POR_DEFECTO: str | None = "docker compose exec -T app composer test"
+TESTS_POR_DEFECTO: str | None = "docker compose -f src/compose.yaml exec -T app composer test"
 
 INVOCACION = {
     "Claude Code": "/speckit-{cmd}",

@@ -1,5 +1,7 @@
-# Entorno local reproducible: docker compose up -d
+# Entorno local reproducible: desde la carpeta src/, docker compose up -d
 # Servicios: app (Laravel) y mongodb. SonarQube Community es opcional (perfil "calidad").
+
+name: pmbok
 
 services:
   app:
@@ -12,6 +14,8 @@ services:
       - "${APP_PORT:-8000}:8000"
     volumes:
       - .:/var/www/html
+      # Scripts del pipeline (fuera de src/) para ejecutar sus tests dentro del contenedor
+      - ../.github/scripts:/var/www/ci-scripts:ro
     depends_on:
       mongodb:
         condition: service_healthy

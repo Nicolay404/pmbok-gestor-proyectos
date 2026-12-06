@@ -15,13 +15,14 @@ coverage/
 __pycache__/
 *.pyc
 
-# Laravel
-/.phpunit.cache
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
+# Laravel (el código de la aplicación vive en src/)
+/src/.phpunit.cache
+/src/public/build
+/src/public/hot
+/src/public/storage
+/src/storage/*.key
+/src/storage/pail
+/src/informe/
 auth.json
 .phpunit.result.cache
 _ide_helper.php
