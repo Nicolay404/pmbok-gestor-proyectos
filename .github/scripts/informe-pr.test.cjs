@@ -43,6 +43,13 @@ test('muestra la cobertura del informe Clover con coma decimal', () => {
   assert.match(buildReport(base), /Cobertura \| ✅ 86,5 %/);
 });
 
+test('una cobertura bajo el mínimo del 80 % se marca como no aprobada', () => {
+  const baja = '<coverage><project><metrics files="1" statements="1000" coveredstatements="146"/></project></coverage>';
+  const body = buildReport({ ...base, coverageXml: baja });
+  assert.match(body, /Cobertura \| ❌ 14,6 % \(mínimo 80 %\)/);
+  assert.match(body, /No aprobado/);
+});
+
 test('sin informe de cobertura muestra "No disponible" y el estado general falla', () => {
   const body = buildReport({ ...base, coverageXml: null });
   assert.match(body, /Cobertura \| ❌ No disponible/);

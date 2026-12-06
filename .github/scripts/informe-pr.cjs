@@ -1,6 +1,7 @@
 // Arma y publica el comentario único de calidad del PR (contrato: specs/001-base-y-ci/contracts/comentario-pr.md).
 const MARKER = '<!-- informe-calidad -->';
 const MAX_FALLIDOS = 10;
+const MIN_COBERTURA = 80;
 const BOT = 'github-actions[bot]';
 
 function parseJunit(xml) {
@@ -77,10 +78,14 @@ function buildReport(input) {
     testsRow = { ok: false, line: `| Tests | ❌ No se ejecutó: ${reasonNotRun(steps.tests, jobResult)} |` };
   }
 
-  const coverageRow =
-    coverage === null
-      ? { ok: false, line: '| Cobertura | ❌ No disponible |' }
-      : { ok: true, line: `| Cobertura | ✅ ${percent(coverage)} |` };
+  let coverageRow;
+  if (coverage === null) {
+    coverageRow = { ok: false, line: '| Cobertura | ❌ No disponible |' };
+  } else if (coverage < MIN_COBERTURA) {
+    coverageRow = { ok: false, line: `| Cobertura | ❌ ${percent(coverage)} (mínimo ${MIN_COBERTURA} %) |` };
+  } else {
+    coverageRow = { ok: true, line: `| Cobertura | ✅ ${percent(coverage)} |` };
+  }
 
   let gateRow;
   if (steps.access === 'failure') {

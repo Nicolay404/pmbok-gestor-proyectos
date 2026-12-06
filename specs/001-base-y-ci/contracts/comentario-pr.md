@@ -31,5 +31,6 @@ Commit: `abc1234` · Duración: 6 min 12 s
 
 - Si una verificación no se ejecutó (fallo previo, tiempo agotado, falta de `SONAR_TOKEN`), su fila muestra ❌ y la causa ("No se ejecutó: tiempo agotado").
 - Si no hay informe de cobertura, se muestra "No disponible" y el estado general es ❌.
+- Si la cobertura total es menor al 80 %, la fila muestra ❌ con el porcentaje y "(mínimo 80 %)", y el estado general es ❌.
 - El estado general es ✅ solo si todas las filas son ✅.
 - Cada fila usa texto además del emoji, para no depender solo del color o del símbolo.
