@@ -101,7 +101,7 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §3, pasos 2 y 3.
 
-- [ ] T027 [US2] Revisar `.github/workflows/calidad.yml`: ningún paso de verificación usa `continue-on-error`; si falta `SONAR_TOKEN` (PR desde fork) el paso falla con el mensaje "No se ejecutó: falta acceso al análisis de calidad"; el job `verificaciones` termina en rojo si cualquier paso falla (FR-006)
+- [x] T027 [US2] Revisar `.github/workflows/calidad.yml`: ningún paso de verificación usa `continue-on-error`; si falta `SONAR_TOKEN` (PR desde fork) el paso falla con el mensaje "No se ejecutó: falta acceso al análisis de calidad"; el job `verificaciones` termina en rojo si cualquier paso falla (FR-006)
 - [ ] T028 [US2] Validar con un PR de prueba (sin fusionar) que: código sin tests deja el Quality Gate ❌; un test fallido aparece por nombre en el comentario; en ambos casos el botón de integrar queda bloqueado. Guardar capturas en `specs/001-base-y-ci/evidencia/` (SC-003, SC-006)
 - [ ] T029 [US2] Tras la primera ejecución del workflow, añadir el check `verificaciones` del workflow "Calidad" (GitHub lo muestra como "Calidad / verificaciones", pero el contexto que se registra es solo `verificaciones`) a los checks obligatorios de la protección de `main` con `gh api`, manteniendo los dos existentes y `strict: true` (FR-014)
 
@@ -127,8 +127,8 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 - [x] T033 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage` y comprobar cobertura ≥ 80 % en `app/Services/` (principio IV)
 - [x] T034 [P] Revisar `resources/views/estado.blade.php` con teclado y comprobador de contraste (WCAG 2.2 AA, FR-009)
-- [ ] T035 Recorrer [quickstart.md](quickstart.md) completo en un clon limpio y cronometrar el arranque (SC-004)
-- [ ] T036 Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila 001 en `docs/equipo/responsables.md`
+- [x] T035 Recorrer [quickstart.md](quickstart.md) completo en un clon limpio y cronometrar el arranque (SC-004)
+- [x] T036 Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila 001 en `docs/equipo/responsables.md`
 - [ ] T037 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR (tipo Implementación) sin revisor asignado
 
 ---
