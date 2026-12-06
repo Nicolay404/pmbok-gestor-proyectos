@@ -75,8 +75,9 @@ Estas reglas aplican a personas y agentes. El agente **debe** cumplirlas aunque 
 4. Integrar `main` con **merge** (`python scripts/spec.py actualizar`), no con rebase, y **nunca** `git push --force` en ramas compartidas.
 5. Commits pequeños con mensaje en español y prefijo: `feat(004): ...`, `fix(002): ...`, `docs(006): ...`, `test(008): ...`, `chore: ...`.
 6. No hacer commit de secretos (`.env`, tokens, contraseñas). Usar `.env.example`.
-7. La constitución (`.specify/memory/constitution.md`), `AGENTS.md` y la configuración de CI son **archivos compartidos**: cambiarlos requiere un PR propio aprobado por el equipo.
-8. Si una tarea toca archivos compartidos de la aplicación (rutas, `composer.json`, layouts, modelos base), avisar en el PR y mantener el cambio mínimo para reducir conflictos.
+7. **Sin atribución de IA:** los commits, PR, comentarios y documentos no llevan líneas como `Co-Authored-By` de un agente, "Generated with ...", enlaces de sesión ni firmas de herramientas de IA. El autor del commit es la persona responsable. (Claude Code ya lo tiene desactivado en `.claude/settings.json`; en otros agentes, revisa su configuración.)
+8. La constitución (`.specify/memory/constitution.md`), `AGENTS.md` y la configuración de CI son **archivos compartidos**: cambiarlos requiere un PR propio aprobado por el equipo.
+9. Si una tarea toca archivos compartidos de la aplicación (rutas, `composer.json`, layouts, modelos base), avisar en el PR y mantener el cambio mínimo para reducir conflictos.
 
 ## 6. Reglas de trabajo para agentes
 
