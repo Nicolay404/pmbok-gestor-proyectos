@@ -14,6 +14,7 @@ beforeEach(function (): void {
 it('redirige a iniciar sesión cuando un invitado entra a una ruta protegida', function (): void {
     $this->get('/inicio')->assertRedirect(route('login'));
     $this->get('/')->assertRedirect(route('login'));
+    $this->get('/iniciar-sesion')->assertOk()->assertSee('Iniciar sesión');
 });
 
 it('permite iniciar sesión a un Superadmin activo y muestra su rol y opciones', function (): void {

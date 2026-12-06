@@ -94,6 +94,22 @@ it('permite al Superadmin editar datos y cambiar el rol de un usuario con audito
         ->and(AuditLog::query()->where('action', 'user.role_changed')->exists())->toBeTrue();
 });
 
+it('impide por HTTP degradar el rol del único Superadmin activo mostrando un error claro', function (): void {
+    $superadmin = User::factory()->superadmin()->create();
+
+    $this->actingAs($superadmin)
+        ->from('/usuarios/'.$superadmin->getKey().'/editar')
+        ->put('/usuarios/'.$superadmin->getKey(), [
+            'name' => $superadmin->name,
+            'email' => $superadmin->email,
+            'role' => UserRole::Manager->value,
+        ])
+        ->assertRedirect('/usuarios/'.$superadmin->getKey().'/editar')
+        ->assertSessionHasErrors('role');
+
+    expect($superadmin->fresh()->isSuperadmin())->toBeTrue();
+});
+
 it('permite al Superadmin desactivar y reactivar a un usuario pero impide autodesactivarse', function (): void {
     $superadmin = User::factory()->superadmin()->create();
     $manager = User::factory()->manager()->create();

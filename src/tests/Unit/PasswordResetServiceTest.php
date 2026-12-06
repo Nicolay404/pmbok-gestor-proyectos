@@ -102,3 +102,15 @@ it('rechaza un token expirado o perteneciente a un usuario desactivado', functio
 
     expect($service->resetPassword($inactive->email, 'token-vigente', 'NuevaClave456!'))->toBeFalse();
 });
+
+it('construye el correo de recuperación en español con enlace firmado hacia restablecer contraseña', function (): void {
+    $user = User::factory()->manager()->create(['email' => 'correo@pmbok.local']);
+    $notification = new ResetPasswordNotification('tok-123', 'correo@pmbok.local', 60);
+
+    $mail = $notification->toMail($user);
+
+    expect($notification->via($user))->toBe(['mail'])
+        ->and($mail->subject)->toContain('Recuperación de contraseña')
+        ->and($mail->actionUrl)->toContain('/restablecer-contrasena/tok-123')
+        ->and($mail->actionUrl)->toContain('correo%40pmbok.local');
+});
