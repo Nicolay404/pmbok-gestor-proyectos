@@ -44,7 +44,33 @@
                     <span>Inicio</span>
                 </a>
 
+                @if(Route::has('projects.index'))
+                    <a href="{{ route('projects.index') }}"
+                       @if(request()->routeIs('projects.*')) aria-current="page" @endif
+                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium transition {{ request()->routeIs('projects.*') ? 'bg-primario-suave text-primario font-semibold' : 'text-texto hover:bg-fondo' }}">
+                        <span>Portafolio</span>
+                    </a>
+                @endif
+
                 @stack('menu_especificaciones')
+
+                @if($usuario && $usuario->isSuperadmin() && (Route::has('templates.index') || Route::has('statuses.index')))
+                    <p class="px-4 pt-4 text-xs font-semibold uppercase tracking-wide text-texto-secundario">Configuración</p>
+                    @if(Route::has('templates.index'))
+                        <a href="{{ route('templates.index') }}"
+                           @if(request()->routeIs('templates.*')) aria-current="page" @endif
+                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium transition {{ request()->routeIs('templates.*') ? 'bg-primario-suave text-primario font-semibold' : 'text-texto hover:bg-fondo' }}">
+                            <span>Plantilla de entregables</span>
+                        </a>
+                    @endif
+                    @if(Route::has('statuses.index'))
+                        <a href="{{ route('statuses.index') }}"
+                           @if(request()->routeIs('statuses.*')) aria-current="page" @endif
+                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium transition {{ request()->routeIs('statuses.*') ? 'bg-primario-suave text-primario font-semibold' : 'text-texto hover:bg-fondo' }}">
+                            <span>Estados de proyecto</span>
+                        </a>
+                    @endif
+                @endif
 
                 @if($usuario && $usuario->isSuperadmin())
                     <a href="{{ Route::has('users.index') ? route('users.index') : url('/usuarios') }}"
