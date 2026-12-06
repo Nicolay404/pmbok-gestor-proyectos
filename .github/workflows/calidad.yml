@@ -1,0 +1,146 @@
+# Verificaciones de calidad en cada PR a main (spec 001): formato, análisis estático, tests con
+# cobertura, SonarQube Cloud con Quality Gate bloqueante y comentario único con el resumen.
+# El workflow "Flujo de equipo" (flujo-equipo.yml) cuida el proceso y no se toca aquí.
+name: Calidad
+
+on:
+  pull_request:
+    branches: [main]
+
+# Solo el commit más reciente de cada PR publica el informe.
+concurrency:
+  group: calidad-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verificaciones:
+    name: verificaciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Sin SONAR_TOKEN (por ejemplo, PR desde un fork) no hay análisis: falla de inmediato y no queda integrable.
+      - name: Comprobar acceso al análisis de calidad
+        id: access
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::No se ejecutó: falta acceso al análisis de calidad (secreto SONAR_TOKEN)."
+            exit 1
+          fi
+
+      - name: Preparar entorno
+        run: |
+          cp .env.example .env
+          docker compose build app
+          docker compose up -d --wait mongodb
+
+      - name: Caché de dependencias PHP
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Caché de dependencias JS
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: npm-${{ hashFiles('package-lock.json') }}
+
+      - name: Instalar dependencias y compilar activos
+        run: |
+          docker compose run --rm --no-deps app sh -c "composer install --no-interaction --prefer-dist && php artisan key:generate --ansi && npm ci --no-audit --no-fund && npm run build"
+
+      - name: Formato (Pint)
+        id: lint
+        run: docker compose run --rm --no-deps app composer lint
+
+      - name: Análisis estático (Larastan)
+        id: analyse
+        run: docker compose run --rm --no-deps app composer analyse
+
+      - name: Tests con cobertura (Pest)
+        id: tests
+        run: docker compose run --rm app composer test:coverage
+
+      # Los informes se generaron con rutas del contenedor; Sonar necesita las del runner.
+      - name: Ajustar rutas de los informes
+        run: sudo sed -i "s#/var/www/html#${GITHUB_WORKSPACE}#g" coverage.xml junit.xml
+
+      - name: Análisis de SonarQube Cloud con Quality Gate
+        id: sonar
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+            -Dsonar.pullrequest.key=${{ github.event.pull_request.number }}
+            -Dsonar.pullrequest.branch=${{ github.head_ref }}
+            -Dsonar.pullrequest.base=${{ github.base_ref }}
+
+      - name: Guardar resultados para el informe
+        if: always()
+        run: |
+          mkdir -p informe
+          cp -f junit.xml coverage.xml informe/ 2>/dev/null || true
+          printf '{"access":"%s","lint":"%s","analyse":"%s","tests":"%s","sonar":"%s"}' \
+            "${{ steps.access.outcome }}" "${{ steps.lint.outcome }}" "${{ steps.analyse.outcome }}" \
+            "${{ steps.tests.outcome }}" "${{ steps.sonar.outcome }}" > informe/resultados.json
+
+      - name: Subir resultados
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-calidad
+          path: informe/
+          if-no-files-found: ignore
+
+  informe:
+    name: informe
+    needs: verificaciones
+    # Se publica siempre, también si las verificaciones fallan o se agotan.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Descargar resultados
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: informe-calidad
+          path: informe
+
+      - name: Publicar o actualizar el comentario del PR
+        uses: actions/github-script@v9
+        env:
+          RESULTADO_JOB: ${{ needs.verificaciones.result }}
+        with:
+          script: |
+            const fs = require('fs');
+            const { buildReport, publish } = require('./.github/scripts/informe-pr.cjs');
+            const read = (name) => { try { return fs.readFileSync(`informe/${name}`, 'utf8'); } catch { return null; } };
+            let steps = {};
+            try { steps = JSON.parse(read('resultados.json') || '{}'); } catch { steps = {}; }
+            const repo = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`;
+            const body = buildReport({
+              sha: context.payload.pull_request.head.sha,
+              runUrl: `${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+              sonarUrl: `https://sonarcloud.io/dashboard?id=Nicolay404_pmbok-gestor-proyectos&pullRequest=${context.issue.number}`,
+              jobResult: process.env.RESULTADO_JOB,
+              steps,
+              junitXml: read('junit.xml'),
+              coverageXml: read('coverage.xml'),
+            });
+            await publish({ github, context, body });

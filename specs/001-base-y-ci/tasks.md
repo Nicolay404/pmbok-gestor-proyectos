@@ -81,17 +81,17 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 ### Tests (escribir primero y verlos fallar)
 
-- [ ] T021 [P] [US1] Tests con el ejecutor integrado de Node (`node --test`, sin dependencias nuevas) en `.github/scripts/informe-pr.test.js` para la función que arma el comentario: cuenta pasados, fallidos y omitidos desde un `junit.xml` de ejemplo; lista como máximo 10 nombres de tests fallidos y añade "y N más"; muestra la cobertura desde un `coverage.xml` de ejemplo o "No disponible"; marca ❌ con la causa cada verificación no ejecutada; el estado general es ✅ solo si todas las filas son ✅; la primera línea es `<!-- informe-calidad -->` ([contracts/comentario-pr.md](contracts/comentario-pr.md))
-- [ ] T022 [P] [US1] Crear los archivos de ejemplo `.github/scripts/fixtures/junit-ok.xml`, `junit-fallos.xml` (12 fallidos) y `coverage.xml` usados por T021
+- [x] T021 [P] [US1] Tests con el ejecutor integrado de Node (`node --test`, sin dependencias nuevas) en `.github/scripts/informe-pr.test.cjs` para la función que arma el comentario: cuenta pasados, fallidos y omitidos desde un `junit.xml` de ejemplo; lista como máximo 10 nombres de tests fallidos y añade "y N más"; muestra la cobertura desde un `coverage.xml` de ejemplo o "No disponible"; marca ❌ con la causa cada verificación no ejecutada; el estado general es ✅ solo si todas las filas son ✅; la primera línea es `<!-- informe-calidad -->` ([contracts/comentario-pr.md](contracts/comentario-pr.md))
+- [x] T022 [P] [US1] Crear los archivos de ejemplo `.github/scripts/fixtures/junit-ok.xml`, `junit-fallos.xml` (12 fallidos) y `coverage.xml` usados por T021
 
 ### Implementación
 
-- [ ] T023 [US1] Implementar `.github/scripts/informe-pr.js` exportando `buildReport(inputs)` (puro, probado por T021) y `publish({github, context, body})`, que busca un comentario existente con el marcador `<!-- informe-calidad -->` y lo edita, o crea uno nuevo
-- [ ] T024 [US1] Crear `sonar-project.properties` con `sonar.organization=nicolay404-talenttrack`, `sonar.projectKey=Nicolay404_pmbok-gestor-proyectos`, `sonar.sources=app,resources/views,routes`, `sonar.tests=tests`, `sonar.php.coverage.reportPaths=coverage.xml`, `sonar.php.tests.reportPath=junit.xml` y exclusiones del esqueleto (`bootstrap/**`, `config/**`, `public/index.php`) (research R6)
-- [ ] T025 [US1] Crear `.github/workflows/calidad.yml` con `name: Calidad`, disparado en `pull_request` a `main`, con `concurrency` (`group: calidad-${{ github.event.pull_request.number }}`, `cancel-in-progress: true`), permisos `contents: read` y `pull-requests: write`, y el job `verificaciones` (`timeout-minutes: 8`): construir la imagen con caché, levantar `compose.yaml`, ejecutar `composer lint`, `composer analyse` y `composer test:coverage` (cada paso con `id` para conocer su resultado), copiar `junit.xml` y `coverage.xml` al runner, ejecutar el escaneo de SonarQube Cloud con `SONAR_TOKEN` y `sonar.qualitygate.wait=true` (máximo 300 s) y subir los informes como artefacto (FR-001, FR-002, FR-015)
-- [ ] T026 [US1] Añadir al workflow el job `informe` (`needs: verificaciones`, `if: always()`, `timeout-minutes: 2`) que descarga el artefacto y ejecuta `informe-pr.js` con `actions/github-script`, pasando el resultado de cada paso, el estado del Quality Gate, el enlace al panel de SonarCloud y el enlace a la ejecución (FR-004, FR-005)
+- [x] T023 [US1] Implementar `.github/scripts/informe-pr.cjs` exportando `buildReport(inputs)` (puro, probado por T021) y `publish({github, context, body})`, que busca un comentario existente con el marcador `<!-- informe-calidad -->` y lo edita, o crea uno nuevo
+- [x] T024 [US1] Crear `sonar-project.properties` con `sonar.organization=nicolay404-talenttrack`, `sonar.projectKey=Nicolay404_pmbok-gestor-proyectos`, `sonar.sources=app,resources/views,routes`, `sonar.tests=tests`, `sonar.php.coverage.reportPaths=coverage.xml`, `sonar.php.tests.reportPath=junit.xml` y exclusiones del esqueleto (`bootstrap/**`, `config/**`, `public/index.php`) (research R6)
+- [x] T025 [US1] Crear `.github/workflows/calidad.yml` con `name: Calidad`, disparado en `pull_request` a `main`, con `concurrency` (`group: calidad-${{ github.event.pull_request.number }}`, `cancel-in-progress: true`), permisos `contents: read` y `pull-requests: write`, y el job `verificaciones` (`timeout-minutes: 8`): construir la imagen con caché, levantar `compose.yaml`, ejecutar `composer lint`, `composer analyse` y `composer test:coverage` (cada paso con `id` para conocer su resultado), copiar `junit.xml` y `coverage.xml` al runner, ejecutar el escaneo de SonarQube Cloud con `SONAR_TOKEN` y `sonar.qualitygate.wait=true` (máximo 300 s) y subir los informes como artefacto (FR-001, FR-002, FR-015)
+- [x] T026 [US1] Añadir al workflow el job `informe` (`needs: verificaciones`, `if: always()`, `timeout-minutes: 2`) que descarga el artefacto y ejecuta `informe-pr.cjs` con `actions/github-script`, pasando el resultado de cada paso, el estado del Quality Gate, el enlace al panel de SonarCloud y el enlace a la ejecución (FR-004, FR-005)
 
-**Punto de control**: T021 pasa con `node --test .github/scripts/`; un PR de prueba recibe el comentario y un segundo commit lo actualiza en lugar de crear otro.
+**Punto de control**: T021 pasa con `node --test ".github/scripts/*.test.cjs"`; un PR de prueba recibe el comentario y un segundo commit lo actualiza en lugar de crear otro.
 
 ---
 
@@ -115,9 +115,9 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §2.
 
-- [ ] T030 [US4] Actualizar `AGENTS.md` §3 ("Comandos del proyecto") con: arranque (`cp .env.example .env` y `docker compose up -d`), `composer lint`, `composer analyse`, `composer test`, `composer test:coverage` vía `docker compose exec app`, SonarQube local con `--profile calidad`, cómo cambiar el puerto con `APP_PORT` si el 8000 está ocupado y `node --test .github/scripts/`; y la línea de estado de §1
-- [ ] T031 [US4] Fijar `TESTS_POR_DEFECTO = "docker compose exec -T app composer test"` en `scripts/spec.py`
-- [ ] T032 [P] [US4] Añadir a `README.md` una sección breve "Arranque rápido" que enlace a `AGENTS.md` §3 y a [quickstart.md](quickstart.md)
+- [x] T030 [US4] Actualizar `AGENTS.md` §3 ("Comandos del proyecto") con: arranque (`cp .env.example .env` y `docker compose up -d`), `composer lint`, `composer analyse`, `composer test`, `composer test:coverage` vía `docker compose exec app`, SonarQube local con `--profile calidad`, cómo cambiar el puerto con `APP_PORT` si el 8000 está ocupado y `node --test ".github/scripts/*.test.cjs"`; y la línea de estado de §1
+- [x] T031 [US4] Fijar `TESTS_POR_DEFECTO = "docker compose exec -T app composer test"` en `scripts/spec.py`
+- [x] T032 [P] [US4] Añadir a `README.md` una sección breve "Arranque rápido" que enlace a `AGENTS.md` §3 y a [quickstart.md](quickstart.md)
 
 **Punto de control**: cada comando de `AGENTS.md` §3 da el mismo resultado que el pipeline (SC-005).
 
@@ -125,8 +125,8 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 ## Fase 7: Pulido y verificación final
 
-- [ ] T033 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage` y comprobar cobertura ≥ 80 % en `app/Services/` (principio IV)
-- [ ] T034 [P] Revisar `resources/views/estado.blade.php` con teclado y comprobador de contraste (WCAG 2.2 AA, FR-009)
+- [x] T033 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage` y comprobar cobertura ≥ 80 % en `app/Services/` (principio IV)
+- [x] T034 [P] Revisar `resources/views/estado.blade.php` con teclado y comprobador de contraste (WCAG 2.2 AA, FR-009)
 - [ ] T035 Recorrer [quickstart.md](quickstart.md) completo en un clon limpio y cronometrar el arranque (SC-004)
 - [ ] T036 Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila 001 en `docs/equipo/responsables.md`
 - [ ] T037 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR (tipo Implementación) sin revisor asignado

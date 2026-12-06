@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Pest" tests="15" failures="12" skipped="1">
+    <testcase name="falla 01" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 02" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 03" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 04" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 05" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 06" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 07" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 08" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 09" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 10" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 11" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="falla 12" classname="Tests.Feature.StatusPageTest"><failure type="PHPUnit\Framework\ExpectationFailedException">Failed asserting that false is true.</failure></testcase>
+    <testcase name="omitido" classname="Tests.Feature.StatusPageTest"><skipped/></testcase>
+    <testcase name="pasa uno" classname="Tests.Unit.SystemStatusServiceTest"/>
+    <testcase name="pasa dos" classname="Tests.Unit.SystemStatusServiceTest"/>
+  </testsuite>
+</testsuites>

@@ -113,7 +113,7 @@ phpstan.neon
 pint.json
 sonar-project.properties
 .github/workflows/calidad.yml
-.github/scripts/informe-pr.js # lógica del comentario para actions/github-script
+.github/scripts/informe-pr.cjs # lógica del comentario para actions/github-script
 ```
 
 **Decisión de estructura:** monolito Laravel en la raíz (research R1). `.github/workflows/flujo-equipo.yml` no se toca; el nuevo workflow se llama "Calidad".
