@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
+use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
@@ -73,4 +74,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/proyectos/{project}/aprobaciones', [PhaseApprovalController::class, 'store'])->name('phases.approve');
     Route::post('/proyectos/{project}/retroceso', [PhaseRetreatController::class, 'store'])->name('phases.retreat');
     Route::get('/proyectos/{project}/pasos/{transition}/adjunto', [EvidenceDownloadController::class, 'transition'])->name('phases.attachment');
+
+    Route::get('/configuracion/plantilla', [DeliverableTemplateController::class, 'index'])->name('templates.index');
+    Route::get('/configuracion/plantilla/crear', [DeliverableTemplateController::class, 'create'])->name('templates.create');
+    Route::post('/configuracion/plantilla', [DeliverableTemplateController::class, 'store'])->name('templates.store');
+    Route::get('/configuracion/plantilla/{template}/editar', [DeliverableTemplateController::class, 'edit'])->name('templates.edit');
+    Route::put('/configuracion/plantilla/{template}', [DeliverableTemplateController::class, 'update'])->name('templates.update');
 });
