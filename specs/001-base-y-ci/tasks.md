@@ -26,10 +26,10 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 **Objetivo**: un proyecto Laravel 13 que arranca dentro de Docker.
 
 - [ ] T001 Crear `docker/app/Dockerfile` basado en `php:8.4-cli` con extensiones `mongodb` (PECL) y `pcov`, Composer y Node.js 22; directorio de trabajo `/var/www/html`; comando por defecto `php artisan serve --host=0.0.0.0 --port=8000` (research R2)
-- [ ] T002 Crear `compose.yaml` con los servicios `app` (construye T001, monta el repositorio, puerto 8000, depende de `mongodb` sano), `mongodb` (`mongo:8.0`, volumen `mongodb-data`, `healthcheck` con `mongosh --eval "db.adminCommand('ping')"`) y `sonarqube` (Community, puerto 9000, perfil `calidad`) (research R3)
-- [ ] T003 Generar el esqueleto Laravel 13.x en la raíz del repositorio con un contenedor efímero de Composer, sin sobrescribir `README.md`, `docs/`, `context/`, `specs/`, `scripts/` ni `.github/` (research R1)
+- [ ] T002 Crear `compose.yaml` con los servicios `app` (construye T001, monta el repositorio, puerto `${APP_PORT:-8000}:8000`, depende de `mongodb` sano), `mongodb` (`mongo:8.0`, volumen `mongodb-data`, `healthcheck` con `mongosh --eval "db.adminCommand('ping')"`) y `sonarqube` (Community, puerto 9000, perfil `calidad`) (research R3)
+- [ ] T003 Generar el esqueleto Laravel 13.x con `composer create-project` en una carpeta temporal fuera del repositorio (la raíz no está vacía) y copiar a la raíz solo los archivos de Laravel, sin reemplazar `README.md`, `docs/`, `context/`, `specs/`, `scripts/`, `.github/` ni `.gitignore` (este se fusiona en T004) (research R1)
 - [ ] T004 Fusionar `.gitignore` de Laravel con el existente y añadir `junit.xml`, `coverage.xml`, `public/build/` y `.phpunit.cache/` en `.gitignore`
-- [ ] T005 Crear `.env.example` en español de comentarios, con `APP_NAME="Gestor PMBOK"`, `APP_LOCALE=es`, `DB_CONNECTION=mongodb`, `DB_URI=mongodb://mongodb:27017`, `DB_DATABASE=pmbok`, sin secretos reales (FR-012)
+- [ ] T005 Crear `.env.example` en español de comentarios, con `APP_NAME="Gestor PMBOK"`, `APP_LOCALE=es`, `APP_PORT=8000`, `DB_CONNECTION=mongodb`, `DB_URI=mongodb://mongodb:27017`, `DB_DATABASE=pmbok`, sin secretos reales (FR-012)
 - [ ] T006 [P] Crear `VERSION` con el contenido `0.1.0`
 
 **Punto de control**: `docker compose up -d` levanta `app` y `mongodb`, y la página de bienvenida de Laravel responde en http://localhost:8000.
@@ -88,8 +88,8 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 - [ ] T023 [US1] Implementar `.github/scripts/informe-pr.js` exportando `buildReport(inputs)` (puro, probado por T021) y `publish({github, context, body})`, que busca un comentario existente con el marcador `<!-- informe-calidad -->` y lo edita, o crea uno nuevo
 - [ ] T024 [US1] Crear `sonar-project.properties` con `sonar.organization=nicolay404-talenttrack`, `sonar.projectKey=Nicolay404_pmbok-gestor-proyectos`, `sonar.sources=app,resources/views,routes`, `sonar.tests=tests`, `sonar.php.coverage.reportPaths=coverage.xml`, `sonar.php.tests.reportPath=junit.xml` y exclusiones del esqueleto (`bootstrap/**`, `config/**`, `public/index.php`) (research R6)
-- [ ] T025 [US1] Crear `.github/workflows/calidad.yml` con `name: Calidad`, disparado en `pull_request` a `main`, permisos `contents: read` y `pull-requests: write`, y el job `verificaciones` (`timeout-minutes: 10`): construir la imagen con caché, levantar `compose.yaml`, ejecutar `composer lint`, `composer analyse` y `composer test:coverage` (cada paso con `id` para conocer su resultado), copiar `junit.xml` y `coverage.xml` al runner, ejecutar el escaneo de SonarQube Cloud con `SONAR_TOKEN` y `sonar.qualitygate.wait=true` (máximo 300 s) y subir los informes como artefacto (FR-001, FR-002, FR-015)
-- [ ] T026 [US1] Añadir al workflow el job `informe` (`needs: verificaciones`, `if: always()`, `timeout-minutes: 3`) que descarga el artefacto y ejecuta `informe-pr.js` con `actions/github-script`, pasando el resultado de cada paso, el estado del Quality Gate, el enlace al panel de SonarCloud y el enlace a la ejecución (FR-004, FR-005)
+- [ ] T025 [US1] Crear `.github/workflows/calidad.yml` con `name: Calidad`, disparado en `pull_request` a `main`, con `concurrency` (`group: calidad-${{ github.event.pull_request.number }}`, `cancel-in-progress: true`), permisos `contents: read` y `pull-requests: write`, y el job `verificaciones` (`timeout-minutes: 8`): construir la imagen con caché, levantar `compose.yaml`, ejecutar `composer lint`, `composer analyse` y `composer test:coverage` (cada paso con `id` para conocer su resultado), copiar `junit.xml` y `coverage.xml` al runner, ejecutar el escaneo de SonarQube Cloud con `SONAR_TOKEN` y `sonar.qualitygate.wait=true` (máximo 300 s) y subir los informes como artefacto (FR-001, FR-002, FR-015)
+- [ ] T026 [US1] Añadir al workflow el job `informe` (`needs: verificaciones`, `if: always()`, `timeout-minutes: 2`) que descarga el artefacto y ejecuta `informe-pr.js` con `actions/github-script`, pasando el resultado de cada paso, el estado del Quality Gate, el enlace al panel de SonarCloud y el enlace a la ejecución (FR-004, FR-005)
 
 **Punto de control**: T021 pasa con `node --test .github/scripts/`; un PR de prueba recibe el comentario y un segundo commit lo actualiza en lugar de crear otro.
 
@@ -103,7 +103,7 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 - [ ] T027 [US2] Revisar `.github/workflows/calidad.yml`: ningún paso de verificación usa `continue-on-error`; si falta `SONAR_TOKEN` (PR desde fork) el paso falla con el mensaje "No se ejecutó: falta acceso al análisis de calidad"; el job `verificaciones` termina en rojo si cualquier paso falla (FR-006)
 - [ ] T028 [US2] Validar con un PR de prueba (sin fusionar) que: código sin tests deja el Quality Gate ❌; un test fallido aparece por nombre en el comentario; en ambos casos el botón de integrar queda bloqueado. Guardar capturas en `specs/001-base-y-ci/evidencia/` (SC-003, SC-006)
-- [ ] T029 [US2] Tras la primera ejecución del workflow, añadir el check `verificaciones` del workflow "Calidad" a los checks obligatorios de la protección de `main` con `gh api`, manteniendo los dos existentes y `strict: true` (FR-014)
+- [ ] T029 [US2] Tras la primera ejecución del workflow, añadir el check `verificaciones` del workflow "Calidad" (GitHub lo muestra como "Calidad / verificaciones", pero el contexto que se registra es solo `verificaciones`) a los checks obligatorios de la protección de `main` con `gh api`, manteniendo los dos existentes y `strict: true` (FR-014)
 
 **Punto de control**: el PR de prueba con fallos no se puede integrar; con todo en verde sí (con una aprobación).
 
@@ -115,7 +115,7 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §2.
 
-- [ ] T030 [US4] Actualizar `AGENTS.md` §3 ("Comandos del proyecto") con: arranque (`cp .env.example .env` y `docker compose up -d`), `composer lint`, `composer analyse`, `composer test`, `composer test:coverage` vía `docker compose exec app`, SonarQube local con `--profile calidad` y `node --test .github/scripts/`; y la línea de estado de §1
+- [ ] T030 [US4] Actualizar `AGENTS.md` §3 ("Comandos del proyecto") con: arranque (`cp .env.example .env` y `docker compose up -d`), `composer lint`, `composer analyse`, `composer test`, `composer test:coverage` vía `docker compose exec app`, SonarQube local con `--profile calidad`, cómo cambiar el puerto con `APP_PORT` si el 8000 está ocupado y `node --test .github/scripts/`; y la línea de estado de §1
 - [ ] T031 [US4] Fijar `TESTS_POR_DEFECTO = "docker compose exec -T app composer test"` en `scripts/spec.py`
 - [ ] T032 [P] [US4] Añadir a `README.md` una sección breve "Arranque rápido" que enlace a `AGENTS.md` §3 y a [quickstart.md](quickstart.md)
 
