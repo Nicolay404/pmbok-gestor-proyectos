@@ -147,7 +147,7 @@ stateDiagram-v2
 | `key` | string | `active`, `paused`, `closed`, `cancelled`. Único. Nunca se crea ni se borra desde la aplicación. |
 | `label` | string | Nombre visible, 2 a 40 caracteres. |
 | `description` | string | Hasta 300 caracteres. |
-| `color_token` | string | Uno de la lista cerrada de pares de tokens AA (R5): `violet`, `blue`, `orange`, `green`, `gray`, `primary`. |
+| `color_token` | string | Uno de los pares de la tabla "Estados de proyecto" de la guía de diseño (R5): `primary`, `primary-strong`, `neutral`, `dark`, `outline`. Valores por defecto: Activo `primary`, En pausa `neutral`, Cerrado `dark`, Cancelado `outline`. |
 | `updated_at` | date | |
 
 ## Enumeraciones (código, no colecciones)

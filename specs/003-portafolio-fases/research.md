@@ -14,7 +14,8 @@ El contexto técnico no dejó marcas abiertas: el stack está fijado por la cons
 
 ## R2. Concurrencia (dos avances casi a la vez)
 
-- **Decisión:** control optimista con un entero `version` en el proyecto. Cada formulario de acción envía la `version` que vio el usuario; la actualización condicional solo aplica si coincide e incrementa `version`. Si no aplica (0 documentos modificados), el servicio relee el proyecto y responde con un error de conflicto: "El proyecto cambió mientras lo veías. Revisa su fase actual y vuelve a intentarlo."
+- **Decisión:** control optimista con un entero `version` en el proyecto. Los formularios que cambian la fase, el estado o los datos del proyecto (aprobación, retroceso, edición, cambio de estado) envían la `version` que vio el usuario; la actualización condicional solo aplica si coincide e incrementa `version`. Si no aplica (0 documentos modificados), el servicio relee el proyecto y responde con un error de conflicto: "El proyecto cambió mientras lo veías. Revisa su fase actual y vuelve a intentarlo."
+- **Entregables:** completar, reabrir, añadir y quitar no envían `version`; su actualización se condiciona a que el proyecto siga `active` y a que el entregable esté en la fase permitida, para no rechazar trabajo en paralelo sobre entregables distintos.
 - **Por qué:** cubre el caso límite de la spec ("solo una debe tener efecto") y también el de reasignación concurrente, sin bloqueos.
 - **Alternativa descartada:** bloqueos pesimistas con un campo `locked_until`. Añade estados colgados si el proceso cae.
 
@@ -56,9 +57,9 @@ El contexto técnico no dejó marcas abiertas: el stack está fijado por la cons
 
 ## R5. Catálogo de estados (FR-019, FR-019a)
 
-- **Decisión:** el comportamiento vive en un enum PHP `ProjectStatus` (`active`, `paused`, `closed`, `cancelled`). La presentación editable (nombre visible, descripción, color) vive en la colección `project_statuses`, con un documento por `key`, sembrado al instalar. El color no es libre: el Superadmin elige un **par de tokens** de una lista cerrada de la guía de diseño (fondo pastel + texto de acento), cuyo contraste AA ya está verificado. Se excluyen los colores del semáforo, que la guía reserva para la salud.
+- **Decisión:** el comportamiento vive en un enum PHP `ProjectStatus` (`active`, `paused`, `closed`, `cancelled`). La presentación editable (nombre visible, descripción, color) vive en la colección `project_statuses`, con un documento por `key`, sembrado al instalar. El color no es libre: el Superadmin elige un **par de tokens** de la tabla "Estados de proyecto" de la guía de diseño (`primary`, `primary-strong`, `neutral`, `dark`, `outline`), con contraste AA verificado. Esos pares usan el morado y los neutros de la base: no se reutilizan los pasteles de fase (identifican la fase) ni los colores del semáforo (reservados para la salud).
 - **Por qué:** FR-019a pide contraste suficiente y el principio X prohíbe colores fuera de los tokens. Una lista cerrada lo garantiza sin calcular contrastes en tiempo de ejecución.
-- **Transiciones de estado:** `active ⇄ paused`, `active → cancelled`, `paused → cancelled`, y `active → closed` solo por la aprobación de Cierre (FR-014). **Interpretación del plan:** "reactivar" se aplica a En pausa; Cancelado y Cerrado son finales. Si el equipo quiere reactivar un proyecto cancelado, se cambia aquí y en la spec.
+- **Transiciones de estado:** `active ⇄ paused`, `active → cancelled`, `paused → cancelled`, y `active → closed` solo por la aprobación de Cierre (FR-014). "Reactivar" se aplica solo a En pausa; Cancelado y Cerrado son finales (confirmado y registrado en las clarificaciones de la spec).
 
 ## R6. Evidencias y adjuntos (FR-010, FR-011)
 

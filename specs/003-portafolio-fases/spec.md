@@ -17,6 +17,7 @@
 - Q: ¿Los estados del proyecto son una lista fija o un catálogo que administra el Superadmin? → A: Los 4 estados (Activo, En pausa, Cerrado, Cancelado) son fijos en su comportamiento; el Superadmin puede cambiar su nombre visible, descripción y color, pero no crear ni borrar estados.
 - Q: ¿Puede el gerente adaptar la lista de entregables de su proyecto? → A: Sí, solo añadiendo entregables opcionales a fases no completadas de su proyecto; no puede quitar ni volver opcional un entregable obligatorio.
 - Q: ¿Completar un entregable exige evidencia? → A: Los obligatorios exigen evidencia (archivo adjunto o enlace); los opcionales se completan solo con comentario opcional.
+- Q: ¿Un proyecto Cancelado se puede reactivar? → A: No. Cancelado y Cerrado son estados finales; "reactivar" solo aplica a un proyecto En pausa.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -127,7 +128,7 @@ El Superadmin define, para cada una de las 5 fases, la lista de entregables: nom
 ### Requisitos funcionales
 
 - **FR-001**: El Superadmin DEBE poder registrar un proyecto con nombre, descripción, fechas previstas de inicio y fin y un gerente asignado; el proyecto empieza en la fase Inicio y en estado Activo.
-- **FR-002**: El Superadmin DEBE poder editar los datos de un proyecto y cambiar su gerente asignado mientras el proyecto no esté Cerrado.
+- **FR-002**: El Superadmin DEBE poder editar los datos de un proyecto y cambiar su gerente asignado mientras el proyecto no esté Cerrado ni Cancelado.
 - **FR-003**: Solo un usuario con rol de gerente (Administrador) y activo puede ser asignado a un proyecto; un proyecto tiene exactamente un gerente.
 - **FR-004**: Un gerente DEBE ver y gestionar únicamente los proyectos que tiene asignados; cualquier intento sobre otro proyecto DEBE rechazarse.
 - **FR-005**: El Superadmin DEBE ver todos los proyectos en modo lectura (fase, entregables y aprobaciones) sin poder completar entregables ni avanzar de fase.
@@ -135,8 +136,8 @@ El Superadmin define, para cada una de las 5 fases, la lista de entregables: nom
 - **FR-006a**: Solo el Superadmin DEBE poder retroceder un proyecto Activo a la fase inmediatamente anterior, con un motivo obligatorio. El retroceso queda en el historial de fases (fase de origen y destino, motivo, quién y cuándo), conserva las aprobaciones anteriores y vuelve editables los entregables de la fase destino. No se puede retroceder desde Inicio ni en un proyecto Cerrado.
 - **FR-007**: El Superadmin DEBE poder configurar, para cada fase, una plantilla de entregables con nombre, descripción, uno o más dominios de desempeño del PMBOK 7 y si el entregable es obligatorio.
 - **FR-008**: Al crear un proyecto, el sistema DEBE copiarle la plantilla vigente de entregables de cada fase; los cambios posteriores a la plantilla no modifican proyectos existentes.
-- **FR-009**: El sistema DEBE incluir una plantilla inicial con al menos un entregable obligatorio por fase, alineada con los entregables mínimos del enunciado (por ejemplo, Acta de constitución, Registro de interesados y Aprobación del sponsor en Inicio).
 - **FR-008a**: El gerente DEBE poder añadir entregables opcionales (nombre, descripción y al menos un dominio de desempeño PMBOK 7) a la fase actual o a fases futuras de su proyecto, y quitar los opcionales que él añadió mientras sigan pendientes. No DEBE poder quitar entregables copiados de la plantilla ni cambiar si un entregable es obligatorio. Los entregables añadidos no cuentan para la regla de avance (FR-012).
+- **FR-009**: El sistema DEBE incluir una plantilla inicial con al menos un entregable obligatorio por fase, alineada con los entregables mínimos del enunciado (por ejemplo, Acta de constitución, Registro de interesados y Aprobación del sponsor en Inicio).
 - **FR-010**: El gerente DEBE poder marcar como completo o volver a pendiente un entregable de la fase actual de su proyecto, con un comentario opcional; el sistema guarda quién y cuándo lo hizo. Para marcar como completo un entregable obligatorio DEBE indicar evidencia: un archivo adjunto o un enlace al documento. Los opcionales no exigen evidencia. Al volver a pendiente, la evidencia anterior se conserva en la auditoría.
 - **FR-011**: El gerente DEBE poder registrar la aprobación del paso de fase con: persona que aprueba (nombre y rol), fecha, decisión (aprobado o rechazado), comentario obligatorio y un adjunto opcional como evidencia.
 - **FR-012**: El sistema DEBE impedir registrar una aprobación favorable si algún entregable obligatorio de la fase actual está pendiente, y DEBE informar cuáles faltan.
@@ -146,7 +147,7 @@ El Superadmin define, para cada una de las 5 fases, la lista de entregables: nom
 - **FR-016**: La vista de un proyecto DEBE mostrar el indicador de progreso del ciclo de vida con las 5 fases, distinguiendo con texto e icono la fase completada, la actual y las bloqueadas.
 - **FR-017**: La vista de la fase actual DEBE indicar cuántos entregables obligatorios faltan y cuáles son, o que ya puede registrar la aprobación.
 - **FR-018**: El portafolio DEBE listar los proyectos visibles para el usuario con nombre, gerente, fase actual, estado y fecha de última modificación, y DEBE permitir filtrar por fase, gerente (solo Superadmin) y estado, mostrando cuántos proyectos tiene cada opción de filtro.
-- **FR-019**: El estado de un proyecto DEBE ser uno de: Activo, En pausa, Cerrado o Cancelado. El Superadmin puede poner un proyecto En pausa, reactivarlo o Cancelarlo con un motivo; Cerrado solo se alcanza por FR-014. Un proyecto En pausa, Cerrado o Cancelado no admite cambios de entregables ni de fase.
+- **FR-019**: El estado de un proyecto DEBE ser uno de: Activo, En pausa, Cerrado o Cancelado. El Superadmin puede poner un proyecto En pausa, reactivarlo o Cancelarlo con un motivo; Cerrado solo se alcanza por FR-014. Reactivar solo aplica a un proyecto En pausa: Cancelado y Cerrado son estados finales. Un proyecto En pausa, Cerrado o Cancelado no admite cambios de entregables ni de fase.
 - **FR-019a**: El Superadmin DEBE poder editar el catálogo de estados: nombre visible, descripción y color de cada uno de los 4 estados. No se pueden crear ni borrar estados, y su comportamiento (FR-019) no cambia. El color elegido DEBE mantener contraste suficiente con el texto y el estado se muestra siempre con su nombre, no solo con el color.
 - **FR-020**: Toda acción de esta spec que cree o modifique datos (proyecto, asignación, plantilla, entregable (incluidos los añadidos por el gerente), aprobación, estado, catálogo de estados) DEBE quedar en la bitácora de auditoría con quién, qué, cuándo, valor anterior y nuevo.
 - **FR-021**: Los datos de demostración DEBEN incluir 5 proyectos en distintas fases y estados, repartidos entre los gerentes de demostración, con su historial de aprobaciones coherente con la fase en que están.

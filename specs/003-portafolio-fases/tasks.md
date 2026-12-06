@@ -21,7 +21,7 @@
 - [ ] T001 Verificar que la suite actual (specs 001 y 002) pasa con `composer test` antes de empezar
 - [ ] T002 [P] Ampliar el trait de limpieza con un método `cleanSpec003Collections()` que vacíe `projects`, `deliverable_templates` y `project_statuses` y borre `storage/app/private/evidence` del disco de pruebas, en `src/tests/Concerns/CleansMongoCollections.php`
 - [ ] T003 [P] Añadir `@fontsource-variable/inter` y `@fontsource/jetbrains-mono` a `src/package.json` e importarlas en `src/resources/css/app.css` (research R10, plan "Complexity Tracking")
-- [ ] T004 [P] Añadir a `src/resources/css/app.css` los tokens de fase (fondo y acento de las 5 fases) y los pares de color de estado (`violet`, `blue`, `orange`, `green`, `gray`, `primary`) de `context/design/design-guidelines.md` §4 (research R5)
+- [ ] T004 [P] Añadir a `src/resources/css/app.css` los tokens de fase (fondo y acento de las 5 fases) y los pares de la tabla "Estados de proyecto" (`primary`, `primary-strong`, `neutral`, `dark`, `outline`) de `context/design/design-guidelines.md` §4 (research R5)
 
 ---
 
@@ -83,18 +83,18 @@
 
 ### Tests de la historia 2
 
-- [ ] T025 [P] [US2] Test de `PhaseEngine` con un dataset de las 5 fases: no avanza con obligatorios pendientes y devuelve cuáles faltan (SC-001), avanza a `next()` y registra `advance` con `PhaseTransition.approver`, `PhaseTransition.approved_on`, `PhaseTransition.comment`; el rechazo registra `rejection` sin cambiar de fase; la aprobación en `closing` deja `status = closed`; fase sin obligatorios avanza solo con la aprobación; `ProjectNotActive` en `paused`, `closed` y `cancelled`; retroceso a `previous()` con motivo, conservando el historial, prohibido desde `initiation` (FR-006, FR-006a, FR-011 a FR-015) en `src/tests/Unit/PhaseEngineTest.php`
+- [ ] T025 [P] [US2] Test de `PhaseEngine` con un dataset de las 5 fases: no avanza con obligatorios pendientes y devuelve cuáles faltan (SC-001), avanza a `next()` y registra `advance` con `PhaseTransition.approver`, `PhaseTransition.approved_on`, `PhaseTransition.comment`; el rechazo registra `rejection` sin cambiar de fase; la aprobación en `closing` deja `status = closed`; fase sin obligatorios avanza solo con la aprobación; `ProjectNotActive` en `paused`, `closed` y `cancelled`; retroceso a `previous()` con motivo, conservando el historial, prohibido desde `initiation`; el historial solo crece (ningún registro anterior cambia tras nuevas operaciones) y no existe ninguna ruta que lo edite o borre (FR-006, FR-006a, FR-011 a FR-015) en `src/tests/Unit/PhaseEngineTest.php`
 - [ ] T026 [P] [US2] Test de concurrencia: dos `recordApproval` con la misma `version` sobre el mismo proyecto, solo uno aplica y el otro lanza `StaleProject`, y el historial tiene un único `advance` (caso límite) en `src/tests/Feature/Phases/ConcurrentAdvanceTest.php`
 - [ ] T027 [P] [US2] Test HTTP de aprobación: faltantes listados en el formulario, comentario obligatorio, fecha futura rechazada, adjunto de tipo o tamaño no permitido rechazado (research R6), Superadmin y otro gerente reciben 403, auditoría `project.phase_advanced` y `project.phase_rejected`, en `src/tests/Feature/Phases/ApprovalTest.php`
 - [ ] T028 [P] [US2] Test HTTP de retroceso: solo Superadmin, motivo obligatorio, los entregables de la fase destino vuelven a ser editables por el gerente, auditoría `project.phase_retreated`, en `src/tests/Feature/Phases/RetreatTest.php`
-- [ ] T029 [P] [US2] Test de completar y reabrir: obligatorio sin evidencia rechazado (`EvidenceRequired`), con enlace o archivo aceptado, opcional sin evidencia aceptado, solo en la fase actual, reabrir limpia `ProjectDeliverable.evidence` y audita el valor anterior (FR-010) en `src/tests/Feature/Deliverables/CompleteDeliverableTest.php`
-- [ ] T030 [P] [US2] Test de entregables opcionales: el gerente añade en la fase actual o futura con al menos un dominio, no en fases completadas; solo quita los suyos pendientes; no puede quitar ni volver opcional uno de plantilla; no cuentan para la regla de avance (FR-008a) en `src/tests/Feature/Deliverables/OptionalDeliverableTest.php`
+- [ ] T029 [P] [US2] Test de completar y reabrir: obligatorio sin evidencia rechazado (`EvidenceRequired`), con enlace o archivo aceptado, opcional sin evidencia aceptado, solo en la fase actual, reabrir limpia `ProjectDeliverable.evidence` y audita el valor anterior; `completeByKey` completa el entregable de la fase actual por su `key` y devuelve `false` si está en otra fase (FR-010, `contracts/motor-fases.md`) en `src/tests/Feature/Deliverables/CompleteDeliverableTest.php`
+- [ ] T030 [P] [US2] Test de entregables opcionales: el gerente añade en la fase actual o futura con al menos un dominio, no en fases completadas; solo quita los suyos pendientes; no puede quitar ni volver opcional uno de plantilla; no cuentan para la regla de avance; el alta y la baja quedan en la auditoría como `deliverable.added` y `deliverable.removed` (FR-008a, FR-020) en `src/tests/Feature/Deliverables/OptionalDeliverableTest.php`
 - [ ] T031 [P] [US2] Test de descarga de evidencias y adjuntos: el gerente asignado y el Superadmin descargan; otro gerente recibe 403; no existe URL pública del archivo (principio XII) en `src/tests/Feature/Deliverables/EvidenceDownloadTest.php`
 
 ### Implementación de la historia 2
 
-- [ ] T032 [US2] Implementar `PhaseEngine` (`missingMandatory`, `canAdvance`, `recordApproval`, `retreat`) con una sola actualización condicional por operación (`$set`, `$inc` de `Project.version`, `$push` de `Project.phase_transitions`) según research R1 y R2 y los invariantes de `data-model.md`, en `src/app/Services/PhaseEngine.php`
-- [ ] T033 [US2] Implementar `DeliverableService` (`complete`, `completeByKey`, `reopen`, `addOptional`, `removeOptional`) sobre `Project.deliverables` con actualizaciones posicionales condicionadas al estado del proyecto y a la fase, y guardado de archivos en el disco privado (`evidence/{project_id}/`), en `src/app/Services/DeliverableService.php`
+- [ ] T032 [US2] Implementar `PhaseEngine` (`missingMandatory`, `canAdvance`, `recordApproval`, `retreat`) con una sola actualización condicional por operación (`$set`, `$inc` de `Project.version`, `$push` de `Project.phase_transitions`) según research R1 y R2 y los invariantes de `data-model.md`; cada registro rellena `PhaseTransition.id`, `PhaseTransition.type`, `PhaseTransition.from_phase`, `PhaseTransition.to_phase`, `PhaseTransition.recorded_by` y `PhaseTransition.recorded_at` de `data-model.md`, en `src/app/Services/PhaseEngine.php`
+- [ ] T033 [US2] Implementar `DeliverableService` (`complete`, `completeByKey`, `reopen`, `addOptional`, `removeOptional`) sobre `Project.deliverables` con actualizaciones posicionales condicionadas al estado del proyecto y a la fase, respetando `ProjectDeliverable.id`, `ProjectDeliverable.key`, `ProjectDeliverable.template_id`, `ProjectDeliverable.origin`, `ProjectDeliverable.phase`, `ProjectDeliverable.mandatory` (nunca se modifica), `ProjectDeliverable.order`, `ProjectDeliverable.status`, `ProjectDeliverable.completed_by`, `ProjectDeliverable.completed_at` y `ProjectDeliverable.added_by` de `data-model.md`, y guardado de archivos en el disco privado (`evidence/{project_id}/`), en `src/app/Services/DeliverableService.php`
 - [ ] T034 [P] [US2] Crear `RecordApprovalRequest`, `RetreatRequest`, `CompleteDeliverableRequest` y `StoreOptionalDeliverableRequest` con las reglas de `data-model.md` (`PhaseTransition.approver`, `PhaseTransition.approved_on`, `PhaseTransition.comment`, `PhaseTransition.attachment`, `ProjectDeliverable.evidence`, `ProjectDeliverable.comment`, `ProjectDeliverable.name`, `ProjectDeliverable.description`, `ProjectDeliverable.domains`); el adjunto se restringe además a `pdf, png, jpg, jpeg, docx, xlsx` y 10 MB (research R6), en `src/app/Http/Requests/`
 - [ ] T035 [US2] Crear `PhaseApprovalController`, `PhaseRetreatController`, `DeliverableController` y `EvidenceDownloadController` que traducen las excepciones de `src/app/Exceptions/Phases/` en mensajes de formulario, y registrar sus rutas de `contracts/rutas.md` en `src/routes/web.php`
 - [ ] T036 [US2] Crear los diálogos de completar entregable, añadir opcional, registrar aprobación y retroceder (`<dialog>` nativo con formulario que también funciona como página aparte, foco gestionado) en `src/resources/views/projects/partials/`
@@ -151,29 +151,29 @@
 
 ### Tests de la historia 4
 
-- [ ] T045 [P] [US4] Test de `PortfolioQuery`: visibilidad por rol, filtros combinados por fase, gerente y estado, contadores por opción aplicando los otros filtros, orden por `Project.updated_at` descendente, el filtro de gerente se ignora para un gerente (FR-018) en `src/tests/Unit/PortfolioQueryTest.php`
-- [ ] T046 [P] [US4] Test HTTP del portafolio: columnas de FR-018, chips con contador, estado vacío con "Quitar filtros", aviso al Superadmin de proyectos con gerente desactivado, respuesta en menos de 2 s con los datos de demostración (SC-005) en `src/tests/Feature/Projects/PortfolioTest.php`
-- [ ] T047 [P] [US4] Test de cambios de estado: `active ⇄ paused` y a `cancelled` con motivo obligatorio, `closed` y `cancelled` finales, gerente recibe 403, en `paused` el gerente no puede completar ni aprobar, auditoría `project.status_changed` (FR-019, research R5) en `src/tests/Feature/Projects/ProjectStatusTest.php`
-- [ ] T048 [P] [US4] Test del catálogo de estados: el Superadmin edita nombre, descripción y color solo de la lista cerrada; no se pueden crear ni borrar estados; el portafolio muestra el nuevo nombre; auditoría `project_status.updated` (FR-019a) en `src/tests/Feature/Settings/StatusCatalogTest.php`
+- [ ] T045 [P] [US4] Test de `DemoProjectSeeder`: 5 proyectos, uno por fase, repartidos entre los gerentes de demostración, con uno En pausa y uno Cerrado, entregables de fases anteriores completos con evidencia y un `advance` por cada fase superada con aprobación completa (FR-021, SC-006) en `src/tests/Feature/Seeders/DemoProjectSeederTest.php`
+- [ ] T046 [P] [US4] Test de `PortfolioQuery`: visibilidad por rol, filtros combinados por fase, gerente y estado, contadores por opción aplicando los otros filtros, orden por `Project.updated_at` descendente, el filtro de gerente se ignora para un gerente (FR-018) en `src/tests/Unit/PortfolioQueryTest.php`
+- [ ] T047 [P] [US4] Test HTTP del portafolio: columnas de FR-018, chips con contador, estado vacío con "Quitar filtros", aviso al Superadmin de proyectos con gerente desactivado, respuesta en menos de 2 s con los datos de demostración (SC-005) en `src/tests/Feature/Projects/PortfolioTest.php`
+- [ ] T048 [P] [US4] Test de cambios de estado: `active ⇄ paused` y a `cancelled` con motivo obligatorio, `closed` y `cancelled` finales, gerente recibe 403, en `paused` el gerente no puede completar ni aprobar, auditoría `project.status_changed` (FR-019, research R5) en `src/tests/Feature/Projects/ProjectStatusTest.php`
+- [ ] T049 [P] [US4] Test del catálogo de estados: el Superadmin edita nombre, descripción y color solo de la lista cerrada; no se pueden crear ni borrar estados; el portafolio muestra el nuevo nombre; auditoría `project_status.updated` (FR-019a) en `src/tests/Feature/Settings/StatusCatalogTest.php`
 
 ### Implementación de la historia 4
 
-- [ ] T049 [US4] Implementar `PortfolioQuery` con agregación `$match` y `$facet` según research R7 en `src/app/Services/PortfolioQuery.php`
-- [ ] T050 [US4] Añadir a `ProjectService` el cambio de estado (`changeStatus` con `Project.status`, `Project.status_reason` y `Project.version`) y crear `ChangeProjectStatusRequest`, `ProjectStatusController` y la ruta `projects.status` en `src/app/Services/ProjectService.php`, `src/app/Http/Requests/ChangeProjectStatusRequest.php`, `src/app/Http/Controllers/ProjectStatusController.php` y `src/routes/web.php`
-- [ ] T051 [P] [US4] Crear los componentes `x-filter-chips` y `x-status-badge` (nombre visible y token de color del catálogo, nunca solo color) en `src/resources/views/components/`
-- [ ] T052 [US4] Crear `ProjectController@index` y la vista del portafolio en tabla con filtros, contadores, estado vacío y paginación de 25 en `src/app/Http/Controllers/ProjectController.php` y `src/resources/views/projects/index.blade.php`
-- [ ] T053 [US4] Crear `ProjectStatusCatalogPolicy`, `UpdateProjectStatusSettingRequest` (`ProjectStatusSetting.label`, `ProjectStatusSetting.description`, `ProjectStatusSetting.color_token` de `data-model.md`), `ProjectStatusCatalogController` y la vista `settings/statuses/index.blade.php` con vista previa de la insignia
+- [ ] T050 [US4] Implementar `DemoProjectSeeder` (idempotente, usa `PhaseEngine` y `DeliverableService` para que el historial sea coherente) y llamarlo desde `src/database/seeders/DatabaseSeeder.php`
+- [ ] T051 [US4] Implementar `PortfolioQuery` con agregación `$match` y `$facet` según research R7 en `src/app/Services/PortfolioQuery.php`
+- [ ] T052 [US4] Añadir a `ProjectService` el cambio de estado (`changeStatus` con `Project.status`, `Project.status_reason` y `Project.version`) y crear `ChangeProjectStatusRequest`, `ProjectStatusController` y la ruta `projects.status` en `src/app/Services/ProjectService.php`, `src/app/Http/Requests/ChangeProjectStatusRequest.php`, `src/app/Http/Controllers/ProjectStatusController.php` y `src/routes/web.php`
+- [ ] T053 [P] [US4] Crear los componentes `x-filter-chips` y `x-status-badge` (nombre visible y token de color del catálogo, nunca solo color) en `src/resources/views/components/`
+- [ ] T054 [US4] Crear `ProjectController@index` y la vista del portafolio en tabla con filtros, contadores, estado vacío y paginación de 25 en `src/app/Http/Controllers/ProjectController.php` y `src/resources/views/projects/index.blade.php`
+- [ ] T055 [US4] Crear `ProjectStatusCatalogPolicy`, `UpdateProjectStatusSettingRequest` (`ProjectStatusSetting.label`, `ProjectStatusSetting.description`, `ProjectStatusSetting.color_token` de `data-model.md`), `ProjectStatusCatalogController` y la vista `settings/statuses/index.blade.php` con vista previa de la insignia
 
 **Checkpoint**: las 5 historias funcionan de forma independiente.
 
 ---
 
-## Fase 8: Datos de demostración, pulido y cierre
+## Fase 8: Pulido y cierre
 
-**Propósito**: FR-021, accesibilidad, documentación y verificación final.
+**Propósito**: accesibilidad, documentación y verificación final.
 
-- [ ] T054 [P] Test de `DemoProjectSeeder`: 5 proyectos, uno por fase, repartidos entre los gerentes de demostración, con uno En pausa y uno Cerrado, entregables de fases anteriores completos con evidencia y un `advance` por cada fase superada con aprobación completa (FR-021, SC-006) en `src/tests/Feature/Seeders/DemoProjectSeederTest.php`
-- [ ] T055 Implementar `DemoProjectSeeder` (idempotente, usa `PhaseEngine` y `DeliverableService` para que el historial sea coherente) y llamarlo desde `src/database/seeders/DatabaseSeeder.php`
 - [ ] T056 Revisión de accesibilidad de las vistas nuevas con la skill `modern-web-guidance`: teclado, foco visible, diálogos, etiquetas, contraste AA y nada por debajo de 768 px roto (FR-022, principio VI)
 - [ ] T057 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage` y comprobar cobertura de al menos 80 % en `app/Services` y `app/Policies`
 - [ ] T058 Recorrer [quickstart.md](quickstart.md) completo y anotar en el PR los tiempos medidos de SC-003 y SC-004
@@ -189,7 +189,7 @@
 - **US1** (proyectos) es la base de las demás historias: US2, US3, US4 y US5 necesitan proyectos creados con `ProjectService`.
 - **US2** y **US3** se pueden hacer en paralelo después de US1. US3 integra los diálogos de US2 en T040, así que T040 va después de T036.
 - **US5** solo depende de la Fase 2 y de `ProjectService::create` (T021).
-- **US4** depende de US1; su test de rendimiento (T046) usa el seeder de demostración (T055).
+- **US4** depende de US1. El seeder de demostración (FR-021) se implementa al principio de su fase, porque el test de rendimiento del portafolio lo usa.
 - **Fase 8** al final.
 
 ### Dentro de cada historia
@@ -203,7 +203,7 @@
 - US1: T016 a T019 (tests); T022 junto a T020 y T021.
 - US2: T025 a T031 (tests, cada uno en su archivo); T034 junto a T032 y T033.
 - US3: T038 y T039.
-- US4: T045 a T048 (tests); T051 junto a T049 y T050.
+- US4: T045 a T049 (tests); T053 junto a T051 y T052.
 
 ### Ejemplo de paralelo en la historia 2
 
