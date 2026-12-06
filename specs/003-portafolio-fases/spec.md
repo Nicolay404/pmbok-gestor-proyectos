@@ -8,6 +8,16 @@
 
 **Entrada**: El Superadmin necesita registrar los proyectos de software de la organización y asignar a cada uno un gerente responsable, y consultar el portafolio completo con filtros por fase, gerente y estado. Cada proyecto recorre en orden las fases Inicio, Planificación, Ejecución, Seguimiento y control y Cierre. Cada fase tiene entregables obligatorios configurables por el Superadmin. El gerente solo puede solicitar el paso a la siguiente fase cuando todos los entregables obligatorios de la fase actual están completos; el paso queda registrado con fecha, responsable y comentario de aprobación. La interfaz debe mostrar en todo momento en qué fase está el proyecto y qué falta para avanzar.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: ¿Se puede volver a una fase anterior de un proyecto? → A: Sí, solo el Superadmin, solo a la fase inmediatamente anterior y con motivo obligatorio que queda en el historial de fases. Las aprobaciones anteriores se conservan y los entregables de la fase a la que vuelve quedan editables otra vez.
+- Q: ¿Un cambio en la plantilla de entregables afecta a los proyectos existentes? → A: No. Cada proyecto recibe una copia de la plantilla vigente al crearse; los cambios posteriores solo afectan a los proyectos nuevos.
+- Q: ¿Los estados del proyecto son una lista fija o un catálogo que administra el Superadmin? → A: Los 4 estados (Activo, En pausa, Cerrado, Cancelado) son fijos en su comportamiento; el Superadmin puede cambiar su nombre visible, descripción y color, pero no crear ni borrar estados.
+- Q: ¿Puede el gerente adaptar la lista de entregables de su proyecto? → A: Sí, solo añadiendo entregables opcionales a fases no completadas de su proyecto; no puede quitar ni volver opcional un entregable obligatorio.
+- Q: ¿Completar un entregable exige evidencia? → A: Los obligatorios exigen evidencia (archivo adjunto o enlace); los opcionales se completan solo con comentario opcional.
+
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
 ### Historia 1 - Registrar proyectos y asignarles un gerente (Prioridad: P1)
@@ -44,6 +54,8 @@ El gerente de un proyecto marca como completos los entregables obligatorios de l
 5. **Dado** un proyecto en Cierre con todos sus entregables obligatorios completos y la aprobación registrada, **cuando** se cierra, **entonces** el proyecto pasa a estado Cerrado y queda en solo lectura.
 6. **Dado** un gerente, **cuando** intenta completar entregables o avanzar de fase en un proyecto que no tiene asignado, **entonces** el sistema lo impide.
 7. **Dado** un Superadmin, **cuando** consulta un proyecto, **entonces** ve su fase, sus entregables y su historial de aprobaciones en modo lectura, sin poder completar entregables ni avanzar de fase.
+8. **Dado** un proyecto Activo que no está en Inicio, **cuando** el Superadmin lo retrocede a la fase inmediatamente anterior indicando un motivo, **entonces** el proyecto vuelve a esa fase, el retroceso queda en el historial de fases, las aprobaciones anteriores se conservan y los entregables de esa fase vuelven a ser editables por el gerente.
+9. **Dado** un gerente, **cuando** intenta retroceder de fase, **entonces** el sistema lo impide.
 
 ---
 
@@ -102,6 +114,8 @@ El Superadmin define, para cada una de las 5 fases, la lista de entregables: nom
 
 - ¿Qué pasa si el Superadmin reasigna un proyecto mientras el gerente anterior lo tiene abierto? La siguiente acción del gerente anterior sobre ese proyecto debe rechazarse por falta de permiso.
 - ¿Qué pasa si se cambia la plantilla de una fase después de crear proyectos? Los proyectos existentes conservan su lista; solo los nuevos reciben la plantilla modificada.
+- ¿Qué pasa si el gerente intenta quitar un entregable obligatorio o volverlo opcional? El sistema lo impide; solo puede añadir entregables opcionales y quitar los que él añadió.
+- ¿Qué pasa si el gerente intenta completar un entregable obligatorio sin adjunto ni enlace? Se rechaza e indica que falta la evidencia.
 - ¿Qué pasa si una fase de la plantilla no tiene ningún entregable obligatorio? Se puede avanzar solo con la aprobación registrada.
 - ¿Qué pasa si se intenta registrar la aprobación con fecha futura? Se rechaza; la fecha de aprobación no puede ser posterior a hoy.
 - ¿Qué pasa si dos acciones de avance se envían casi a la vez para el mismo proyecto? Solo una debe tener efecto; la otra se rechaza porque la fase ya cambió.
@@ -118,20 +132,23 @@ El Superadmin define, para cada una de las 5 fases, la lista de entregables: nom
 - **FR-004**: Un gerente DEBE ver y gestionar únicamente los proyectos que tiene asignados; cualquier intento sobre otro proyecto DEBE rechazarse.
 - **FR-005**: El Superadmin DEBE ver todos los proyectos en modo lectura (fase, entregables y aprobaciones) sin poder completar entregables ni avanzar de fase.
 - **FR-006**: Cada proyecto DEBE recorrer las fases en este orden fijo: Inicio, Planificación, Ejecución, Seguimiento y control, Cierre. No se puede saltar fases.
+- **FR-006a**: Solo el Superadmin DEBE poder retroceder un proyecto Activo a la fase inmediatamente anterior, con un motivo obligatorio. El retroceso queda en el historial de fases (fase de origen y destino, motivo, quién y cuándo), conserva las aprobaciones anteriores y vuelve editables los entregables de la fase destino. No se puede retroceder desde Inicio ni en un proyecto Cerrado.
 - **FR-007**: El Superadmin DEBE poder configurar, para cada fase, una plantilla de entregables con nombre, descripción, uno o más dominios de desempeño del PMBOK 7 y si el entregable es obligatorio.
 - **FR-008**: Al crear un proyecto, el sistema DEBE copiarle la plantilla vigente de entregables de cada fase; los cambios posteriores a la plantilla no modifican proyectos existentes.
 - **FR-009**: El sistema DEBE incluir una plantilla inicial con al menos un entregable obligatorio por fase, alineada con los entregables mínimos del enunciado (por ejemplo, Acta de constitución, Registro de interesados y Aprobación del sponsor en Inicio).
-- **FR-010**: El gerente DEBE poder marcar como completo o volver a pendiente un entregable de la fase actual de su proyecto, con un comentario opcional; el sistema guarda quién y cuándo lo hizo.
+- **FR-008a**: El gerente DEBE poder añadir entregables opcionales (nombre, descripción y al menos un dominio de desempeño PMBOK 7) a la fase actual o a fases futuras de su proyecto, y quitar los opcionales que él añadió mientras sigan pendientes. No DEBE poder quitar entregables copiados de la plantilla ni cambiar si un entregable es obligatorio. Los entregables añadidos no cuentan para la regla de avance (FR-012).
+- **FR-010**: El gerente DEBE poder marcar como completo o volver a pendiente un entregable de la fase actual de su proyecto, con un comentario opcional; el sistema guarda quién y cuándo lo hizo. Para marcar como completo un entregable obligatorio DEBE indicar evidencia: un archivo adjunto o un enlace al documento. Los opcionales no exigen evidencia. Al volver a pendiente, la evidencia anterior se conserva en la auditoría.
 - **FR-011**: El gerente DEBE poder registrar la aprobación del paso de fase con: persona que aprueba (nombre y rol), fecha, decisión (aprobado o rechazado), comentario obligatorio y un adjunto opcional como evidencia.
 - **FR-012**: El sistema DEBE impedir registrar una aprobación favorable si algún entregable obligatorio de la fase actual está pendiente, y DEBE informar cuáles faltan.
 - **FR-013**: Una aprobación favorable DEBE mover el proyecto a la fase siguiente en la misma operación; una aprobación rechazada lo deja en la fase actual.
 - **FR-014**: La aprobación favorable de la fase Cierre DEBE dejar el proyecto en estado Cerrado y en solo lectura para todos los usuarios.
-- **FR-015**: Cada paso de fase DEBE quedar registrado de forma permanente: fase de origen y destino, decisión, persona que aprueba, fecha de aprobación, comentario, adjunto, quién lo registró y cuándo. Los registros no se pueden editar ni borrar.
+- **FR-015**: Cada paso de fase (avance o retroceso) DEBE quedar registrado de forma permanente: fase de origen y destino, decisión, persona que aprueba, fecha de aprobación, comentario, adjunto, quién lo registró y cuándo. Los registros no se pueden editar ni borrar.
 - **FR-016**: La vista de un proyecto DEBE mostrar el indicador de progreso del ciclo de vida con las 5 fases, distinguiendo con texto e icono la fase completada, la actual y las bloqueadas.
 - **FR-017**: La vista de la fase actual DEBE indicar cuántos entregables obligatorios faltan y cuáles son, o que ya puede registrar la aprobación.
 - **FR-018**: El portafolio DEBE listar los proyectos visibles para el usuario con nombre, gerente, fase actual, estado y fecha de última modificación, y DEBE permitir filtrar por fase, gerente (solo Superadmin) y estado, mostrando cuántos proyectos tiene cada opción de filtro.
 - **FR-019**: El estado de un proyecto DEBE ser uno de: Activo, En pausa, Cerrado o Cancelado. El Superadmin puede poner un proyecto En pausa, reactivarlo o Cancelarlo con un motivo; Cerrado solo se alcanza por FR-014. Un proyecto En pausa, Cerrado o Cancelado no admite cambios de entregables ni de fase.
-- **FR-020**: Toda acción de esta spec que cree o modifique datos (proyecto, asignación, plantilla, entregable, aprobación, estado) DEBE quedar en la bitácora de auditoría con quién, qué, cuándo, valor anterior y nuevo.
+- **FR-019a**: El Superadmin DEBE poder editar el catálogo de estados: nombre visible, descripción y color de cada uno de los 4 estados. No se pueden crear ni borrar estados, y su comportamiento (FR-019) no cambia. El color elegido DEBE mantener contraste suficiente con el texto y el estado se muestra siempre con su nombre, no solo con el color.
+- **FR-020**: Toda acción de esta spec que cree o modifique datos (proyecto, asignación, plantilla, entregable (incluidos los añadidos por el gerente), aprobación, estado, catálogo de estados) DEBE quedar en la bitácora de auditoría con quién, qué, cuándo, valor anterior y nuevo.
 - **FR-021**: Los datos de demostración DEBEN incluir 5 proyectos en distintas fases y estados, repartidos entre los gerentes de demostración, con su historial de aprobaciones coherente con la fase en que están.
 - **FR-022**: Las vistas de esta spec DEBEN estar en español, seguir la guía de diseño del proyecto (carpetas por proyecto, pestañas por fase) y cumplir WCAG 2.2 AA.
 
@@ -140,8 +157,9 @@ El Superadmin define, para cada una de las 5 fases, la lista de entregables: nom
 - **Proyecto**: nombre, descripción, fechas previstas de inicio y fin, gerente asignado, fase actual, estado, fecha de creación y de última modificación.
 - **Fase**: una de las 5 fases del ciclo de vida, con su orden fijo.
 - **Plantilla de entregable**: entregable tipo de una fase con nombre, descripción, dominios de desempeño PMBOK 7, si es obligatorio y si está activo.
-- **Entregable del proyecto**: copia de un entregable de plantilla dentro de un proyecto, con su estado (pendiente o completo), comentario, quién lo completó y cuándo.
-- **Registro de paso de fase**: evidencia permanente de una decisión de paso: fase de origen y destino, decisión, persona que aprueba (nombre y rol), fecha, comentario, adjunto opcional, quién lo registró y cuándo.
+- **Estado de proyecto**: uno de los 4 estados fijos, con nombre visible, descripción y color editables por el Superadmin.
+- **Entregable del proyecto**: copia de un entregable de plantilla dentro de un proyecto, o entregable opcional añadido por el gerente (con su origen: plantilla o proyecto), con su estado (pendiente o completo), evidencia (archivo o enlace, obligatoria para completar los obligatorios), comentario, quién lo completó y cuándo.
+- **Registro de paso de fase**: evidencia permanente de un avance o retroceso: tipo (avance o retroceso), fase de origen y destino, decisión o motivo, persona que aprueba (nombre y rol), fecha, comentario, adjunto opcional, quién lo registró y cuándo.
 
 ## Criterios de éxito *(obligatorio)*
 
@@ -158,8 +176,7 @@ El Superadmin define, para cada una de las 5 fases, la lista de entregables: nom
 
 - Los usuarios, los roles (Superadmin y Administrador), la autenticación y la bitácora de auditoría vienen de la spec 002; esta spec los usa y no los redefine.
 - Por ADR-002 D1, no existe un rol de aprobador: la aprobación del paso la registra el gerente como evidencia de la decisión de otra persona (sponsor u otro interesado). Mientras no exista el registro de interesados (spec 004), la persona que aprueba se registra con nombre y rol; la spec 004 la vinculará con el registro de interesados.
-- En esta spec los entregables se marcan como completos de forma manual. Las specs 004 a 009 construyen el contenido real de cada entregable (acta, cronograma, etc.) y pueden completarlos automáticamente cuando su artefacto esté listo.
-- No se puede retroceder de fase. Un error se corrige con el estado del proyecto (En pausa o Cancelado) y queda en la auditoría.
+- En esta spec los entregables se marcan como completos de forma manual, con evidencia en los obligatorios. Las specs 004 a 009 construyen el contenido real de cada entregable (acta, cronograma, etc.) y pueden completarlos automáticamente cuando su artefacto esté listo.
 - El estado de salud (semáforo verde, ámbar, rojo) y los KPIs se calculan en la spec 005; esta spec solo maneja la fase y el estado administrativo del proyecto.
 - El tamaño esperado es de decenas de proyectos (entorno académico); el portafolio no necesita paginación avanzada, pero sí ordenar por última modificación.
-- Los adjuntos de evidencia son archivos comunes (PDF, imagen) de tamaño moderado; los límites concretos se fijan en el plan.
+- Los adjuntos de evidencia (de entregables y de aprobaciones) son archivos comunes (PDF, imagen) de tamaño moderado; los límites concretos se fijan en el plan.
