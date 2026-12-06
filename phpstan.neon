@@ -1,0 +1,8 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    # Los tests de Pest usan $this y expectativas dinámicas que PHPStan no resuelve sin extensiones extra.
+    paths:
+        - app

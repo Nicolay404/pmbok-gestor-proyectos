@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+
+/* Tokens de context/design/design-guidelines.md (secciones 4 y 5). Contrastes AA verificados allí. */
+@theme {
+    --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    /* Base */
+    --color-primario: #6d28d9;
+    --color-primario-hover: #5b21b6;
+    --color-primario-suave: #f3eeff;
+    --color-fondo: #f6f5fa;
+    --color-superficie: #ffffff;
+    --color-borde: #ddd3f7;
+    --color-texto: #1f1b2e;
+    --color-texto-secundario: #5e5873;
+
+    /* Salud (semáforo): siempre con etiqueta e icono */
+    --color-salud-verde: #166534;
+    --color-salud-verde-fondo: #dcfce7;
+    --color-salud-ambar: #92400e;
+    --color-salud-ambar-fondo: #fef3c7;
+    --color-salud-rojo: #991b1b;
+    --color-salud-rojo-fondo: #fee2e2;
+
+    --radius-contenedor: 24px;
+    --radius-tarjeta: 16px;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-fondo);
+        color: var(--color-texto);
+        font-size: 16px;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-primario);
+        outline-offset: 2px;
+    }
+}

@@ -1,6 +1,7 @@
 .DS_Store
 .env
 .env.*
+!.env.example
 .claude/settings.local.json
 
 # Dependencias y artefactos locales
@@ -13,3 +14,18 @@ coverage/
 .specify/feature.json
 __pycache__/
 *.pyc
+
+# Laravel
+/.phpunit.cache
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+auth.json
+.phpunit.result.cache
+_ide_helper.php
+
+# Informes de CI y cobertura (spec 001)
+junit.xml
+coverage.xml
