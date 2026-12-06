@@ -195,7 +195,7 @@ proyecto y del video.
 | Frontend | Blade con Tailwind CSS y una librería de gráficos en JavaScript para el CMI |
 | Datos | MongoDB 8.0 con `mongodb/laravel-mongodb` ^5.7 |
 | Tests | Pest o PHPUnit; cobertura ≥ 80 % en Services, Policies y código nuevo |
-| Entorno | Docker Compose: app, MongoDB, SonarQube (perfil `calidad`), Prometheus y Grafana |
+| Entorno | Docker Compose: app y MongoDB desde la spec 001; SonarQube Community local opcional (perfil `calidad`); Prometheus y Grafana obligatorios desde la spec 011 (principio V) |
 | CI/CD | GitHub Actions: Pint, Larastan, tests con cobertura, SonarQube Cloud, comentario en el PR; al integrar en `main`, imagen publicada en GitHub Container Registry |
 | Fuera de alcance | Roles adicionales, portal de cliente, constructor libre de gráficos, despliegue en nube de pago |
 
@@ -228,4 +228,4 @@ base) se avisan en el PR y se mantienen mínimos.
   tabla de complejidad del `plan.md`.
 - Las reglas operativas del día a día para personas y agentes están en `AGENTS.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
+**Version**: 1.0.1 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
