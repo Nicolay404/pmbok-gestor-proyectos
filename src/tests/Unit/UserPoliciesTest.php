@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\User;
+use App\Policies\AuditLogPolicy;
 use App\Policies\UserPolicy;
 use Tests\Concerns\CleansMongoCollections;
 
@@ -56,4 +58,22 @@ it('deniega toda gestión de usuarios a un Superadmin inactivo', function (): vo
         ->and($policy->update($inactiveSuperadmin, $manager))->toBeFalse()
         ->and($policy->deactivate($inactiveSuperadmin, $manager))->toBeFalse()
         ->and($policy->reactivate($inactiveSuperadmin, $manager))->toBeFalse();
+});
+
+it('permite solo lectura de auditoría al Superadmin activo y prohíbe editar o borrar a todos los roles', function (): void {
+    $superadmin = User::factory()->superadmin()->create();
+    $inactiveSuperadmin = User::factory()->superadmin()->inactive()->create();
+    $manager = User::factory()->manager()->create();
+    $log = new AuditLog;
+    $policy = new AuditLogPolicy;
+
+    expect($policy->viewAny($superadmin))->toBeTrue()
+        ->and($policy->view($superadmin, $log))->toBeTrue()
+        ->and($policy->create($superadmin))->toBeFalse()
+        ->and($policy->update($superadmin, $log))->toBeFalse()
+        ->and($policy->delete($superadmin, $log))->toBeFalse()
+        ->and($policy->viewAny($manager))->toBeFalse()
+        ->and($policy->view($manager, $log))->toBeFalse()
+        ->and($policy->viewAny($inactiveSuperadmin))->toBeFalse()
+        ->and($policy->view($inactiveSuperadmin, $log))->toBeFalse();
 });

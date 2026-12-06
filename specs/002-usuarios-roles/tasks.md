@@ -118,16 +118,16 @@
 
 ### Tests de la Historia 4 (escribir primero y comprobar que fallan)
 
-- [ ] T035 [P] [US4] Escribir tests unitarios de `AuditLogger` y del modelo `AuditLog` (registro con actor explícito/autenticado/anónimo, sanitización recursiva de secretos, bloqueo de `update` y `delete`) en `src/tests/Unit/AuditLoggerTest.php`
-- [ ] T036 [P] [US4] Escribir tests de integración HTTP de consulta, filtros (actor, acción, entidad, rango de fechas), detalle `before`/`after`, validación de fechas inválidas y 403 para Administrador en `src/tests/Feature/AuditLogAccessTest.php`
+- [X] T035 [P] [US4] Escribir tests unitarios de `AuditLogger` y del modelo `AuditLog` (registro con actor explícito/autenticado/anónimo, sanitización recursiva de secretos, bloqueo de `update` y `delete`) en `src/tests/Unit/AuditLoggerTest.php`
+- [X] T036 [P] [US4] Escribir tests de integración HTTP de consulta, filtros (actor, acción, entidad, rango de fechas), detalle `before`/`after`, validación de fechas inválidas y 403 para Administrador en `src/tests/Feature/AuditLogAccessTest.php`
 
 ### Implementación de la Historia 4
 
-- [ ] T037 [P] [US4] Implementar `AuditLogPolicy` (solo lectura para Superadmin activo; `create`, `update`, `delete` siempre `false`) en `src/app/Policies/AuditLogPolicy.php`
-- [ ] T038 [P] [US4] Crear `AuditLogFilterRequest` validando filtros y coherencia de rango de fechas en `src/app/Http/Requests/AuditLogFilterRequest.php`
-- [ ] T039 [US4] Implementar `AuditQueryService` (listado paginado ordenado descendente por `occurred_at`, filtros y catálogos de opciones) en `src/app/Services/AuditQueryService.php`
-- [ ] T040 [US4] Implementar `AuditLogController` (`index` y `show`) en `src/app/Http/Controllers/AuditLogController.php` y registrar las rutas de solo lectura en `src/routes/web.php`
-- [ ] T041 [P] [US4] Crear vistas Blade accesibles en español `src/resources/views/audit-logs/index.blade.php` y `src/resources/views/audit-logs/show.blade.php`
+- [X] T037 [P] [US4] Implementar `AuditLogPolicy` (solo lectura para Superadmin activo; `create`, `update`, `delete` siempre `false`) en `src/app/Policies/AuditLogPolicy.php`
+- [X] T038 [P] [US4] Crear `AuditLogFilterRequest` validando filtros y coherencia de rango de fechas en `src/app/Http/Requests/AuditLogFilterRequest.php`
+- [X] T039 [US4] Implementar `AuditQueryService` (listado paginado ordenado descendente por `occurred_at`, filtros y catálogos de opciones) en `src/app/Services/AuditQueryService.php`
+- [X] T040 [US4] Implementar `AuditLogController` (`index` y `show`) en `src/app/Http/Controllers/AuditLogController.php` y registrar las rutas de solo lectura en `src/routes/web.php`
+- [X] T041 [P] [US4] Crear vistas Blade accesibles en español `src/resources/views/audit-logs/index.blade.php` y `src/resources/views/audit-logs/show.blade.php`
 
 **Checkpoint**: Bitácora inmutable y filtrable completa y validada en verde.
 

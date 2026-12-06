@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
@@ -43,4 +44,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::put('/usuarios/{user}', [UserController::class, 'update'])->name('users.update');
     Route::patch('/usuarios/{user}/desactivar', [UserController::class, 'deactivate'])->name('users.deactivate');
     Route::patch('/usuarios/{user}/reactivar', [UserController::class, 'reactivate'])->name('users.reactivate');
+
+    Route::get('/auditoria', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    Route::get('/auditoria/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
 });
