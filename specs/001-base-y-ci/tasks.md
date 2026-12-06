@@ -129,7 +129,7 @@ description: "Lista de tareas de la spec 001: base técnica y pipeline de calida
 - [x] T034 [P] Revisar `resources/views/estado.blade.php` con teclado y comprobador de contraste (WCAG 2.2 AA, FR-009)
 - [x] T035 Recorrer [quickstart.md](quickstart.md) completo en un clon limpio y cronometrar el arranque (SC-004)
 - [x] T036 Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila 001 en `docs/equipo/responsables.md`
-- [ ] T037 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR (tipo Implementación) sin revisor asignado
+- [x] T037 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR (tipo Implementación) sin revisor asignado
 
 ---
 
