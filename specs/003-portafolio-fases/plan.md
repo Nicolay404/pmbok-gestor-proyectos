@@ -28,7 +28,7 @@ El Superadmin registra proyectos, les asigna un gerente y consulta el portafolio
 
 **Escala/alcance**: decenas de proyectos, unos 20 a 40 entregables por proyecto; 3 colecciones, 4 Services, 3 Policies, unas 22 rutas, unas 8 vistas.
 
-**Dependencia de otra spec**: usuarios, roles, autenticación y auditoría vienen de la spec 002, todavía no integrada. Lo que se usa de ella está fijado en [contracts/contrato-002.md](contracts/contrato-002.md).
+**Dependencia de otra spec**: usuarios, roles, autenticación, auditoría y la base de aislamiento (`ProjectScoped`, `ProjectScopePolicy`) vienen de la spec 002, integrada en `main` (PR #10) y verificada contra [contracts/contrato-002.md](contracts/contrato-002.md).
 
 ## Constitution Check
 
@@ -37,7 +37,7 @@ El Superadmin registra proyectos, les asigna un gerente y consulta el portafolio
 | Principio | Cómo lo cumple el plan | Estado |
 |---|---|---|
 | I. PMBOK 7 | Las 5 fases en orden fijo (enum `Phase`), entregables con dominios de desempeño (`PerformanceDomain`), sin avance con obligatorios pendientes y con aprobación registrada (invariantes del [data-model.md](data-model.md)). | Cumple |
-| II. Aislamiento | `ProjectPolicy` con matriz explícita ([rutas.md](contracts/rutas.md)); el portafolio filtra por `manager_id` en la consulta, no en la vista; tests de acceso permitido y denegado, incluido gerente sobre proyecto ajeno. | Cumple |
+| II. Aislamiento | `Project` implementa `ProjectScoped` de la 002 y `ProjectPolicy` delega en `ProjectScopePolicy` ver y gestionar, con matriz explícita ([rutas.md](contracts/rutas.md)); el portafolio filtra por `manager_id` en la consulta, no en la vista; tests de acceso permitido y denegado, incluido gerente sobre proyecto ajeno. | Cumple |
 | III. Trazabilidad | Historial de fases embebido de solo anexado; cada acción escribe en la bitácora de la 002 con valor anterior y nuevo. Riesgo de entrada faltante documentado (R8, ADR-004). Las líneas base son de la 008. | Cumple |
 | IV. Test-first | `tasks.md` pondrá los tests antes de cada implementación; casos numéricos de la regla de avance en las 5 fases; cobertura ≥ 80 % en Services y Policies. | Cumple |
 | V. Calidad continua | Pipeline de la 001 sin cambios. | Cumple |
@@ -163,7 +163,7 @@ src/
 
 ## Cambios en archivos compartidos
 
-- `src/routes/web.php`: grupo nuevo de rutas dentro de `auth` (sin tocar `/estado`).
+- `src/routes/web.php`: grupo nuevo de rutas dentro de `['auth', 'active']` (sin tocar las de la 002).
 - `src/database/seeders/DatabaseSeeder.php`: llamar a los seeders de la 003 después de los de la 002.
 - Layout autenticado de la 002: entradas de menú "Portafolio" y "Configuración".
 - `src/resources/css/app.css`: tokens de fase y de estado, y fuentes.
@@ -182,8 +182,7 @@ Si el PR 1 resulta pequeño, ambos van en uno solo.
 
 | Riesgo | Mitigación |
 |---|---|
-| La 002 define usuarios, Policies o auditoría de forma distinta a lo supuesto | [contrato-002.md](contracts/contrato-002.md) compartido con su responsable antes de su `plan`; al empezar `implement`, se contrasta con el código real y las diferencias se anotan en el PR. |
-| La 002 se retrasa y bloquea la implementación | Se puede adelantar en una rama local la parte sin usuarios (enums, `PhaseEngine` con tests unitarios), sin abrir PR hasta que la 002 esté en `main`. |
+| Cambios futuros en la superficie de la 002 | Contrato verificado contra el código integrado (sección inicial de [contrato-002.md](contracts/contrato-002.md)); cualquier cambio de la 002 se avisa en su PR. |
 | Una entrada de auditoría se pierde si MongoDB cae entre escrituras | Historial embebido como fuente de verdad (R8, ADR-004). |
 | Las specs 004 a 009 escriben directamente en los campos del motor | [motor-fases.md](contracts/motor-fases.md) lo prohíbe; `analyze` de cada spec lo verifica. |
 | Actualizaciones con operadores (`$push` condicionado) poco documentadas en `laravel-mongodb` | Usar el query builder con operadores explícitos (`update(['$set' => …, '$push' => …, '$inc' => …])`) y cubrirlo con `ConcurrentAdvanceTest`. |

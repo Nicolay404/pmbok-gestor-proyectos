@@ -4,6 +4,17 @@
 
 La spec 003 se planifica antes de que exista la 002. Este documento lista **solo** lo que la 003 usa de la 002, para que su plan lo respete o avise si no encaja. Si la 002 elige nombres distintos, basta con ajustar estas pocas piezas en el PR de la 003; nada más depende de la 002.
 
+## Verificación contra la 002 integrada (PR #10, 2026-12-06)
+
+La 002 cumple este contrato ([su contrato](../../002-usuarios-roles/contracts/auditoria-y-aislamiento.md)). Diferencias y añadidos que la 003 adopta:
+
+- Las rutas autenticadas usan el middleware `['auth', 'active']` (el alias `active` cierra la sesión de un usuario desactivado).
+- El rol del gerente se guarda como `manager` (`App\Enums\UserRole::Manager`), con etiqueta "Administrador".
+- La 002 ya ofrece `App\Contracts\ProjectScoped` (`getProjectId()`, `getProjectManagerId()`) y `App\Policies\ProjectScopePolicy` (`viewAny`, `view`, `manage`). El modelo `Project` de la 003 implementa `ProjectScoped`, y `ProjectPolicy` delega en `ProjectScopePolicy` las reglas de ver y gestionar y añade las propias (crear, editar, cambiar estado, retroceder).
+- No hay `Gate::before` global: el Superadmin queda en modo lectura, como pide FR-005.
+- Layout autenticado: `layouts/app.blade.php`; vista 403 en español: `errors/403.blade.php`.
+- Usuarios de demostración: `pmo@pmbok.local` y `gerente1` a `gerente3@pmbok.local` (`UserSeeder`).
+
 ## 1. Modelo de usuario
 
 `App\Models\User` sobre MongoDB (`mongodb/laravel-mongodb`), colección `users`.

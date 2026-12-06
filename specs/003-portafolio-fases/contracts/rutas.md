@@ -1,6 +1,6 @@
 # Contrato de rutas web
 
-Todas las rutas están en `routes/web.php`, dentro del middleware `auth` (spec 002), y devuelven HTML (Blade). Las acciones de escritura usan formularios con CSRF y responden con redirección y mensaje flash; los errores de validación vuelven al formulario con el error junto a cada campo.
+Todas las rutas están en `routes/web.php`, dentro del middleware `['auth', 'active']` (spec 002), y devuelven HTML (Blade). Las acciones de escritura usan formularios con CSRF y responden con redirección y mensaje flash; los errores de validación vuelven al formulario con el error junto a cada campo.
 
 **Leyenda de permisos:** SA = Superadmin; G = gerente asignado al proyecto; G* = cualquier gerente (ve solo lo suyo). Cualquier otro caso responde **403**. Un proyecto inexistente responde **404**.
 
