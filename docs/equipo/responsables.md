@@ -8,7 +8,7 @@ Reparto propuesto en [ADR-002 D7](../decisions/ADR-002-decisiones-iniciales.md) 
 |---|---|---|---|---|---|---|---|
 | 000 | `000-constitucion` | 0 | - | Nicolay | rafapalacios5 | Integrada (v1.0.1 en revisión) | #2 |
 | 001 | `001-base-y-ci` | 1 | 000 | Nicolay | rafapalacios5 | En revisión | #6 |
-| 002 | `002-usuarios-roles` | 1 | 001 | rafapalacios5 | mpguallo | Pendiente | |
+| 002 | `002-usuarios-roles` | 1 | 001 | rafapalacios5 | mpguallo | En revisión | |
 | 003 | `003-portafolio-fases` | 1 | 002 | Nicolay | rafapalacios5 | Pendiente | |
 | 004 | `004-fase-inicio` | 1 | 003 | mpguallo | Nicolay | Pendiente | |
 | 005 | `005-cmi-basico` | 1 | 004 | rafapalacios5 | mpguallo | Pendiente | |

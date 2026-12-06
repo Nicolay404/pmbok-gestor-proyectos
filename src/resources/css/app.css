@@ -34,10 +34,27 @@
         background-color: var(--color-fondo);
         color: var(--color-texto);
         font-size: 16px;
+        line-height: 1.5;
     }
 
     :focus-visible {
         outline: 3px solid var(--color-primario);
         outline-offset: 2px;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-primario);
+    }
+
+    dialog:modal {
+        overscroll-behavior: contain;
+        margin: auto;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background-color: rgb(31 27 46 / 0.45);
     }
 }
