@@ -155,10 +155,10 @@
 
 **Propósito**: Compilar activos CSS/JS, asegurar formato, análisis estático, cobertura ≥ 80 %, cero regresiones y cumplimiento de `quickstart.md`.
 
-- [ ] T044 Compilar activos frontend con `npm run build` dentro del contenedor `app` y verificar tokens y contraste AA en `src/resources/css/app.css`
-- [ ] T045 Ejecutar migración de índices y `db:seed` en el contenedor `app` para validar el flujo de `specs/002-usuarios-roles/quickstart.md`
-- [ ] T046 Ejecutar Laravel Pint (`composer lint`), Larastan nivel 6 (`composer analyse`), suite completa de Pest (`composer test`) y reporte de cobertura (`composer test:coverage`) verificando cobertura ≥ 80 % en Services, Policies y código nuevo
-- [ ] T047 Actualizar `docs/equipo/responsables.md` (estado de la fila 002) y añadir una entrada útil en `docs/lecciones-aprendidas.md` si aplica
+- [X] T044 Compilar activos frontend con `npm run build` dentro del contenedor `app` y verificar tokens y contraste AA en `src/resources/css/app.css`
+- [X] T045 Ejecutar migración de índices y `db:seed` en el contenedor `app` para validar el flujo de `specs/002-usuarios-roles/quickstart.md`
+- [X] T046 Ejecutar Laravel Pint (`composer lint`), Larastan nivel 6 (`composer analyse`), suite completa de Pest (`composer test`) y reporte de cobertura (`composer test:coverage`) verificando cobertura ≥ 80 % en Services, Policies y código nuevo
+- [X] T047 Actualizar `docs/equipo/responsables.md` (estado de la fila 002) y añadir una entrada útil en `docs/lecciones-aprendidas.md` si aplica
 
 ---
 
