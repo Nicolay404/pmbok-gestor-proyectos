@@ -42,7 +42,7 @@ No añadir dependencias, capas ni tecnologías fuera de este stack sin justifica
 
 | Qué | Comando |
 |---|---|
-| Primer arranque | `cp .env.example .env`, `docker compose up -d`, y la primera vez `docker compose exec app sh -c "composer install && php artisan key:generate && npm ci && npm run build"` |
+| Primer arranque | `cp .env.example .env` y `docker compose up -d`. La primera vez el contenedor instala dependencias y compila activos (unos minutos; sigue el avance con `docker compose logs -f app`) |
 | Ver la app | http://localhost:8000/estado (si el 8000 está ocupado, cambia `APP_PORT` en `.env`) |
 | Formato (Pint) | `docker compose exec app composer lint` (corregir: `docker compose exec app vendor/bin/pint`) |
 | Análisis estático (Larastan) | `docker compose exec app composer analyse` |

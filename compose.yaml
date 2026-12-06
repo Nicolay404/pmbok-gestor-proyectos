@@ -6,6 +6,8 @@ services:
     build:
       context: .
       dockerfile: docker/app/Dockerfile
+    # La primera vez instala dependencias y compila activos (unos minutos); luego arranca en segundos.
+    command: sh docker/app/start.sh
     ports:
       - "${APP_PORT:-8000}:8000"
     volumes:
@@ -20,7 +22,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 20s
+      start_period: 300s
 
   mongodb:
     image: mongo:8.0

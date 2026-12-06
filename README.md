@@ -13,7 +13,7 @@ Solo necesitas Docker. Los comandos completos (tests, análisis estático, cober
 ```bash
 cp .env.example .env
 docker compose up -d
-docker compose exec app sh -c "composer install && php artisan key:generate && npm ci && npm run build"
+# La primera vez instala dependencias y compila activos (unos minutos): docker compose logs -f app
 # Abrir http://localhost:8000/estado
 ```
 

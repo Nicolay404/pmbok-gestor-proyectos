@@ -16,7 +16,7 @@ Cada decisión sigue el formato Decisión, Justificación y Alternativas. Las ve
 
 ## R3. Orquestación local
 
-- **Decisión:** `compose.yaml` con los servicios `app` y `mongodb` (imagen oficial `mongo:8.0`, volumen con nombre y `healthcheck`), y `sonarqube` (imagen Community) en el perfil opcional `calidad`. Comando único: `docker compose up -d`.
+- **Decisión:** `compose.yaml` con los servicios `app` y `mongodb` (imagen oficial `mongo:8.0`, volumen con nombre y `healthcheck`), y `sonarqube` (imagen Community) en el perfil opcional `calidad`. Comando único: `docker compose up -d`; el servicio `app` ejecuta `docker/app/start.sh`, que en un clon nuevo instala dependencias, genera la clave y compila activos antes de servir (detectado al probar el quickstart en un clon limpio).
 - **Justificación:** cumple FR-007 y el principio XIII; el perfil evita que SonarQube (pesado en memoria) arranque siempre.
 - **Alternativas:** scripts `make` (no hay `make` en Windows por defecto); varios archivos compose (más difícil de explicar).
 

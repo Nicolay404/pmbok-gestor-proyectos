@@ -10,6 +10,7 @@
 ```bash
 cp .env.example .env
 docker compose up -d
+docker compose logs -f app   # la primera vez instala dependencias y compila activos (unos minutos)
 ```
 
 Abrir http://localhost:8000/estado. **Esperado:** "Operativo", "Aplicación: Responde", "Base de datos: Responde" y la versión.
