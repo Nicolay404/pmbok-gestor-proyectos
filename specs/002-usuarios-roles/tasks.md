@@ -98,13 +98,13 @@
 
 ### Tests de la Historia 3 (escribir primero y comprobar que fallan)
 
-- [ ] T031 [P] [US3] Escribir tests unitarios exhaustivos de `ProjectScopePolicy` (gerente propio, gerente ajeno, Superadmin lectura vs gestión, proyecto sin gerente y usuarios inactivos) en `src/tests/Unit/ProjectScopePolicyTest.php`
-- [ ] T032 [P] [US3] Escribir tests de integración HTTP de aislamiento por proyecto verificando HTTP 200 en proyecto propio y HTTP 403 con vista en español en proyecto ajeno y para Superadmin en acción exclusiva del gerente en `src/tests/Feature/ProjectIsolationTest.php`
+- [X] T031 [P] [US3] Escribir tests unitarios exhaustivos de `ProjectScopePolicy` (gerente propio, gerente ajeno, Superadmin lectura vs gestión, proyecto sin gerente y usuarios inactivos) en `src/tests/Unit/ProjectScopePolicyTest.php`
+- [X] T032 [P] [US3] Escribir tests de integración HTTP de aislamiento por proyecto verificando HTTP 200 en proyecto propio y HTTP 403 con vista en español en proyecto ajeno y para Superadmin en acción exclusiva del gerente en `src/tests/Feature/ProjectIsolationTest.php`
 
 ### Implementación de la Historia 3
 
-- [ ] T033 [P] [US3] Crear contrato `ProjectScoped` según `contracts/auditoria-y-aislamiento.md` en `src/app/Contracts/ProjectScoped.php`
-- [ ] T034 [US3] Implementar `ProjectScopePolicy` en `src/app/Policies/ProjectScopePolicy.php` y registrarla explícitamente para `ProjectScoped` (sin `Gate::before` global) en `src/app/Providers/AppServiceProvider.php`
+- [X] T033 [P] [US3] Crear contrato `ProjectScoped` según `contracts/auditoria-y-aislamiento.md` en `src/app/Contracts/ProjectScoped.php`
+- [X] T034 [US3] Implementar `ProjectScopePolicy` en `src/app/Policies/ProjectScopePolicy.php` y registrarla explícitamente para `ProjectScoped` (sin `Gate::before` global) en `src/app/Providers/AppServiceProvider.php`
 
 **Checkpoint**: Aislamiento por proyecto y mínimo privilegio verificados al 100 % con tests unitarios y de integración.
 
