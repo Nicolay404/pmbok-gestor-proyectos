@@ -16,9 +16,9 @@
 
 **Propósito**: Verificar la base existente y habilitar limpieza determinista de colecciones MongoDB en tests.
 
-- [ ] T001 Verificar que los tests existentes de la spec 001 pasan en Docker Compose (`src/tests/Feature/StatusPageTest.php` y `src/tests/Unit/SystemStatusServiceTest.php`)
-- [ ] T002 [P] Crear trait de limpieza de colecciones MongoDB de pruebas (`users`, `password_reset_tokens`, `audit_logs`) en `src/tests/Concerns/CleansMongoCollections.php`
-- [ ] T003 [P] Crear migración de índices MongoDB para `users`, `password_reset_tokens` y `audit_logs` según `data-model.md` en `src/database/migrations/2026_12_06_000001_create_spec002_mongodb_indexes.php`
+- [X] T001 Verificar que los tests existentes de la spec 001 pasan en Docker Compose (`src/tests/Feature/StatusPageTest.php` y `src/tests/Unit/SystemStatusServiceTest.php`)
+- [X] T002 [P] Crear trait de limpieza de colecciones MongoDB de pruebas (`users`, `password_reset_tokens`, `audit_logs`) en `src/tests/Concerns/CleansMongoCollections.php`
+- [X] T003 [P] Crear migración de índices MongoDB para `users`, `password_reset_tokens` y `audit_logs` según `data-model.md` en `src/database/migrations/2026_12_06_000001_create_spec002_mongodb_indexes.php`
 
 ---
 
@@ -26,13 +26,13 @@
 
 **Propósito**: Entidades base en MongoDB, enumeración de roles, contrato de auditoría reutilizable, middleware de cuenta activa y layouts comunes.
 
-- [ ] T004 Crear enum respaldado `UserRole` (`superadmin`, `manager` y etiquetas en español) según `data-model.md` (`User.role`) en `src/app/Enums/UserRole.php`
-- [ ] T005 Adaptar el modelo `User` a `MongoDB\Laravel\Auth\User` con métodos `isSuperadmin()`, `isManager()`, `isActive()`, scopes (`active`, `managers`, `superadmins`, `role`, `search`) y atributos definidos en `data-model.md` (`User.name`, `User.email`, `User.password`, `User.role`, `User.active`, `User.remember_token`) en `src/app/Models/User.php`
-- [ ] T006 [P] Actualizar `UserFactory` con estados `superadmin()`, `manager()` e `inactive()` en `src/database/factories/UserFactory.php`
-- [ ] T007 [P] Crear modelo `AuditLog` inmutable (solo anexado, bloqueo en `updating` y `deleting`) según `data-model.md` (`AuditLog.action`, `AuditLog.subject_type`, `AuditLog.subject_id`, `AuditLog.actor_id`, `AuditLog.actor`, `AuditLog.before`, `AuditLog.after`, `AuditLog.occurred_at`) en `src/app/Models/AuditLog.php`
-- [ ] T008 [P] Crear servicio `AuditLogger` con firma `record(...)` compatible con `contracts/auditoria-y-aislamiento.md` y sanitización recursiva de claves sensibles en `src/app/Services/AuditLogger.php`
-- [ ] T009 [P] Crear middleware `EnsureUserIsActive` para cerrar de inmediato sesiones de usuarios desactivados en `src/app/Http/Middleware/EnsureUserIsActive.php` y registrar el alias `active` en `src/bootstrap/app.php`
-- [ ] T010 [P] Crear layouts accesibles en español (WCAG 2.2 AA, tokens de `src/resources/css/app.css`) `src/resources/views/layouts/guest.blade.php`, `src/resources/views/layouts/app.blade.php` (con barra lateral, usuario/rol al pie y bloque extensible de menú) y vista de acceso denegado `src/resources/views/errors/403.blade.php`
+- [X] T004 Crear enum respaldado `UserRole` (`superadmin`, `manager` y etiquetas en español) según `data-model.md` (`User.role`) en `src/app/Enums/UserRole.php`
+- [X] T005 Adaptar el modelo `User` a `MongoDB\Laravel\Auth\User` con métodos `isSuperadmin()`, `isManager()`, `isActive()`, scopes (`active`, `managers`, `superadmins`, `role`, `search`) y atributos definidos en `data-model.md` (`User.name`, `User.email`, `User.password`, `User.role`, `User.active`, `User.remember_token`) en `src/app/Models/User.php`
+- [X] T006 [P] Actualizar `UserFactory` con estados `superadmin()`, `manager()` e `inactive()` en `src/database/factories/UserFactory.php`
+- [X] T007 [P] Crear modelo `AuditLog` inmutable (solo anexado, bloqueo en `updating` y `deleting`) según `data-model.md` (`AuditLog.action`, `AuditLog.subject_type`, `AuditLog.subject_id`, `AuditLog.actor_id`, `AuditLog.actor`, `AuditLog.before`, `AuditLog.after`, `AuditLog.occurred_at`) en `src/app/Models/AuditLog.php`
+- [X] T008 [P] Crear servicio `AuditLogger` con firma `record(...)` compatible con `contracts/auditoria-y-aislamiento.md` y sanitización recursiva de claves sensibles en `src/app/Services/AuditLogger.php`
+- [X] T009 [P] Crear middleware `EnsureUserIsActive` para cerrar de inmediato sesiones de usuarios desactivados en `src/app/Http/Middleware/EnsureUserIsActive.php` y registrar el alias `active` en `src/bootstrap/app.php`
+- [X] T010 [P] Crear layouts accesibles en español (WCAG 2.2 AA, tokens de `src/resources/css/app.css`) `src/resources/views/layouts/guest.blade.php`, `src/resources/views/layouts/app.blade.php` (con barra lateral, usuario/rol al pie y bloque extensible de menú) y vista de acceso denegado `src/resources/views/errors/403.blade.php`
 
 **Checkpoint**: Base lista; cada historia de usuario puede implementarse y probarse con TDD.
 
