@@ -1,0 +1,43 @@
+# Verificaciones del flujo de equipo en cada Pull Request a main.
+# El pipeline de calidad de la aplicación (Pint, Larastan, tests, SonarQube) lo añade la spec 001
+# en un workflow aparte; este archivo solo cuida el proceso.
+name: Flujo de equipo
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rama-actualizada:
+    name: La rama incluye lo último de main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Comprobar que origin/main está integrado en la rama
+        run: |
+          git fetch origin main
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "La rama está al día con main."
+          else
+            echo "::error::La rama no incluye los últimos cambios de main. Ejecuta 'python scripts/spec.py pre-pr' y vuelve a hacer push."
+            exit 1
+          fi
+
+  artefactos:
+    name: Artefactos de la spec y AGENTS.md
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verificar
+        run: python scripts/spec.py verificar --rama "${{ github.head_ref }}"

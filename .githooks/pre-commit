@@ -1,0 +1,22 @@
+#!/bin/sh
+# Hook de equipo: mantiene AGENTS.md como fuente única de instrucciones.
+# Se activa con: git config core.hooksPath .githooks  (scripts/spec.py lo hace automáticamente)
+PY=""
+for c in python3 python py; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)" >/dev/null 2>&1; then
+    PY="$c"; break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "pre-commit: no se encontró Python 3; se omite la verificación de AGENTS.md" >&2
+  exit 0
+fi
+ROOT="$(git rev-parse --show-toplevel)"
+if ! "$PY" "$ROOT/scripts/agents_sync.py" --check --quiet >/dev/null 2>&1; then
+  "$PY" "$ROOT/scripts/agents_sync.py" --fix
+  echo ""
+  echo "pre-commit: se movieron reglas de CLAUDE.md (o de un GEMINI.md heredado) a AGENTS.md (sección 'Pendiente de revisar')."
+  echo "Revisa AGENTS.md, añade los cambios con 'git add -A AGENTS.md CLAUDE.md GEMINI.md' y vuelve a hacer commit."
+  exit 1
+fi
+exit 0
