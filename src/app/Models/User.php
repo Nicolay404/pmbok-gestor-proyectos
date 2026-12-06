@@ -138,7 +138,7 @@ class User extends Authenticatable
      * @param  Builder<self>  $query
      * @return Builder<self>
      */
-    public function scopeSearch(Builder $query, string $term): Builder
+    public function scopeSearchTerm(Builder $query, string $term): Builder
     {
         $escaped = preg_quote(trim($term), '/');
         if ($escaped === '') {

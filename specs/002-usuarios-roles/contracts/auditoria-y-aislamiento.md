@@ -18,7 +18,7 @@ Compatible con el contrato esperado por la spec 003:
   - `User::query()->managers()`
   - `User::query()->superadmins()`
   - `User::query()->role(UserRole|string $role)`
-  - `User::query()->search(string $term)`
+  - `User::query()->searchTerm(string $term)`
 - Estados de `UserFactory`:
   - `User::factory()->superadmin()`
   - `User::factory()->manager()`

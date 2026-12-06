@@ -74,17 +74,17 @@
 
 ### Tests de la Historia 2 (escribir primero y comprobar que fallan)
 
-- [ ] T023 [P] [US2] Escribir tests unitarios de `UserPolicy` y `AuditLogPolicy` (acceso permitido y denegado para Superadmin, Administrador e inactivos, e inmutabilidad) en `src/tests/Unit/UserPoliciesTest.php`
-- [ ] T024 [P] [US2] Escribir tests unitarios de `UserManagementService` (alta, edición, cambio de rol, desactivación, reactivación, bloqueo de autodesactivación y último Superadmin, auditoría sin contraseñas) en `src/tests/Unit/UserManagementServiceTest.php`
-- [ ] T025 [P] [US2] Escribir tests de integración HTTP de gestión de usuarios (filtros, paginación, validaciones, 403 para Administrador, desactivación que corta sesión activa y reactivación) en `src/tests/Feature/UserManagementTest.php`
+- [X] T023 [P] [US2] Escribir tests unitarios de `UserPolicy` y `AuditLogPolicy` (acceso permitido y denegado para Superadmin, Administrador e inactivos, e inmutabilidad) en `src/tests/Unit/UserPoliciesTest.php`
+- [X] T024 [P] [US2] Escribir tests unitarios de `UserManagementService` (alta, edición, cambio de rol, desactivación, reactivación, bloqueo de autodesactivación y último Superadmin, auditoría sin contraseñas) en `src/tests/Unit/UserManagementServiceTest.php`
+- [X] T025 [P] [US2] Escribir tests de integración HTTP de gestión de usuarios (filtros, paginación, validaciones, 403 para Administrador, desactivación que corta sesión activa y reactivación) en `src/tests/Feature/UserManagementTest.php`
 
 ### Implementación de la Historia 2
 
-- [ ] T026 [P] [US2] Implementar `UserPolicy` en `src/app/Policies/UserPolicy.php`
-- [ ] T027 [US2] Implementar `UserManagementService` validando reglas de negocio y registrando eventos en `AuditLogger` en `src/app/Services/UserManagementService.php`
-- [ ] T028 [P] [US2] Crear Form Requests `StoreUserRequest`, `UpdateUserRequest` y `UserFilterRequest` validando `User.name`, `User.email`, `User.password`, `User.role` y `User.active` según `data-model.md` en `src/app/Http/Requests/StoreUserRequest.php`, `src/app/Http/Requests/UpdateUserRequest.php` y `src/app/Http/Requests/UserFilterRequest.php`
-- [ ] T029 [US2] Implementar controlador delgado `UserController` en `src/app/Http/Controllers/UserController.php` y registrar sus rutas en `src/routes/web.php`
-- [ ] T030 [P] [US2] Crear vistas Blade accesibles en español `src/resources/views/users/index.blade.php` (con diálogo `<dialog>` de confirmación para desactivar), `src/resources/views/users/create.blade.php` y `src/resources/views/users/edit.blade.php`
+- [X] T026 [P] [US2] Implementar `UserPolicy` en `src/app/Policies/UserPolicy.php`
+- [X] T027 [US2] Implementar `UserManagementService` validando reglas de negocio y registrando eventos en `AuditLogger` en `src/app/Services/UserManagementService.php`
+- [X] T028 [P] [US2] Crear Form Requests `StoreUserRequest`, `UpdateUserRequest` y `UserFilterRequest` validando `User.name`, `User.email`, `User.password`, `User.role` y `User.active` según `data-model.md` en `src/app/Http/Requests/StoreUserRequest.php`, `src/app/Http/Requests/UpdateUserRequest.php` y `src/app/Http/Requests/UserFilterRequest.php`
+- [X] T029 [US2] Implementar controlador delgado `UserController` en `src/app/Http/Controllers/UserController.php` y registrar sus rutas en `src/routes/web.php`
+- [X] T030 [P] [US2] Crear vistas Blade accesibles en español `src/resources/views/users/index.blade.php` (con diálogo `<dialog>` de confirmación para desactivar), `src/resources/views/users/create.blade.php` y `src/resources/views/users/edit.blade.php`
 
 **Checkpoint**: Historias 1 y 2 completas y validadas en verde con Pest.
 
