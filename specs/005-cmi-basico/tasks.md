@@ -16,9 +16,9 @@
 
 **Propósito**: Verificar la base existente y configurar `chart.js` y los umbrales predeterminados del CMI.
 
-- [ ] T001 Verificar que los 330 tests existentes de las specs 001 a 004 pasan en Docker Compose (`docker compose -f src/compose.yaml exec -T app composer test`)
-- [ ] T002 [P] Añadir `chart.js` en `src/package.json` y actualizar `src/package-lock.json` mediante `npm install` dentro del contenedor `app` (ADR-005)
-- [ ] T003 [P] Crear configuración de umbrales predeterminados del CMI (`phase_days_warning`, `phase_days_critical`, `schedule_warning_days`) en `src/config/cmi.php`
+- [X] T001 Verificar que los 330 tests existentes de las specs 001 a 004 pasan en Docker Compose (`docker compose -f src/compose.yaml exec -T app composer test`)
+- [X] T002 [P] Añadir `chart.js` en `src/package.json` y actualizar `src/package-lock.json` mediante `npm install` dentro del contenedor `app` (ADR-005)
+- [X] T003 [P] Crear configuración de umbrales predeterminados del CMI (`phase_days_warning`, `phase_days_critical`, `schedule_warning_days`) en `src/config/cmi.php`
 
 ---
 
@@ -26,10 +26,10 @@
 
 **Propósito**: Enums, DTOs, catálogo de widgets, componentes base de semáforo/bloque e inicialización modular de gráficos Chart.js.
 
-- [ ] T004 [P] Crear enum `HealthStatus` (`green`, `amber`, `red`, etiquetas obligatorias, iconos y clases de tokens) según `data-model.md` (`HealthStatus`) en `src/app/Enums/HealthStatus.php`
-- [ ] T005 [P] Crear DTOs inmutables `HealthAlert` (`HealthAlert.code`, `HealthAlert.severity`, `HealthAlert.message`), `CmiWidgetDefinition` (`CmiWidgetDefinition.id`, `CmiWidgetDefinition.title`, `CmiWidgetDefinition.scope`, `CmiWidgetDefinition.span`, `CmiWidgetDefinition.order`, `CmiWidgetDefinition.component`), `ProjectScorecard` y `PortfolioScorecard` según `data-model.md` en `src/app/Data/HealthAlert.php`, `src/app/Data/CmiWidgetDefinition.php`, `src/app/Data/ProjectScorecard.php` y `src/app/Data/PortfolioScorecard.php`
-- [ ] T006 [P] Añadir icono `bar-chart` en `src/resources/views/components/icon.blade.php` y crear componentes base `<x-cmi.health-badge>` y `<x-cmi.widget-card>` en `src/resources/views/components/cmi/health-badge.blade.php` y `src/resources/views/components/cmi/widget-card.blade.php`
-- [ ] T007 [P] Crear inicializador modular de Chart.js con respeto a `prefers-reduced-motion` en `src/resources/js/cmi-charts.js` e importarlo desde `src/resources/js/app.js`
+- [X] T004 [P] Crear enum `HealthStatus` (`green`, `amber`, `red`, etiquetas obligatorias, iconos y clases de tokens) según `data-model.md` (`HealthStatus`) en `src/app/Enums/HealthStatus.php`
+- [X] T005 [P] Crear DTOs inmutables `HealthAlert` (`HealthAlert.code`, `HealthAlert.severity`, `HealthAlert.message`), `CmiWidgetDefinition` (`CmiWidgetDefinition.id`, `CmiWidgetDefinition.title`, `CmiWidgetDefinition.scope`, `CmiWidgetDefinition.span`, `CmiWidgetDefinition.order`, `CmiWidgetDefinition.component`), `ProjectScorecard` y `PortfolioScorecard` según `data-model.md` en `src/app/Data/HealthAlert.php`, `src/app/Data/CmiWidgetDefinition.php`, `src/app/Data/ProjectScorecard.php` y `src/app/Data/PortfolioScorecard.php`
+- [X] T006 [P] Añadir icono `bar-chart` en `src/resources/views/components/icon.blade.php` y crear componentes base `<x-cmi.health-badge>` y `<x-cmi.widget-card>` en `src/resources/views/components/cmi/health-badge.blade.php` y `src/resources/views/components/cmi/widget-card.blade.php`
+- [X] T007 [P] Crear inicializador modular de Chart.js con respeto a `prefers-reduced-motion` en `src/resources/js/cmi-charts.js` e importarlo desde `src/resources/js/app.js`
 
 **Checkpoint**: Base compartida del CMI lista; se puede iniciar TDD por historia de usuario.
 

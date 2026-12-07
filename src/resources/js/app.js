@@ -1,3 +1,5 @@
+import './cmi-charts';
+
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-toggle-password]').forEach((button) => {
         const targetId = button.getAttribute('data-toggle-password');
