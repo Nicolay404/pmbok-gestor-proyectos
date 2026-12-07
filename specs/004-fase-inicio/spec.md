@@ -123,7 +123,7 @@ Con los tres entregables obligatorios de Inicio completos, el gerente registra l
 - **FR-003a**: El gerente DEBE poder eliminar un interesado solo si nunca se usó: no es ni fue sponsor del acta y no registró ninguna decisión del sponsor ni aprobación de paso de fase. En otro caso la eliminación DEBE rechazarse con un mensaje que sugiera desactivarlo.
 - **FR-003b**: Mientras el proyecto esté en Inicio, el sponsor del acta NO DEBE poder desactivarse sin antes designar otro sponsor. Fuera de Inicio sí puede desactivarse; el acta conserva la copia de su nombre y rol.
 - **FR-004**: El registro de interesados DEBE poder modificarse en cualquier fase mientras el proyecto esté Activo, porque es un documento vivo que usan las fases siguientes y las aprobaciones de paso; si el proyecto está En pausa, Cerrado o Cancelado es de solo lectura.
-- **FR-005**: El gerente DEBE poder marcar a un único interesado del proyecto como sponsor.
+- **FR-005**: El gerente DEBE poder designar a un único interesado activo del proyecto como sponsor. El sponsor se designa en el acta de constitución, así que solo se cambia mientras el acta es editable (proyecto Activo, en Inicio y con el acta en Borrador); el registro de interesados lo muestra con la insignia "Sponsor".
 - **FR-006**: Mientras el proyecto esté en Inicio, el entregable "Registro de interesados" DEBE quedar completo automáticamente cuando el proyecto tenga al menos un interesado activo, y volver a pendiente si deja de tenerlo.
 - **FR-007**: El sistema DEBE mostrar los interesados en una tabla y en una matriz de poder e interés de cuatro cuadrantes. La matriz DEBE tener una alternativa en texto accesible (interesado, cuadrante y estrategia) y un estado vacío que explique qué hacer.
 

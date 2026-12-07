@@ -52,6 +52,7 @@ Decisiones técnicas de la spec 004 con su motivo y las alternativas descartadas
 ## R8. Matriz de poder e interés sin librería de gráficos
 
 - **Decisión:** cuadrícula de 2 × 2 en HTML y CSS (Tailwind). Cada cuadrante es una sección con encabezado (nombre del cuadrante y su sugerencia) y una lista de interesados con nombre y valores (`P5 · I2`), ordenados de mayor a menor poder + interés. Ejes rotulados en texto. Umbral: 4 y 5 son "alto" (clarificación 3). La tabla del registro incluye también la columna "Cuadrante".
+- **Alternativa textual (FR-007):** la vista Tabla del registro, con las columnas Cuadrante y Estrategia, es la alternativa en texto de la matriz; cada interesado de la matriz enlaza con su fila.
 - **Motivo:** la información es una clasificación, no una serie numérica; HTML semántico es accesible por sí mismo (listas y encabezados, FR-007) y no añade dependencias (constitución VII). La librería de gráficos del CMI llega con la spec 005.
 - **Alternativas:** gráfico de dispersión con librería JS (necesita alternativa textual aparte y una dependencia antes de tiempo); solo tabla (no cumple "verlos en una matriz").
 

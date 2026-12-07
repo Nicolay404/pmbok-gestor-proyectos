@@ -69,13 +69,13 @@
   Archivos: `src/app/Models/Stakeholder.php` y su fábrica en `src/database/factories/StakeholderFactory.php`
 - [ ] T012 [P] Crear el modelo `ProjectCharter`:
   - implementa `ProjectScoped`;
-  - campos `ProjectCharter.project_id`, `ProjectCharter.objective`, `ProjectCharter.business_justification`, `ProjectCharter.high_level_scope`, `ProjectCharter.preliminary_budget_cents`, `ProjectCharter.preliminary_start`, `ProjectCharter.preliminary_end`, `ProjectCharter.sponsor_id`, `ProjectCharter.assumptions`, `ProjectCharter.constraints`, `ProjectCharter.status`, `ProjectCharter.version` y `ProjectCharter.history` de `data-model.md`;
+  - campos `ProjectCharter.project_id`, `ProjectCharter.objective`, `ProjectCharter.business_justification`, `ProjectCharter.high_level_scope`, `ProjectCharter.preliminary_budget_cents`, `ProjectCharter.preliminary_start`, `ProjectCharter.preliminary_end`, `ProjectCharter.sponsor_id`, `ProjectCharter.assumptions`, `ProjectCharter.constraints`, `ProjectCharter.status`, `ProjectCharter.version`, `ProjectCharter.history`, `ProjectCharter.created_by` y `ProjectCharter.updated_by` de `data-model.md`;
   - `missingFields(): list<string>` con las etiquetas en español de los campos obligatorios que faltan para la decisión;
   - `applyAtomicUpdate()` igual al de `Project`.
 
   Archivos: `src/app/Models/ProjectCharter.php` y su fábrica en `src/database/factories/ProjectCharterFactory.php`
 - [ ] T013 [P] Crear las excepciones de dominio `StakeholderInUse`, `SponsorCannotBeDeactivated`, `StakeholderInactive`, `CharterIncomplete` (con la lista de campos), `CharterNotEditable` y `StaleCharter` en `src/app/Exceptions/Initiation/`, y `DeliverableManagedByArtifact` en `src/app/Exceptions/Phases/`. Mensajes en español, los de `contracts/rutas.md`
-- [ ] T014 Añadir `?string $stakeholderId = null` al final de `src/app/Data/ApprovalData.php` y guardar `approver.stakeholder_id` cuando venga informado, en `src/app/Services/PhaseEngine.php` (research R5; archivo de la 003: cambio mínimo)
+- [ ] T014 Añadir `?string $stakeholderId = null` al final de `src/app/Data/ApprovalData.php` y guardar `approver.stakeholder_id` cuando venga informado (`data-model.md`, sección "Cambios en `projects`": `Project.phase_transitions[].approver.stakeholder_id`), en `src/app/Services/PhaseEngine.php` (research R5; archivo de la 003: cambio mínimo)
 - [ ] T015 Añadir `reopenByKey(Project, string $key, ?User): bool` a `src/app/Services/DeliverableService.php`, gemelo de `completeByKey()` (research R3; archivo de la 003: cambio mínimo)
 - [ ] T016 Crear `InitiationDeliverableSync` según research R3, usando `completeByKey()` con `Evidence::link()` hacia `stakeholders.index` o `charter.show`, y `reopenByKey()`. Archivo: `src/app/Services/InitiationDeliverableSync.php`
 - [ ] T017 Crear `StakeholderPolicy` (`create`, `update`, `deactivate`, `delete` sobre `ProjectPolicy::work`) y `ProjectCharterPolicy` (`edit`, `decide`, `reopen` sobre `work` y fase `initiation`), según la matriz de `contracts/rutas.md`. Archivos: `src/app/Policies/StakeholderPolicy.php` y `src/app/Policies/ProjectCharterPolicy.php`
@@ -153,7 +153,8 @@
   - un sponsor inactivo o de otro proyecto da error;
   - supuestos y restricciones se guardan uno por línea (R9), con un máximo de 20;
   - una versión desactualizada responde con `StaleCharter` y el texto del formulario se conserva;
-  - fuera de Inicio responde 403.
+  - fuera de Inicio responde 403;
+  - cada guardado deja `charter.saved` en la auditoría con el valor anterior y el nuevo (FR-020).
 
   Archivo: `src/tests/Feature/Initiation/CharterDraftTest.php`
 - [ ] T028 [P] [US2] Test de la decisión del sponsor:
@@ -163,14 +164,16 @@
   - fecha futura da error;
   - el adjunto se guarda en el disco privado y se descarga con Policy (un gerente ajeno recibe 403);
   - el historial tiene `CharterEvent.sponsor` con la copia del nombre y el rol;
-  - un acta aprobada no se puede guardar directamente.
+  - un acta aprobada no se puede guardar directamente;
+  - cada decisión deja `charter.approved` o `charter.rejected` en la auditoría con el estado anterior y el nuevo (FR-020).
 
   Archivo: `src/tests/Feature/Initiation/CharterDecisionTest.php`
 - [ ] T029 [P] [US2] Test de la reapertura:
   - exige motivo;
   - deja el acta en borrador con `CharterEvent.type = reopened`, la aprobación anterior se conserva y los dos entregables vuelven a pendiente;
   - no se permite con el acta en borrador ni fuera de Inicio;
-  - tras un retroceso del SA de Planificación a Inicio, el acta aprobada puede reabrirse.
+  - tras un retroceso del SA de Planificación a Inicio, el acta aprobada puede reabrirse;
+  - la reapertura deja `charter.reopened` en la auditoría con el motivo (FR-020).
 
   Archivo: `src/tests/Feature/Initiation/CharterReopenTest.php`
 
@@ -179,6 +182,7 @@
 - [ ] T030 [P] [US2] Crear el objeto de valor `CharterData`, que normaliza el importe a centavos (R7) y las listas uno por línea (R9), en `src/app/Data/CharterData.php`
 - [ ] T031 [US2] Crear `ProjectCharterService`:
   - `forProject`, `saveDraft`, `recordDecision` y `reopen`, con una sola actualización condicional por `ProjectCharter.version` y `ProjectCharter.status` y `$push` a `ProjectCharter.history` (R2);
+  - cada elemento de `ProjectCharter.history` se construye con los campos de `CharterEvent` en `data-model.md`: `CharterEvent.id` (ObjectId en texto), `CharterEvent.type`, `CharterEvent.sponsor` (copia de `stakeholder_id`, nombre y rol; null en `reopened`), `CharterEvent.decided_on`, `CharterEvent.comment`, `CharterEvent.attachment`, `CharterEvent.recorded_by` y `CharterEvent.recorded_at`;
   - en la decisión, el adjunto se guarda con `Evidence::storeFile()` y se borra si la escritura falla;
   - después de cada escritura: `markUsed` del sponsor, auditoría y sincronización.
 
@@ -223,7 +227,7 @@
 
 ### Implementación de la historia 3
 
-- [ ] T036 [US3] Crear la matriz según research R8: cuadrícula de 2 × 2 con `<section>` y encabezado por cuadrante, sugerencia, lista de interesados y ejes rotulados en texto, con los tokens de la guía y sin el semáforo. Archivo: `src/resources/views/components/stakeholder-matrix.blade.php`
+- [ ] T036 [US3] Crear la matriz según research R8: cuadrícula de 2 × 2 con `<section>` y encabezado por cuadrante, sugerencia, lista de interesados (cada uno enlaza con su fila en la vista Tabla, que es la alternativa textual de FR-007) y ejes rotulados en texto, con los tokens de la guía y sin el semáforo. Archivo: `src/resources/views/components/stakeholder-matrix.blade.php`
 - [ ] T037 [US3] Añadir el cambio entre Tabla y Matriz (enlaces con `aria-current`, que conservan el filtro de inactivos) y el agrupado por cuadrante en `StakeholderController::index`. Archivos: `src/resources/views/projects/stakeholders/index.blade.php` y `src/app/Http/Controllers/StakeholderController.php`
 
 **Checkpoint**: escenario 2 de `quickstart.md`, recorrido con teclado y lector de pantalla.
