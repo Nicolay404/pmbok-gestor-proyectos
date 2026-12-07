@@ -89,6 +89,50 @@ class DeliverableService
         return false;
     }
 
+    /**
+     * Para las specs 004 a 009: reabre el entregable completo de la fase actual con esa `key`.
+     * Devuelve false si no está en la fase actual, si ya está pendiente o si el proyecto no admite cambios.
+     * El actor nulo representa al sistema (research R6 de la spec 004).
+     */
+    public function reopenByKey(Project $project, string $key, ?User $actor): bool
+    {
+        $deliverable = null;
+
+        foreach ($project->deliverablesFor($project->current_phase) as $item) {
+            if (($item['key'] ?? null) === $key && ($item['status'] ?? null) === 'completed') {
+                $deliverable = $item;
+            }
+        }
+
+        if ($deliverable === null || ! $project->status->allowsWork()) {
+            return false;
+        }
+
+        $deliverableId = (string) $deliverable['id'];
+        $filter = $this->deliverableFilter($project, $deliverableId);
+        $filter['deliverables']['$elemMatch']['status'] = 'completed';
+
+        $applied = $project->applyAtomicUpdate($filter, ['$set' => [
+            'deliverables.$.status' => 'pending',
+            'deliverables.$.evidence' => null,
+            'deliverables.$.completed_by' => null,
+            'deliverables.$.completed_at' => null,
+        ]]);
+
+        if ($applied) {
+            $this->audit->record(
+                'deliverable.reopened',
+                'project',
+                $project->getProjectId(),
+                $this->auditView($deliverable),
+                ['deliverable_id' => $deliverableId, 'name' => $deliverable['name'] ?? null, 'status' => 'pending', 'evidence' => null],
+                $actor,
+            );
+        }
+
+        return $applied;
+    }
+
     public function reopen(Project $project, string $deliverableId, User $actor): Project
     {
         $this->ensureActive($project);

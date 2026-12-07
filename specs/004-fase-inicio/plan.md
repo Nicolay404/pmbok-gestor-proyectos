@@ -208,6 +208,14 @@ src/
 1. **PR de especificación** (recomendado por el flujo del equipo): `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md` y `tasks.md`, para que el equipo revise pronto, en especial los cambios al motor de la 003 (revisor sugerido: Nicolay).
 2. **PR de implementación:** todo el código y los tests de las 4 historias. Si supera unos 40 archivos cambiados o se complica la revisión, se divide en (a) interesados, matriz y paso ligado, y (b) acta y sincronización.
 
+## Desviaciones durante la implementación
+
+- **`StakeholderQuadrant::fromLevels()`** en lugar de `from(power, interest)`: `from()` ya existe en todo enum respaldado (`BackedEnum::from(string)`) y no se puede redefinir. Se añade `matrixOrder()` con el orden de lectura de la matriz (fila de poder alto arriba).
+- **Trait `AppliesAtomicUpdates`** (`app/Models/Concerns/`) para `Stakeholder` y `ProjectCharter`, con el mismo código que `Project::applyAtomicUpdate()`. `Project` no se toca para no ampliar el cambio sobre la 003.
+- **`InitiationDeliverableSync::sync(Project, User)`** con actor obligatorio (research R3 decía `?User`): `completeByKey()` exige un usuario y la sincronización siempre la dispara un gerente.
+- **`reopenByKey()` devuelve `false`** también si el proyecto no está Activo, en lugar de lanzar `ProjectNotActive`: es una operación de sincronización y no debe interrumpir a quien la llama.
+- **Evidencia de los entregables sincronizados** con `url('/proyectos/{id}/interesados')` y `url('/proyectos/{id}/acta')`, sin depender de que las rutas con nombre estén registradas.
+
 ## Riesgos
 
 | Riesgo | Mitigación |

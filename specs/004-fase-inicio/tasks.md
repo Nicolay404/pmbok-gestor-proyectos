@@ -21,9 +21,9 @@
 
 **Propósito**: soporte de pruebas.
 
-- [ ] T001 Verificar que la suite actual (specs 001 a 003) pasa con `composer test` antes de empezar
-- [ ] T002 [P] Añadir `cleanSpec004Collections()` al trait de limpieza, para que vacíe `stakeholders` y `project_charters`, en `src/tests/Concerns/CleansMongoCollections.php`
-- [ ] T003 [P] Añadir las ayudas `createStakeholderFor(Project $project, array $overrides = []): Stakeholder` y `approvedCharterFor(Project $project, Stakeholder $sponsor): ProjectCharter` en `src/tests/Pest.php`, para usarlas en los tests de la 004 y de la 003
+- [X] T001 Verificar que la suite actual (specs 001 a 003) pasa con `composer test` antes de empezar
+- [X] T002 [P] Añadir `cleanSpec004Collections()` al trait de limpieza, para que vacíe `stakeholders` y `project_charters`, en `src/tests/Concerns/CleansMongoCollections.php`
+- [X] T003 [P] Añadir las ayudas `createStakeholderFor(Project $project, array $overrides = []): Stakeholder` y `approvedCharterFor(Project $project, Stakeholder $sponsor): ProjectCharter` en `src/tests/Pest.php`, para usarlas en los tests de la 004 y de la 003
 
 ---
 
@@ -33,15 +33,15 @@
 
 ### Tests de la fase fundacional
 
-- [ ] T004 [P] Test unitario de `StakeholderQuadrant::from(power, interest)` con los bordes 3 y 4 de los dos ejes (las 4 esquinas y los valores 3/4), etiquetas y sugerencias en español, en `src/tests/Unit/StakeholderQuadrantTest.php`
-- [ ] T005 [P] Test de `DeliverableService::reopenByKey()`:
+- [X] T004 [P] Test unitario de `StakeholderQuadrant::from(power, interest)` con los bordes 3 y 4 de los dos ejes (las 4 esquinas y los valores 3/4), etiquetas y sugerencias en español, en `src/tests/Unit/StakeholderQuadrantTest.php`
+- [X] T005 [P] Test de `DeliverableService::reopenByKey()`:
   - reabre la clave de la fase actual y devuelve `true`;
   - devuelve `false` si la clave no está en la fase actual o ya está pendiente;
   - escribe `deliverable.reopened` en la auditoría, también con actor nulo.
 
   Archivo: `src/tests/Feature/Deliverables/ReopenByKeyTest.php`
-- [ ] T006 [P] Test de `PhaseEngine::recordApproval()` con `ApprovalData` que trae `stakeholderId`: guarda `approver.stakeholder_id`, `name` y `role`; sin `stakeholderId` el registro queda igual que antes (FR-018). Archivo: `src/tests/Unit/PhaseEngineTest.php` (añadir casos)
-- [ ] T007 [P] Test unitario de `InitiationDeliverableSync::sync()`:
+- [X] T006 [P] Test de `PhaseEngine::recordApproval()` con `ApprovalData` que trae `stakeholderId`: guarda `approver.stakeholder_id`, `name` y `role`; sin `stakeholderId` el registro queda igual que antes (FR-018). Archivo: `src/tests/Unit/PhaseEngineTest.php` (añadir casos)
+- [X] T007 [P] Test unitario de `InitiationDeliverableSync::sync()`:
   - con un interesado activo completa `stakeholder_register`;
   - sin interesados activos lo reabre;
   - con el acta Aprobada completa `project_charter` y `sponsor_approval`; con el acta en Borrador los reabre;
@@ -49,7 +49,7 @@
   - no hace nada si el proyecto no está en Inicio o no está Activo.
 
   Archivo: `src/tests/Unit/InitiationDeliverableSyncTest.php`
-- [ ] T008 [P] Tests de `StakeholderPolicy` y `ProjectCharterPolicy`:
+- [X] T008 [P] Tests de `StakeholderPolicy` y `ProjectCharterPolicy`:
   - SA puede ver pero no escribir;
   - el gerente asignado puede escribir si el proyecto está Activo, y en el acta además solo en Inicio;
   - un gerente ajeno no puede nada;
@@ -59,26 +59,26 @@
 
 ### Implementación fundacional
 
-- [ ] T009 [P] Crear los enums `StakeholderStatus`, `StakeholderQuadrant` (con `from(int $power, int $interest)`, `label()` y `suggestion()` según la tabla de cuadrantes de `data-model.md`), `CharterStatus` y `CharterEventType`, en `src/app/Enums/`
-- [ ] T010 [P] Crear la migración de índices `stakeholders_project_status_name_idx` y `project_charters_project_unique` (sección "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_08_000001_create_spec004_mongodb_indexes.php`
-- [ ] T011 [P] Crear el modelo `Stakeholder`:
+- [X] T009 [P] Crear los enums `StakeholderStatus`, `StakeholderQuadrant` (con `from(int $power, int $interest)`, `label()` y `suggestion()` según la tabla de cuadrantes de `data-model.md`), `CharterStatus` y `CharterEventType`, en `src/app/Enums/`
+- [X] T010 [P] Crear la migración de índices `stakeholders_project_status_name_idx` y `project_charters_project_unique` (sección "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_08_000001_create_spec004_mongodb_indexes.php`
+- [X] T011 [P] Crear el modelo `Stakeholder`:
   - implementa `ProjectScoped` y tiene la relación `project()`;
   - campos `Stakeholder.project_id`, `Stakeholder.name`, `Stakeholder.role`, `Stakeholder.organization`, `Stakeholder.email`, `Stakeholder.power`, `Stakeholder.interest`, `Stakeholder.engagement_strategy`, `Stakeholder.status`, `Stakeholder.deactivated_on`, `Stakeholder.deactivation_reason`, `Stakeholder.used` y `Stakeholder.created_by` de `data-model.md`;
   - accesor `quadrant`.
 
   Archivos: `src/app/Models/Stakeholder.php` y su fábrica en `src/database/factories/StakeholderFactory.php`
-- [ ] T012 [P] Crear el modelo `ProjectCharter`:
+- [X] T012 [P] Crear el modelo `ProjectCharter`:
   - implementa `ProjectScoped`;
   - campos `ProjectCharter.project_id`, `ProjectCharter.objective`, `ProjectCharter.business_justification`, `ProjectCharter.high_level_scope`, `ProjectCharter.preliminary_budget_cents`, `ProjectCharter.preliminary_start`, `ProjectCharter.preliminary_end`, `ProjectCharter.sponsor_id`, `ProjectCharter.assumptions`, `ProjectCharter.constraints`, `ProjectCharter.status`, `ProjectCharter.version`, `ProjectCharter.history`, `ProjectCharter.created_by` y `ProjectCharter.updated_by` de `data-model.md`;
   - `missingFields(): list<string>` con las etiquetas en español de los campos obligatorios que faltan para la decisión;
   - `applyAtomicUpdate()` igual al de `Project`.
 
   Archivos: `src/app/Models/ProjectCharter.php` y su fábrica en `src/database/factories/ProjectCharterFactory.php`
-- [ ] T013 [P] Crear las excepciones de dominio `StakeholderInUse`, `SponsorCannotBeDeactivated`, `StakeholderInactive`, `CharterIncomplete` (con la lista de campos), `CharterNotEditable` y `StaleCharter` en `src/app/Exceptions/Initiation/`, y `DeliverableManagedByArtifact` en `src/app/Exceptions/Phases/`. Mensajes en español, los de `contracts/rutas.md`
-- [ ] T014 Añadir `?string $stakeholderId = null` al final de `src/app/Data/ApprovalData.php` y guardar `approver.stakeholder_id` cuando venga informado (`data-model.md`, sección "Cambios en `projects`": `Project.phase_transitions[].approver.stakeholder_id`), en `src/app/Services/PhaseEngine.php` (research R5; archivo de la 003: cambio mínimo)
-- [ ] T015 Añadir `reopenByKey(Project, string $key, ?User): bool` a `src/app/Services/DeliverableService.php`, gemelo de `completeByKey()` (research R3; archivo de la 003: cambio mínimo)
-- [ ] T016 Crear `InitiationDeliverableSync` según research R3, usando `completeByKey()` con `Evidence::link()` hacia `stakeholders.index` o `charter.show`, y `reopenByKey()`. Archivo: `src/app/Services/InitiationDeliverableSync.php`
-- [ ] T017 Crear `StakeholderPolicy` (`create`, `update`, `deactivate`, `delete` sobre `ProjectPolicy::work`) y `ProjectCharterPolicy` (`edit`, `decide`, `reopen` sobre `work` y fase `initiation`), según la matriz de `contracts/rutas.md`. Archivos: `src/app/Policies/StakeholderPolicy.php` y `src/app/Policies/ProjectCharterPolicy.php`
+- [X] T013 [P] Crear las excepciones de dominio `StakeholderInUse`, `SponsorCannotBeDeactivated`, `StakeholderInactive`, `CharterIncomplete` (con la lista de campos), `CharterNotEditable` y `StaleCharter` en `src/app/Exceptions/Initiation/`, y `DeliverableManagedByArtifact` en `src/app/Exceptions/Phases/`. Mensajes en español, los de `contracts/rutas.md`
+- [X] T014 Añadir `?string $stakeholderId = null` al final de `src/app/Data/ApprovalData.php` y guardar `approver.stakeholder_id` cuando venga informado (`data-model.md`, sección "Cambios en `projects`": `Project.phase_transitions[].approver.stakeholder_id`), en `src/app/Services/PhaseEngine.php` (research R5; archivo de la 003: cambio mínimo)
+- [X] T015 Añadir `reopenByKey(Project, string $key, ?User): bool` a `src/app/Services/DeliverableService.php`, gemelo de `completeByKey()` (research R3; archivo de la 003: cambio mínimo)
+- [X] T016 Crear `InitiationDeliverableSync` según research R3, usando `completeByKey()` con `Evidence::link()` hacia `stakeholders.index` o `charter.show`, y `reopenByKey()`. Archivo: `src/app/Services/InitiationDeliverableSync.php`
+- [X] T017 Crear `StakeholderPolicy` (`create`, `update`, `deactivate`, `delete` sobre `ProjectPolicy::work`) y `ProjectCharterPolicy` (`edit`, `decide`, `reopen` sobre `work` y fase `initiation`), según la matriz de `contracts/rutas.md`. Archivos: `src/app/Policies/StakeholderPolicy.php` y `src/app/Policies/ProjectCharterPolicy.php`
 - [ ] T018 Crear el componente de navegación de la carpeta del proyecto (Fases, Interesados y Acta, con `aria-current` en la activa) en `src/resources/views/components/project-nav.blade.php`, e incluirlo en `src/resources/views/projects/phase.blade.php` (archivo de la 003: cambio mínimo)
 
 **Checkpoint**: T004 a T008 en verde y la suite de la 003 sigue en verde.
