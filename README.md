@@ -4,7 +4,7 @@ Aplicación web para gestionar varios proyectos de desarrollo de software siguie
 
 Proyecto de la materia de Arquitectura de Software, UTPL. Stack: Laravel (MVC), Blade y Tailwind, MongoDB, Docker Compose y GitHub Actions.
 
-> **Estado:** spec 001 implementada (base técnica y pipeline de calidad). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
+> **Estado:** specs 001 y 002 implementadas (base técnica, pipeline de calidad, usuarios, roles y auditoría). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
 
 ## Arranque rápido
 
@@ -15,8 +15,16 @@ cd src
 cp .env.example .env
 docker compose up -d
 # La primera vez instala dependencias y compila activos (unos minutos): docker compose logs -f app
-# Abrir http://localhost:8000/estado
+docker compose exec app php artisan migrate --seed
+# Abrir http://localhost:8000 e iniciar sesión
 ```
+
+Usuarios de demostración (contraseña `Pmbok2026!`, solo para el entorno local):
+
+| Rol | Correo |
+|---|---|
+| Superadmin (PMO) | `pmo@pmbok.local` |
+| Administrador (gerente) | `gerente1@pmbok.local`, `gerente2@pmbok.local`, `gerente3@pmbok.local` |
 
 ## Empezar (integrantes del equipo)
 

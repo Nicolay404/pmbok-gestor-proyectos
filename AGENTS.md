@@ -8,7 +8,7 @@ Instrucciones compartidas para **todos** los agentes de IA del equipo (Claude Co
 
 Proyecto académico (UTPL, Arquitectura de Software): aplicación web para gestionar varios proyectos de desarrollo de software con el **PMBOK 7.ª edición**, con roles Superadmin (PMO) y Administrador (gerente), flujo estricto por fases, cuadros de mando integrales (CMI) y pipeline de calidad con SonarQube, Prometheus y Grafana.
 
-**Estado actual:** spec 001 implementada (esqueleto Laravel 13 en Docker, página `/estado` y pipeline de calidad en cada PR). Las demás specs se construyen sobre esta base.
+**Estado actual:** specs 001 y 002 implementadas: esqueleto Laravel 13 en Docker, página `/estado`, pipeline de calidad en cada PR, inicio de sesión, gestión de usuarios con los roles Superadmin y Administrador, aislamiento por proyecto (`ProjectScoped` y `ProjectScopePolicy`) y bitácora de auditoría (`AuditLogger`). Las demás specs se construyen sobre esta base.
 
 | Documento | Para qué |
 |---|---|
@@ -45,7 +45,8 @@ No añadir dependencias, capas ni tecnologías fuera de este stack sin justifica
 | Qué | Comando |
 |---|---|
 | Primer arranque | `cp .env.example .env` y `docker compose up -d`. La primera vez el contenedor instala dependencias y compila activos (unos minutos; sigue el avance con `docker compose logs -f app`) |
-| Ver la app | http://localhost:8000/estado (si el 8000 está ocupado, cambia `APP_PORT` en `.env`) |
+| Base de datos y datos de demostración | `docker compose exec app php artisan migrate --seed` (idempotente; usuarios de demostración en [`specs/002-usuarios-roles/quickstart.md`](specs/002-usuarios-roles/quickstart.md)) |
+| Ver la app | http://localhost:8000 (inicio de sesión) y http://localhost:8000/estado. Si el 8000 está ocupado, cambia `APP_PORT` en `.env` |
 | Formato (Pint) | `docker compose exec app composer lint` (corregir: `docker compose exec app vendor/bin/pint`) |
 | Análisis estático (Larastan) | `docker compose exec app composer analyse` |
 | Tests | `docker compose exec app composer test` |
