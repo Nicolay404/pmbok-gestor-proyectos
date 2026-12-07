@@ -4,7 +4,7 @@ Aplicación web para gestionar varios proyectos de desarrollo de software siguie
 
 Proyecto de la materia de Arquitectura de Software, UTPL. Stack: Laravel (MVC), Blade y Tailwind, MongoDB, Docker Compose y GitHub Actions.
 
-> **Estado:** specs 001 y 002 implementadas (base técnica, pipeline de calidad, usuarios, roles y auditoría). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
+> **Estado:** specs 001, 002 y 003 implementadas (base técnica, pipeline de calidad, usuarios, roles, auditoría, portafolio de proyectos y motor de fases). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
 
 ## Arranque rápido
 
@@ -25,6 +25,8 @@ Usuarios de demostración (contraseña `Pmbok2026!`, solo para el entorno local)
 |---|---|
 | Superadmin (PMO) | `pmo@pmbok.local` |
 | Administrador (gerente) | `gerente1@pmbok.local`, `gerente2@pmbok.local`, `gerente3@pmbok.local` |
+
+El seeder también crea 5 proyectos de demostración, uno en cada fase, repartidos entre los tres gerentes.
 
 ## Empezar (integrantes del equipo)
 
