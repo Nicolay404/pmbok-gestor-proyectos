@@ -16,7 +16,7 @@
 
         <div>
             <label for="optional_phase" class="block text-sm font-semibold">Fase</label>
-            <select id="optional_phase" name="phase" required class="{{ $field }}">
+            <select id="optional_phase" name="phase" required autofocus class="{{ $field }}">
                 @foreach ($phases as $candidate)
                     <option value="{{ $candidate->value }}" @selected(($own ? old('phase') : $phase->value) === $candidate->value)>{{ $candidate->label() }}</option>
                 @endforeach

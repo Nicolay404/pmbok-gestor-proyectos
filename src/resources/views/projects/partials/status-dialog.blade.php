@@ -33,7 +33,7 @@
 
         <div>
             <label for="status_reason" class="block text-sm font-semibold">Motivo</label>
-            <textarea id="status_reason" name="reason" rows="3" required minlength="5" maxlength="1000"
+            <textarea id="status_reason" name="reason" autofocus rows="3" required minlength="5" maxlength="1000"
                       class="mt-1.5 block w-full rounded-xl border border-texto-secundario bg-superficie px-3.5 py-2 text-base text-texto">{{ $own ? old('reason') : '' }}</textarea>
         </div>
 

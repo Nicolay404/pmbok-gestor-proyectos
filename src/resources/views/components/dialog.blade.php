@@ -5,7 +5,7 @@
         @if(old('_dialog') === $id && $errors->any()) data-open-on-load @endif
         class="w-[min(36rem,calc(100vw-2rem))] rounded-contenedor border border-borde bg-superficie p-0 text-texto shadow-lg">
     <div class="p-6">
-        <h2 id="{{ $id }}-titulo" class="text-lg font-bold">{{ $title }}</h2>
+        <h1 id="{{ $id }}-titulo" class="text-lg font-bold">{{ $title }}</h1>
 
         @if(old('_dialog') === $id && $errors->any())
             <div role="alert" class="mt-3 rounded-tarjeta border border-salud-rojo bg-salud-rojo-fondo px-4 py-3 text-sm text-salud-rojo">

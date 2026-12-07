@@ -17,7 +17,7 @@
             </legend>
             <div class="mt-2 flex flex-wrap gap-4">
                 <label class="inline-flex min-h-11 items-center gap-2">
-                    <input type="radio" name="evidence_type" value="link" @checked(! $own || old('evidence_type', 'link') === 'link')>
+                    <input type="radio" name="evidence_type" value="link" autofocus @checked(! $own || old('evidence_type', 'link') === 'link')>
                     <span>Enlace al documento</span>
                 </label>
                 <label class="inline-flex min-h-11 items-center gap-2">
