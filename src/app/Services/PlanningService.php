@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Phase;
+use App\Enums\PlanStatus;
+use App\Exceptions\Phases\ProjectNotActive;
+use App\Exceptions\Planning\PlanFrozen;
+use App\Exceptions\Planning\PlanLimitReached;
+use App\Exceptions\Planning\StalePlan;
+use App\Models\Project;
+use App\Models\ProjectPlan;
+use App\Models\User;
+use MongoDB\Driver\Exception\BulkWriteException;
+
+/**
+ * Plan del proyecto (spec 006): lectura, creación en el primer guardado y la escritura atómica que usan los demás
+ * servicios del plan (research R2). Cada escritura es una actualización condicional por `version` y `status = open`.
+ */
+class PlanningService
+{
+    /**
+     * Listas embebidas con tope y su nombre en los mensajes (research R1).
+     */
+    private const array LIST_LABELS = [
+        'scope_items' => 'elementos de alcance',
+        'activities' => 'actividades',
+        'budget_lines' => 'partidas',
+    ];
+
+    public function __construct(
+        private readonly BaselineService $baselines,
+    ) {}
+
+    /**
+     * Lee el plan del proyecto. Antes corrige una congelación que quedó a medias (ADR-006).
+     */
+    public function forProject(Project $project): ?ProjectPlan
+    {
+        $this->baselines->reconcile($project);
+
+        return ProjectPlan::query()->where('project_id', $project->getProjectId())->first();
+    }
+
+    /**
+     * Devuelve el plan, y lo crea abierto y vacío si es el primer guardado.
+     *
+     * @throws ProjectNotActive
+     * @throws PlanFrozen
+     */
+    public function ensurePlan(Project $project, User $actor): ProjectPlan
+    {
+        $this->assertEditable($project);
+
+        $existing = $this->forProject($project);
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        try {
+            return ProjectPlan::query()->create([
+                'project_id' => $project->getProjectId(),
+                'created_by' => (string) $actor->getKey(),
+                'updated_by' => (string) $actor->getKey(),
+            ]);
+        } catch (BulkWriteException) {
+            // Otra petición creó el plan a la vez: el índice único lo impide (data-model.md).
+            return ProjectPlan::query()->where('project_id', $project->getProjectId())->firstOrFail();
+        }
+    }
+
+    /**
+     * Las líneas base solo se editan con el proyecto Activo y en Planificación (FR-001, FR-015).
+     *
+     * @throws ProjectNotActive
+     * @throws PlanFrozen
+     */
+    public function assertEditable(Project $project): void
+    {
+        if (! $project->status->allowsWork()) {
+            throw new ProjectNotActive;
+        }
+
+        if ($project->current_phase !== Phase::Planning) {
+            throw new PlanFrozen('La planificación solo se modifica durante la fase de Planificación.');
+        }
+    }
+
+    /**
+     * Escribe campos del plan con una sola actualización condicional (research R2).
+     *
+     * @param  array<string, mixed>  $set  Campos del documento con sus valores ya en formato de almacenamiento.
+     *
+     * @throws PlanLimitReached
+     * @throws StalePlan
+     * @throws PlanFrozen
+     */
+    public function commit(ProjectPlan $plan, int $version, array $set, User $actor): ProjectPlan
+    {
+        foreach (self::LIST_LABELS as $list => $label) {
+            $limit = (int) config("planning.limits.{$list}");
+
+            if (isset($set[$list]) && count($set[$list]) > $limit) {
+                throw new PlanLimitReached($label, $limit);
+            }
+        }
+
+        $applied = $plan->applyAtomicUpdate(
+            ['version' => $version, 'status' => PlanStatus::Open->value],
+            ['$set' => $set + ['updated_by' => (string) $actor->getKey()], '$inc' => ['version' => 1]],
+        );
+
+        if (! $applied) {
+            $fresh = $plan->fresh();
+
+            throw $fresh !== null && ! $fresh->isOpen() ? new PlanFrozen : new StalePlan;
+        }
+
+        return $plan->fresh() ?? throw new StalePlan;
+    }
+}
