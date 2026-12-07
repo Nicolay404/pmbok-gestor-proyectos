@@ -20,11 +20,13 @@ use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
+use App\Http\Controllers\RaciController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use App\Models\Communication;
 use App\Models\Project;
@@ -173,4 +175,14 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::delete('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'destroy'])->name('budget.lines.destroy');
 
     Route::get('/proyectos/{project}/planificacion/lineas-base', [BaselineController::class, 'index'])->name('baselines.index');
+
+    // Parte P2: equipo, RACI, riesgos, comunicaciones y calidad (en cualquier fase con el proyecto Activo).
+    Route::get('/proyectos/{project}/planificacion/equipo', [TeamController::class, 'index'])->name('team.index');
+    Route::post('/proyectos/{project}/planificacion/equipo', [TeamController::class, 'store'])->name('team.store');
+    Route::put('/proyectos/{project}/planificacion/equipo/{member}', [TeamController::class, 'update'])->name('team.update');
+    Route::patch('/proyectos/{project}/planificacion/equipo/{member}/baja', [TeamController::class, 'leave'])->name('team.leave');
+    Route::delete('/proyectos/{project}/planificacion/equipo/{member}', [TeamController::class, 'destroy'])->name('team.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/raci', [RaciController::class, 'index'])->name('raci.index');
+    Route::put('/proyectos/{project}/planificacion/raci', [RaciController::class, 'update'])->name('raci.update');
 });

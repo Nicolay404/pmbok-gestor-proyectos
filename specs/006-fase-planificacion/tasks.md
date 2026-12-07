@@ -410,7 +410,7 @@
 
 ### Tests de la historia 6
 
-- [ ] T077 [P] [US6] Test del equipo:
+- [X] T077 [P] [US6] Test del equipo:
   - alta y edición con `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation` (de 1 a 100) y `TeamMember.joined_on`;
   - cada error junto al campo;
   - la baja con `TeamMember.left_on` (no anterior al alta ni futura) conserva las asignaciones y las marca;
@@ -421,14 +421,14 @@
   - aislamiento: gerente ajeno 403, miembro de otro proyecto 404, SA solo lectura.
 
   Archivo: `src/tests/Feature/Planning/TeamTest.php`
-- [ ] T078 [P] [US6] Test de la matriz RACI: guardar celdas `RaciAssignment.role` por paquete de trabajo y elemento de backlog, guardar solo las celdas que cambiaron, quitar una celda, filas incompletas marcadas con el motivo, `raci_matrix` completo con todas las filas completas y vuelve a pendiente si se rompe, borrar un elemento de alcance elimina sus celdas, cada guardado deja su entrada de auditoría con las celdas anteriores y las nuevas (FR-026), la vista usa encabezados de fila y de columna y los fija al desplazarse, y permitido con las líneas base congeladas. Archivo: `src/tests/Feature/Planning/RaciTest.php`
+- [X] T078 [P] [US6] Test de la matriz RACI: guardar celdas `RaciAssignment.role` por paquete de trabajo y elemento de backlog, guardar solo las celdas que cambiaron, quitar una celda, filas incompletas marcadas con el motivo, `raci_matrix` completo con todas las filas completas y vuelve a pendiente si se rompe, borrar un elemento de alcance elimina sus celdas, cada guardado deja su entrada de auditoría con las celdas anteriores y las nuevas (FR-026), la vista usa encabezados de fila y de columna y los fija al desplazarse, y permitido con las líneas base congeladas. Archivo: `src/tests/Feature/Planning/RaciTest.php`
 
 ### Implementación de la historia 6
 
-- [ ] T079 [US6] Crear `TeamService` (`activeFor`, alta, edición, baja y eliminación condicionada a no tener referencias) y `RaciService` (`matrix()` y guardado en lote de las celdas que cambian), que auditan y llaman a `PlanningDeliverableSync`; `ScopeService` elimina las celdas RACI de un elemento borrado. Archivos: `src/app/Services/TeamService.php`, `src/app/Services/RaciService.php` y `src/app/Services/ScopeService.php`
-- [ ] T080 [P] [US6] Crear los Form Requests `StoreTeamMemberRequest` (alta y edición, con las reglas de `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation` y `TeamMember.joined_on`), `LeaveTeamRequest` (`TeamMember.left_on`) y `UpdateRaciRequest` (`RaciAssignment.role`, `RaciAssignment.scope_item_id` y `RaciAssignment.member_id` del mismo proyecto). Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T081 [US6] Crear `TeamController` y `RaciController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T082 [US6] Crear las vistas del equipo (tabla con alta, baja y estado con texto e icono, filtro de bajas y diálogos) y de la matriz RACI (tabla con encabezados de fila y de columna fijos al desplazarse, desplazamiento horizontal sin `tabindex` en contenedores no interactivos, filas incompletas con su motivo y un selector accesible por celda). Archivos: `src/resources/views/projects/planning/team/index.blade.php`, `src/resources/views/projects/planning/raci/index.blade.php` y sus parciales
+- [X] T079 [US6] Crear `TeamService` (`activeFor`, alta, edición, baja y eliminación condicionada a no tener referencias) y `RaciService` (`matrix()` y guardado en lote de las celdas que cambian), que auditan y llaman a `PlanningDeliverableSync`; `ScopeService` elimina las celdas RACI de un elemento borrado. Archivos: `src/app/Services/TeamService.php`, `src/app/Services/RaciService.php` y `src/app/Services/ScopeService.php`
+- [X] T080 [P] [US6] Crear los Form Requests `StoreTeamMemberRequest` (alta y edición, con las reglas de `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation` y `TeamMember.joined_on`), `LeaveTeamRequest` (`TeamMember.left_on`) y `UpdateRaciRequest` (`RaciAssignment.role`, `RaciAssignment.scope_item_id` y `RaciAssignment.member_id` del mismo proyecto). Mensajes en español. Carpeta: `src/app/Http/Requests/`
+- [X] T081 [US6] Crear `TeamController` y `RaciController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T082 [US6] Crear las vistas del equipo (tabla con alta, baja y estado con texto e icono, filtro de bajas y diálogos) y de la matriz RACI (tabla con encabezados de fila y de columna fijos al desplazarse, desplazamiento horizontal sin `tabindex` en contenedores no interactivos, filas incompletas con su motivo y un selector accesible por celda). Archivos: `src/resources/views/projects/planning/team/index.blade.php`, `src/resources/views/projects/planning/raci/index.blade.php` y sus parciales
 
 **Checkpoint**: escenario 14 de `quickstart.md`.
 
