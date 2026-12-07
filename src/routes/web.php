@@ -21,6 +21,8 @@ use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
 use App\Http\Controllers\RaciController;
+use App\Http\Controllers\RiskCategoryController;
+use App\Http\Controllers\RiskController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
@@ -185,4 +187,15 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::get('/proyectos/{project}/planificacion/raci', [RaciController::class, 'index'])->name('raci.index');
     Route::put('/proyectos/{project}/planificacion/raci', [RaciController::class, 'update'])->name('raci.update');
+
+    Route::get('/proyectos/{project}/planificacion/riesgos', [RiskController::class, 'index'])->name('risks.index');
+    Route::post('/proyectos/{project}/planificacion/riesgos', [RiskController::class, 'store'])->name('risks.store');
+    Route::put('/proyectos/{project}/planificacion/riesgos/{risk}', [RiskController::class, 'update'])->name('risks.update');
+    Route::delete('/proyectos/{project}/planificacion/riesgos/{risk}', [RiskController::class, 'destroy'])->name('risks.destroy');
+
+    Route::get('/configuracion/categorias-riesgo', [RiskCategoryController::class, 'index'])->name('risk-categories.index');
+    Route::post('/configuracion/categorias-riesgo', [RiskCategoryController::class, 'store'])->name('risk-categories.store');
+    Route::put('/configuracion/categorias-riesgo/{category}', [RiskCategoryController::class, 'update'])->name('risk-categories.update');
+    Route::patch('/configuracion/categorias-riesgo/{category}/desactivar', [RiskCategoryController::class, 'deactivate'])->name('risk-categories.deactivate');
+    Route::patch('/configuracion/categorias-riesgo/{category}/reactivar', [RiskCategoryController::class, 'reactivate'])->name('risk-categories.reactivate');
 });

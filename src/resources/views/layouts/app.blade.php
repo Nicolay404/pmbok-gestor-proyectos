@@ -74,7 +74,7 @@
 
                 @stack('menu_especificaciones')
 
-                @if($usuario && $usuario->isSuperadmin() && (Route::has('templates.index') || Route::has('statuses.index')))
+                @if($usuario && $usuario->isSuperadmin() && (Route::has('templates.index') || Route::has('statuses.index') || Route::has('risk-categories.index')))
                     <p class="px-4 pt-5 pb-1 text-xs font-semibold text-texto-secundario">Configuración</p>
                     @if(Route::has('templates.index'))
                         <a href="{{ route('templates.index') }}"
@@ -90,6 +90,14 @@
                            class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('statuses.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
                             <x-icon name="tag" size="size-4" />
                             <span>Estados de proyecto</span>
+                        </a>
+                    @endif
+                    @if(Route::has('risk-categories.index'))
+                        <a href="{{ route('risk-categories.index') }}"
+                           @if(request()->routeIs('risk-categories.*')) aria-current="page" @endif
+                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('risk-categories.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                            <x-icon name="alert-triangle" size="size-4" />
+                            <span>Categorías de riesgo</span>
                         </a>
                     @endif
                 @endif

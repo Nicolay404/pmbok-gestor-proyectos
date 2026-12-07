@@ -442,7 +442,7 @@
 
 ### Tests de la historia 7
 
-- [ ] T083 [P] [US7] Test de los riesgos:
+- [X] T083 [P] [US7] Test de los riesgos:
   - alta y edición con `Risk.description`, `Risk.category_id`, `Risk.probability`, `Risk.impact`, `Risk.response_strategy`, `Risk.response_plan` y `Risk.owner` (miembro o interesado del proyecto);
   - cada error junto al campo;
   - `Risk.severity` es el producto, se recalcula al cambiar y la auditoría guarda el valor anterior y el nuevo;
@@ -453,15 +453,15 @@
   - permitido con las líneas base congeladas; aislamiento (403, 404, SA en lectura).
 
   Archivo: `src/tests/Feature/Planning/RiskTest.php`
-- [ ] T084 [P] [US7] Test del catálogo de categorías: el Superadmin añade, renombra, desactiva y reactiva; `RiskCategory.name` único sin distinguir mayúsculas ni tildes (`RiskCategory.name_key`); el renombrado no cambia la copia en los riesgos existentes; el gerente recibe 403; cada cambio del catálogo deja su entrada de auditoría con el valor anterior y el nuevo (FR-026); el catálogo inicial tiene 7 categorías y `RiskCategorySeeder` es idempotente. Archivo: `src/tests/Feature/Settings/RiskCategoryTest.php`
+- [X] T084 [P] [US7] Test del catálogo de categorías: el Superadmin añade, renombra, desactiva y reactiva; `RiskCategory.name` único sin distinguir mayúsculas ni tildes (`RiskCategory.name_key`); el renombrado no cambia la copia en los riesgos existentes; el gerente recibe 403; cada cambio del catálogo deja su entrada de auditoría con el valor anterior y el nuevo (FR-026); el catálogo inicial tiene 7 categorías y `RiskCategorySeeder` es idempotente. Archivo: `src/tests/Feature/Settings/RiskCategoryTest.php`
 
 ### Implementación de la historia 7
 
-- [ ] T085 [US7] Crear `RiskCategoryService` (alta, renombrado, desactivación y reactivación) y `RiskService` (`forProject()` ordenado por severidad, alta, edición y eliminación), que calculan `Risk.severity`, copian `Risk.category_name` y `Risk.owner`, auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/RiskCategoryService.php` y `src/app/Services/RiskService.php`
-- [ ] T086 [P] [US7] Crear los Form Requests `StoreRiskRequest` (con las reglas de `Risk.description`, `Risk.category_id`, `Risk.probability`, `Risk.impact`, `Risk.response_strategy`, `Risk.response_plan` y `Risk.owner`) y `StoreRiskCategoryRequest` (`RiskCategory.name`, de 1 a 80). Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T087 [P] [US7] Crear `src/database/seeders/RiskCategorySeeder.php` (7 categorías, idempotente por `RiskCategory.name_key`) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
-- [ ] T088 [US7] Crear `RiskController` y `RiskCategoryController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T089 [US7] Crear las vistas del registro de riesgos (ordenado por severidad, nivel con texto e icono, diálogos de alta, edición y eliminación) y del catálogo de categorías del Superadmin, y añadir el enlace "Categorías de riesgo" a Configuración en `src/resources/views/layouts/app.blade.php` (archivo compartido). Archivos: `src/resources/views/projects/planning/risks/index.blade.php`, `src/resources/views/settings/risk-categories/index.blade.php` y sus parciales
+- [X] T085 [US7] Crear `RiskCategoryService` (alta, renombrado, desactivación y reactivación) y `RiskService` (`forProject()` ordenado por severidad, alta, edición y eliminación), que calculan `Risk.severity`, copian `Risk.category_name` y `Risk.owner`, auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/RiskCategoryService.php` y `src/app/Services/RiskService.php`
+- [X] T086 [P] [US7] Crear los Form Requests `StoreRiskRequest` (con las reglas de `Risk.description`, `Risk.category_id`, `Risk.probability`, `Risk.impact`, `Risk.response_strategy`, `Risk.response_plan` y `Risk.owner`) y `StoreRiskCategoryRequest` (`RiskCategory.name`, de 1 a 80). Mensajes en español. Carpeta: `src/app/Http/Requests/`
+- [X] T087 [P] [US7] Crear `src/database/seeders/RiskCategorySeeder.php` (7 categorías, idempotente por `RiskCategory.name_key`) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
+- [X] T088 [US7] Crear `RiskController` y `RiskCategoryController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T089 [US7] Crear las vistas del registro de riesgos (ordenado por severidad, nivel con texto e icono, diálogos de alta, edición y eliminación) y del catálogo de categorías del Superadmin, y añadir el enlace "Categorías de riesgo" a Configuración en `src/resources/views/layouts/app.blade.php` (archivo compartido). Archivos: `src/resources/views/projects/planning/risks/index.blade.php`, `src/resources/views/settings/risk-categories/index.blade.php` y sus parciales
 
 **Checkpoint**: escenarios 15 y 16 de `quickstart.md`.
 
