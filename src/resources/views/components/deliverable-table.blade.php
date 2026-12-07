@@ -43,11 +43,11 @@
                     <td class="px-4 py-3">
                         @if($completed)
                             <span class="inline-flex items-center gap-1 rounded-full bg-primario-suave px-2.5 py-0.5 text-xs font-semibold text-primario">
-                                <span aria-hidden="true">✔</span> Completo
+                                <x-icon name="check" size="size-3.5" /> Completo
                             </span>
                         @else
                             <span class="inline-flex items-center gap-1 rounded-full border border-texto-secundario px-2.5 py-0.5 text-xs font-semibold text-texto-secundario">
-                                <span aria-hidden="true">○</span> Pendiente
+                                <x-icon name="circle" size="size-3.5" /> Pendiente
                             </span>
                         @endif
                     </td>

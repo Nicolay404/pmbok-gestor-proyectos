@@ -79,13 +79,16 @@ enum ProjectStatus: string
         };
     }
 
+    /**
+     * Nombre del icono SVG de `x-icon` que acompaña al nombre del estado (nunca solo color, FR-019a).
+     */
     public function icon(): string
     {
         return match ($this) {
-            self::Active => '▶',
-            self::Paused => '⏸',
-            self::Closed => '✔',
-            self::Cancelled => '✖',
+            self::Active => 'play',
+            self::Paused => 'pause',
+            self::Closed => 'check-circle',
+            self::Cancelled => 'x-circle',
         };
     }
 }

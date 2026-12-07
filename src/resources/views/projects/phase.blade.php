@@ -98,11 +98,11 @@
                     </div>
                 @elseif($phaseState === 'completed')
                     <p class="mt-4 rounded-xl border border-borde bg-superficie p-4 font-semibold">
-                        <span aria-hidden="true">✓</span> Fase completada: solo lectura
+                        <x-icon name="check-circle" class="mr-1 align-[-3px]" /> Fase completada: solo lectura
                     </p>
                 @else
                     <p class="mt-4 rounded-xl border border-borde bg-superficie p-4 font-semibold">
-                        <span aria-hidden="true">🔒</span> Bloqueada hasta aprobar {{ $previous?->label() }}
+                        <x-icon name="lock" class="mr-1 align-[-3px]" /> Bloqueada hasta aprobar {{ $previous?->label() }}
                     </p>
                 @endif
 

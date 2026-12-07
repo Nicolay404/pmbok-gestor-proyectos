@@ -11,7 +11,7 @@
            @if($isSelected) aria-current="page" @endif
            class="inline-flex min-h-11 items-center gap-1.5 rounded-t-tarjeta border border-b-0 px-4 py-2 text-sm font-medium no-underline {{ $isSelected ? $phase->surfaceClasses().' font-semibold' : 'border-borde bg-fondo text-texto-secundario hover:text-texto' }}">
             @if($locked)
-                <span aria-hidden="true">🔒</span>
+                <x-icon name="lock" size="size-3.5" />
             @endif
             <span>{{ $phase->label() }}</span>
         </a>
