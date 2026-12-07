@@ -145,8 +145,8 @@
 
 ### Tests de la historia 2
 
-- [ ] T026 [P] [US2] Test unitario de la conversión del importe preliminar a centavos y de vuelta, para `ProjectCharter.preliminary_budget_cents` (R7): `12500` y `12500,5` se aceptan; `0`, un valor negativo y 3 decimales se rechazan; también el formato de salida `US$ 12.500,00`. Archivo: `src/tests/Unit/CharterBudgetTest.php`
-- [ ] T027 [P] [US2] Test del borrador:
+- [X] T026 [P] [US2] Test unitario de la conversión del importe preliminar a centavos y de vuelta, para `ProjectCharter.preliminary_budget_cents` (R7): `12500` y `12500,5` se aceptan; `0`, un valor negativo y 3 decimales se rechazan; también el formato de salida `US$ 12.500,00`. Archivo: `src/tests/Unit/CharterBudgetTest.php`
+- [X] T027 [P] [US2] Test del borrador:
   - crear el acta con campos parciales, que propone las fechas del proyecto;
   - editarla;
   - `ProjectCharter.preliminary_end` anterior a `ProjectCharter.preliminary_start` da error;
@@ -157,7 +157,7 @@
   - cada guardado deja `charter.saved` en la auditoría con el valor anterior y el nuevo (FR-020).
 
   Archivo: `src/tests/Feature/Initiation/CharterDraftTest.php`
-- [ ] T028 [P] [US2] Test de la decisión del sponsor:
+- [X] T028 [P] [US2] Test de la decisión del sponsor:
   - un acta incompleta se rechaza con la lista de faltantes;
   - la aprobada completa los dos entregables y marca al sponsor como usado;
   - la rechazada vuelve a borrador sin completar nada;
@@ -168,7 +168,7 @@
   - cada decisión deja `charter.approved` o `charter.rejected` en la auditoría con el estado anterior y el nuevo (FR-020).
 
   Archivo: `src/tests/Feature/Initiation/CharterDecisionTest.php`
-- [ ] T029 [P] [US2] Test de la reapertura:
+- [X] T029 [P] [US2] Test de la reapertura:
   - exige motivo;
   - deja el acta en borrador con `CharterEvent.type = reopened`, la aprobación anterior se conserva y los dos entregables vuelven a pendiente;
   - no se permite con el acta en borrador ni fuera de Inicio;
@@ -179,22 +179,22 @@
 
 ### Implementación de la historia 2
 
-- [ ] T030 [P] [US2] Crear el objeto de valor `CharterData`, que normaliza el importe a centavos (R7) y las listas uno por línea (R9), en `src/app/Data/CharterData.php`
-- [ ] T031 [US2] Crear `ProjectCharterService`:
+- [X] T030 [P] [US2] Crear el objeto de valor `CharterData`, que normaliza el importe a centavos (R7) y las listas uno por línea (R9), en `src/app/Data/CharterData.php`
+- [X] T031 [US2] Crear `ProjectCharterService`:
   - `forProject`, `saveDraft`, `recordDecision` y `reopen`, con una sola actualización condicional por `ProjectCharter.version` y `ProjectCharter.status` y `$push` a `ProjectCharter.history` (R2);
   - cada elemento de `ProjectCharter.history` se construye con los campos de `CharterEvent` en `data-model.md`: `CharterEvent.id` (ObjectId en texto), `CharterEvent.type`, `CharterEvent.sponsor` (copia de `stakeholder_id`, nombre y rol; null en `reopened`), `CharterEvent.decided_on`, `CharterEvent.comment`, `CharterEvent.attachment`, `CharterEvent.recorded_by` y `CharterEvent.recorded_at`;
   - en la decisión, el adjunto se guarda con `Evidence::storeFile()` y se borra si la escritura falla;
   - después de cada escritura: `markUsed` del sponsor, auditoría y sincronización.
 
   Archivo: `src/app/Services/ProjectCharterService.php`
-- [ ] T032 [P] [US2] Crear los Form Requests:
+- [X] T032 [P] [US2] Crear los Form Requests:
   - `SaveCharterRequest`, con los campos de `ProjectCharter` en `data-model.md`, todos opcionales;
   - `RecordCharterDecisionRequest`, con `CharterEvent.decided_on`, `CharterEvent.comment` y `CharterEvent.attachment` (este con `RecordApprovalRequest::ATTACHMENT_RULES`);
   - `ReopenCharterRequest`, con `CharterEvent.comment` como motivo.
 
   Carpeta: `src/app/Http/Requests/`
-- [ ] T033 [US2] Crear `ProjectCharterController` (`show`, `update`, `decide`, `reopen`) y `CharterAttachmentController`, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T034 [US2] Crear la vista del acta:
+- [X] T033 [US2] Crear `ProjectCharterController` (`show`, `update`, `decide`, `reopen`) y `CharterAttachmentController`, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T034 [US2] Crear la vista del acta:
   - formulario editable o lectura según la Policy;
   - aviso con los campos que faltan para registrar la decisión;
   - estado Borrador o Aprobada con texto e icono;

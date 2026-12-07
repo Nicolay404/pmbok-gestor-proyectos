@@ -5,10 +5,8 @@
     $sections = [
         'phases' => ['label' => 'Fases', 'icon' => 'folder', 'url' => route('projects.phase', [$project, $project->current_phase->value])],
         'stakeholders' => ['label' => 'Interesados', 'icon' => 'users', 'url' => route('stakeholders.index', $project)],
+        'charter' => ['label' => 'Acta de constitución', 'icon' => 'file-text', 'url' => route('charter.show', $project)],
     ];
-    if (Route::has('charter.show')) {
-        $sections['charter'] = ['label' => 'Acta de constitución', 'icon' => 'file-text', 'url' => route('charter.show', $project)];
-    }
 @endphp
 
 <nav aria-label="Secciones del proyecto" {{ $attributes->merge(['class' => 'flex flex-wrap gap-2']) }}>

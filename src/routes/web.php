@@ -3,12 +3,14 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
+use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectStatusController;
@@ -109,4 +111,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::patch('/proyectos/{project}/interesados/{stakeholder}/desactivar', [StakeholderController::class, 'deactivate'])->name('stakeholders.deactivate');
     Route::patch('/proyectos/{project}/interesados/{stakeholder}/reactivar', [StakeholderController::class, 'reactivate'])->name('stakeholders.reactivate');
     Route::delete('/proyectos/{project}/interesados/{stakeholder}', [StakeholderController::class, 'destroy'])->name('stakeholders.destroy');
+
+    Route::get('/proyectos/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
+    Route::put('/proyectos/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');
+    Route::post('/proyectos/{project}/acta/decision', [ProjectCharterController::class, 'decide'])->name('charter.decide');
+    Route::post('/proyectos/{project}/acta/reabrir', [ProjectCharterController::class, 'reopen'])->name('charter.reopen');
+    Route::get('/proyectos/{project}/acta/eventos/{event}/adjunto', CharterAttachmentController::class)->name('charter.attachment');
 });
