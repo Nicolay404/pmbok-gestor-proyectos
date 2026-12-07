@@ -20,6 +20,7 @@
             @forelse ($deliverables as $item)
                 @php
                     $completed = ($item['status'] ?? 'pending') === 'completed';
+                    $managed = ($item['key'] ?? null) !== null ? config('deliverables.managed_keys.'.$item['key']) : null;
                     $mandatory = (bool) ($item['mandatory'] ?? false);
                     $evidence = $item['evidence'] ?? null;
                     $completedAt = \App\Models\Project::toCarbon($item['completed_at'] ?? null);
@@ -122,7 +123,14 @@
                     @if($editable)
                         <td class="px-4 py-3.5">
                             <div class="flex flex-wrap justify-end gap-2">
-                                @if($completed)
+                                @if($managed)
+                                    {{-- Se completa desde su artefacto (spec 004, FR-016). --}}
+                                    <a href="{{ route($managed['route'], $project) }}"
+                                       class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-texto-secundario bg-superficie px-4 text-xs font-medium text-texto no-underline transition hover:bg-fondo">
+                                        {{ $managed['link'] }}<span class="sr-only">: {{ $item['name'] }}</span>
+                                        <x-icon name="chevron-right" size="size-3.5" />
+                                    </a>
+                                @elseif($completed)
                                     <form method="POST" action="{{ route('deliverables.reopen', [$project, $item['id']]) }}">
                                         @csrf
                                         <button type="submit" class="inline-flex min-h-11 items-center rounded-full border border-texto-secundario bg-superficie px-4 text-xs font-medium text-texto transition hover:bg-fondo">
@@ -145,7 +153,7 @@
                                     </form>
                                 @endif
                             </div>
-                            @if(! $completed && $phase === $project->current_phase)
+                            @if(! $managed && ! $completed && $phase === $project->current_phase)
                                 @include('projects.partials.complete-dialog', ['project' => $project, 'item' => $item])
                             @endif
                         </td>

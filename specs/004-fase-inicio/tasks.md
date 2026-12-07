@@ -278,19 +278,19 @@
 
 ### Tests
 
-- [ ] T044 [P] Test de entregables gestionados:
+- [X] T044 [P] Test de entregables gestionados:
   - `complete()` y `reopen()` lanzan `DeliverableManagedByArtifact` en las tres claves;
   - las rutas `deliverables.complete` y `deliverables.reopen` vuelven con el mensaje;
   - la tabla de la pestaña Inicio muestra "Ir al acta" o "Ir al registro" en lugar de los botones.
 
   Archivo: `src/tests/Feature/Initiation/ManagedDeliverablesTest.php`
-- [ ] T045 [P] Test de la migración de FR-016a:
+- [X] T045 [P] Test de la migración de FR-016a:
   - un proyecto Activo en Inicio con las tres claves completadas a mano queda con las tres pendientes y 3 entradas de auditoría;
   - un proyecto en Planificación no cambia;
   - ejecutarla dos veces no duplica nada.
 
   Archivo: `src/tests/Feature/Initiation/ReopenManualMigrationTest.php`
-- [ ] T046 [P] Test de los datos de demostración:
+- [X] T046 [P] Test de los datos de demostración:
   - cada proyecto que pasó de Inicio tiene el acta aprobada, el sponsor y al menos un interesado, y sus pasos tienen `approver.stakeholder_id`;
   - el que está en Inicio tiene interesados y un acta en borrador;
   - `InitiationDemoSeeder` completa proyectos ya sembrados sin duplicar.
@@ -299,10 +299,10 @@
 
 ### Implementación
 
-- [ ] T047 Crear `src/config/deliverables.php` con `managed_keys` (R4) y aplicar el bloqueo en `complete()` y `reopen()` de `src/app/Services/DeliverableService.php` (archivo de la 003)
-- [ ] T048 Mostrar el enlace al artefacto en las filas con clave gestionada, en `src/resources/views/components/deliverable-table.blade.php` (archivo de la 003)
-- [ ] T049 Crear la migración de FR-016a según research R6 en `src/database/migrations/2026_12_08_000002_reopen_spec004_initiation_deliverables.php`
-- [ ] T050 Ajustar `src/database/seeders/DemoProjectSeeder.php`:
+- [X] T047 Crear `src/config/deliverables.php` con `managed_keys` (R4) y aplicar el bloqueo en `complete()` y `reopen()` de `src/app/Services/DeliverableService.php` (archivo de la 003)
+- [X] T048 Mostrar el enlace al artefacto en las filas con clave gestionada, en `src/resources/views/components/deliverable-table.blade.php` (archivo de la 003)
+- [X] T049 Crear la migración de FR-016a según research R6 en `src/database/migrations/2026_12_08_000002_reopen_spec004_initiation_deliverables.php`
+- [X] T050 Ajustar `src/database/seeders/DemoProjectSeeder.php`:
   - en Inicio, registrar de 3 a 4 interesados repartidos en los 4 cuadrantes, y redactar y aprobar el acta con `ProjectCharterService`;
   - en cada paso, aprobar con `PhaseApprovalService`.
 

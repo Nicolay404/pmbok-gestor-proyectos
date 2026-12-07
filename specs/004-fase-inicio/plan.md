@@ -216,6 +216,9 @@ src/
 - **`reopenByKey()` devuelve `false`** también si el proyecto no está Activo, en lugar de lanzar `ProjectNotActive`: es una operación de sincronización y no debe interrumpir a quien la llama.
 - **Evidencia de los entregables sincronizados** con `url('/proyectos/{id}/interesados')` y `url('/proyectos/{id}/acta')`, sin depender de que las rutas con nombre estén registradas.
 - **T040 solo cambia `ApprovalTest`:** `ConcurrentAdvanceTest` llama al motor con `ApprovalData`, cuyo parámetro nuevo es opcional, y `RetreatTest` no usa persona que aprueba; ambos siguen válidos sin cambios. `ApprovalTest` pasa `approvalPayload()` a recibir el proyecto para elegir un interesado.
+- **`managed_keys` es un mapa**, no una lista: cada clave trae el nombre del artefacto (para el mensaje "Este entregable se completa desde ..."), la ruta y el texto del enlace de la tabla. Así las specs 006 a 009 añaden su clave sin tocar la vista.
+- **La migración de FR-016a no guarda el motivo "spec 004"** en la auditoría: usa `reopenByKey()`, que audita igual que una reapertura manual, con actor nulo (sistema).
+- **`InitiationDemoSeeder` escribe con los modelos**, no con los servicios: los proyectos de demostración En pausa o Cerrados no admiten cambios por los servicios. Comparte con `DemoProjectSeeder` la lista de interesados y el contenido del acta.
 
 ## Riesgos
 

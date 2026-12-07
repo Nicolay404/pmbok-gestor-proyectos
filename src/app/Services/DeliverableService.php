@@ -7,6 +7,7 @@ use App\Data\Evidence;
 use App\Enums\Phase;
 use App\Enums\ProjectStatus;
 use App\Exceptions\Phases\CannotRemoveDeliverable;
+use App\Exceptions\Phases\DeliverableManagedByArtifact;
 use App\Exceptions\Phases\DeliverableNotFound;
 use App\Exceptions\Phases\DeliverableNotInCurrentPhase;
 use App\Exceptions\Phases\EvidenceRequired;
@@ -30,6 +31,13 @@ class DeliverableService
     ) {}
 
     public function complete(Project $project, string $deliverableId, ?Evidence $evidence, ?string $comment, User $actor): Project
+    {
+        $this->ensureNotManaged($this->findOrFail($project, $deliverableId));
+
+        return $this->completeDeliverable($project, $deliverableId, $evidence, $comment, $actor);
+    }
+
+    private function completeDeliverable(Project $project, string $deliverableId, ?Evidence $evidence, ?string $comment, User $actor): Project
     {
         $this->ensureActive($project);
         $deliverable = $this->findOrFail($project, $deliverableId);
@@ -80,7 +88,7 @@ class DeliverableService
     {
         foreach ($project->deliverablesFor($project->current_phase) as $deliverable) {
             if (($deliverable['key'] ?? null) === $key) {
-                $this->complete($project, (string) $deliverable['id'], $evidence, null, $actor);
+                $this->completeDeliverable($project, (string) $deliverable['id'], $evidence, null, $actor);
 
                 return true;
             }
@@ -137,6 +145,7 @@ class DeliverableService
     {
         $this->ensureActive($project);
         $deliverable = $this->findOrFail($project, $deliverableId);
+        $this->ensureNotManaged($deliverable);
         $this->ensureCurrentPhase($project, $deliverable);
 
         $applied = $project->applyAtomicUpdate(
@@ -249,6 +258,20 @@ class DeliverableService
             'current_phase' => $project->current_phase->value,
             'deliverables' => ['$elemMatch' => ['id' => $deliverableId, 'phase' => $project->current_phase->value]],
         ];
+    }
+
+    /**
+     * Los entregables gestionados por un artefacto solo cambian desde él (FR-016 de la spec 004, research R4).
+     *
+     * @param  array<string, mixed>  $deliverable
+     */
+    private function ensureNotManaged(array $deliverable): void
+    {
+        $managed = config('deliverables.managed_keys.'.($deliverable['key'] ?? ''));
+
+        if (is_array($managed) && ($deliverable['key'] ?? null) !== null) {
+            throw new DeliverableManagedByArtifact((string) $managed['artifact']);
+        }
     }
 
     private function ensureActive(Project $project): void

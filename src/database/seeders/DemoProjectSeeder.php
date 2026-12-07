@@ -2,16 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Data\ApprovalData;
 use App\Data\Evidence;
 use App\Enums\Phase;
 use App\Enums\ProjectStatus;
 use App\Models\Project;
+use App\Models\Stakeholder;
 use App\Models\User;
 use App\Services\DeliverableService;
-use App\Services\PhaseEngine;
+use App\Services\PhaseApprovalService;
+use App\Services\ProjectCharterService;
 use App\Services\ProjectService;
+use App\Services\StakeholderService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -33,15 +36,25 @@ class DemoProjectSeeder extends Seeder
     ];
 
     /**
-     * @var array<string, array{0: string, 1: string}>
+     * Interesado que aprueba cada paso (spec 004, FR-017), por nombre de `InitiationDemoSeeder::STAKEHOLDERS`.
+     *
+     * @var array<string, string>
      */
     private const APPROVERS = [
-        'initiation' => ['María Torres', 'Sponsor'],
-        'planning' => ['Jorge Vélez', 'Comité de dirección'],
-        'execution' => ['María Torres', 'Sponsor'],
-        'monitoring_control' => ['Paola Ríos', 'Usuaria líder'],
-        'closing' => ['María Torres', 'Sponsor'],
+        'initiation' => 'María Torres',
+        'planning' => 'Jorge Vélez',
+        'execution' => 'María Torres',
+        'monitoring_control' => 'Paola Ríos',
+        'closing' => 'María Torres',
     ];
+
+    /**
+     * @return list<string>
+     */
+    public static function projectNames(): array
+    {
+        return array_column(self::PROJECTS, 'name');
+    }
 
     public function run(): void
     {
@@ -66,7 +79,7 @@ class DemoProjectSeeder extends Seeder
     private function build(array $definition, int $index, User $pmo, User $manager): void
     {
         $projects = app(ProjectService::class);
-        $engine = app(PhaseEngine::class);
+        $approvals = app(PhaseApprovalService::class);
         $deliverables = app(DeliverableService::class);
 
         $start = now()->subMonths(2 + $index)->startOfDay();
@@ -85,9 +98,14 @@ class DemoProjectSeeder extends Seeder
         foreach (Phase::ordered() as $phase) {
             $passes = $phase->isBefore($target) || ($closes && $phase === $target);
 
+            if ($phase === Phase::Initiation) {
+                // Spec 004: los entregables de Inicio se completan desde el registro de interesados y el acta.
+                $project = $this->initiate($project, $manager, $passes, $start->copy()->addDays($day + 5));
+            }
+
             if (! $passes) {
                 // Fase actual: deja el primer obligatorio completo para que la demo muestre avance parcial.
-                $first = $project->missingMandatory()[0] ?? null;
+                $first = $this->firstManual($project);
                 if ($first !== null && $definition['status'] === ProjectStatus::Active) {
                     $project = $deliverables->complete($project, (string) $first['id'], Evidence::link($this->url($first)), 'Primera versión revisada.', $manager);
                 }
@@ -98,15 +116,17 @@ class DemoProjectSeeder extends Seeder
                 $project = $deliverables->complete($project, (string) $item['id'], Evidence::link($this->url($item)), null, $manager);
             }
 
-            [$approver, $role] = self::APPROVERS[$phase->value];
             $day += 7;
-            $project = $engine->recordApproval($project, $project->version, new ApprovalData(
+            $project = $approvals->record(
+                $project,
+                $project->version,
+                $this->stakeholder($project, self::APPROVERS[$phase->value]),
                 true,
-                $approver,
-                $role,
                 $start->copy()->addDays($day),
                 "Entregables de {$phase->label()} revisados y aprobados.",
-            ), $manager);
+                null,
+                $manager,
+            );
         }
 
         if ($definition['status'] === ProjectStatus::Paused) {
@@ -120,5 +140,52 @@ class DemoProjectSeeder extends Seeder
     private function url(array $deliverable): string
     {
         return 'https://docs.ejemplo.test/'.Str::slug((string) ($deliverable['key'] ?? $deliverable['name']));
+    }
+
+    /**
+     * Registra a los interesados y redacta el acta; si el proyecto pasa de Inicio, el sponsor la aprueba.
+     */
+    private function initiate(Project $project, User $manager, bool $approve, Carbon $decidedOn): Project
+    {
+        $stakeholders = app(StakeholderService::class);
+        $charters = app(ProjectCharterService::class);
+
+        // El primero de la lista es el sponsor.
+        $created = array_map(
+            static fn (array $definition): Stakeholder => $stakeholders->create($project, $definition, $manager),
+            InitiationDemoSeeder::STAKEHOLDERS,
+        );
+        $sponsorId = (string) $created[0]->getKey();
+
+        $fresh = $project->fresh() ?? $project;
+        $charter = $charters->saveDraft($fresh, 0, InitiationDemoSeeder::charterData($fresh, $sponsorId, $approve), $manager);
+
+        if ($approve) {
+            $charters->recordDecision($fresh, $charter->version, true, $decidedOn, 'Acta aprobada en el comité de proyectos.', null, $manager);
+        }
+
+        return $project->fresh() ?? $project;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function firstManual(Project $project): ?array
+    {
+        foreach ($project->missingMandatory() as $item) {
+            if (config('deliverables.managed_keys.'.($item['key'] ?? '')) === null) {
+                return $item;
+            }
+        }
+
+        return null;
+    }
+
+    private function stakeholder(Project $project, string $name): Stakeholder
+    {
+        return Stakeholder::query()
+            ->where('project_id', $project->getProjectId())
+            ->where('name', $name)
+            ->firstOrFail();
     }
 }
