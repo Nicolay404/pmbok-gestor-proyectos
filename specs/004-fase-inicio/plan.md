@@ -208,6 +208,18 @@ src/
 1. **PR de especificación** (recomendado por el flujo del equipo): `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md` y `tasks.md`, para que el equipo revise pronto, en especial los cambios al motor de la 003 (revisor sugerido: Nicolay).
 2. **PR de implementación:** todo el código y los tests de las 4 historias. Si supera unos 40 archivos cambiados o se complica la revisión, se divide en (a) interesados, matriz y paso ligado, y (b) acta y sincronización.
 
+## Desviaciones durante la implementación
+
+- **`StakeholderQuadrant::fromLevels()`** en lugar de `from(power, interest)`: `from()` ya existe en todo enum respaldado (`BackedEnum::from(string)`) y no se puede redefinir. Se añade `matrixOrder()` con el orden de lectura de la matriz (fila de poder alto arriba).
+- **Trait `AppliesAtomicUpdates`** (`app/Models/Concerns/`) para `Stakeholder` y `ProjectCharter`, con el mismo código que `Project::applyAtomicUpdate()`. `Project` no se toca para no ampliar el cambio sobre la 003.
+- **`InitiationDeliverableSync::sync(Project, User)`** con actor obligatorio (research R3 decía `?User`): `completeByKey()` exige un usuario y la sincronización siempre la dispara un gerente.
+- **`reopenByKey()` devuelve `false`** también si el proyecto no está Activo, en lugar de lanzar `ProjectNotActive`: es una operación de sincronización y no debe interrumpir a quien la llama.
+- **Evidencia de los entregables sincronizados** con `url('/proyectos/{id}/interesados')` y `url('/proyectos/{id}/acta')`, sin depender de que las rutas con nombre estén registradas.
+- **T040 solo cambia `ApprovalTest`:** `ConcurrentAdvanceTest` llama al motor con `ApprovalData`, cuyo parámetro nuevo es opcional, y `RetreatTest` no usa persona que aprueba; ambos siguen válidos sin cambios. `ApprovalTest` pasa `approvalPayload()` a recibir el proyecto para elegir un interesado.
+- **`managed_keys` es un mapa**, no una lista: cada clave trae el nombre del artefacto (para el mensaje "Este entregable se completa desde ..."), la ruta y el texto del enlace de la tabla. Así las specs 006 a 009 añaden su clave sin tocar la vista.
+- **La migración de FR-016a no guarda el motivo "spec 004"** en la auditoría: usa `reopenByKey()`, que audita igual que una reapertura manual, con actor nulo (sistema).
+- **`InitiationDemoSeeder` escribe con los modelos**, no con los servicios: los proyectos de demostración En pausa o Cerrados no admiten cambios por los servicios. Comparte con `DemoProjectSeeder` la lista de interesados y el contenido del acta.
+
 ## Riesgos
 
 | Riesgo | Mitigación |

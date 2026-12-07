@@ -21,9 +21,9 @@
 
 **Propósito**: soporte de pruebas.
 
-- [ ] T001 Verificar que la suite actual (specs 001 a 003) pasa con `composer test` antes de empezar
-- [ ] T002 [P] Añadir `cleanSpec004Collections()` al trait de limpieza, para que vacíe `stakeholders` y `project_charters`, en `src/tests/Concerns/CleansMongoCollections.php`
-- [ ] T003 [P] Añadir las ayudas `createStakeholderFor(Project $project, array $overrides = []): Stakeholder` y `approvedCharterFor(Project $project, Stakeholder $sponsor): ProjectCharter` en `src/tests/Pest.php`, para usarlas en los tests de la 004 y de la 003
+- [X] T001 Verificar que la suite actual (specs 001 a 003) pasa con `composer test` antes de empezar
+- [X] T002 [P] Añadir `cleanSpec004Collections()` al trait de limpieza, para que vacíe `stakeholders` y `project_charters`, en `src/tests/Concerns/CleansMongoCollections.php`
+- [X] T003 [P] Añadir las ayudas `createStakeholderFor(Project $project, array $overrides = []): Stakeholder` y `approvedCharterFor(Project $project, Stakeholder $sponsor): ProjectCharter` en `src/tests/Pest.php`, para usarlas en los tests de la 004 y de la 003
 
 ---
 
@@ -33,15 +33,15 @@
 
 ### Tests de la fase fundacional
 
-- [ ] T004 [P] Test unitario de `StakeholderQuadrant::from(power, interest)` con los bordes 3 y 4 de los dos ejes (las 4 esquinas y los valores 3/4), etiquetas y sugerencias en español, en `src/tests/Unit/StakeholderQuadrantTest.php`
-- [ ] T005 [P] Test de `DeliverableService::reopenByKey()`:
+- [X] T004 [P] Test unitario de `StakeholderQuadrant::from(power, interest)` con los bordes 3 y 4 de los dos ejes (las 4 esquinas y los valores 3/4), etiquetas y sugerencias en español, en `src/tests/Unit/StakeholderQuadrantTest.php`
+- [X] T005 [P] Test de `DeliverableService::reopenByKey()`:
   - reabre la clave de la fase actual y devuelve `true`;
   - devuelve `false` si la clave no está en la fase actual o ya está pendiente;
   - escribe `deliverable.reopened` en la auditoría, también con actor nulo.
 
   Archivo: `src/tests/Feature/Deliverables/ReopenByKeyTest.php`
-- [ ] T006 [P] Test de `PhaseEngine::recordApproval()` con `ApprovalData` que trae `stakeholderId`: guarda `approver.stakeholder_id`, `name` y `role`; sin `stakeholderId` el registro queda igual que antes (FR-018). Archivo: `src/tests/Unit/PhaseEngineTest.php` (añadir casos)
-- [ ] T007 [P] Test unitario de `InitiationDeliverableSync::sync()`:
+- [X] T006 [P] Test de `PhaseEngine::recordApproval()` con `ApprovalData` que trae `stakeholderId`: guarda `approver.stakeholder_id`, `name` y `role`; sin `stakeholderId` el registro queda igual que antes (FR-018). Archivo: `src/tests/Unit/PhaseEngineTest.php` (añadir casos)
+- [X] T007 [P] Test unitario de `InitiationDeliverableSync::sync()`:
   - con un interesado activo completa `stakeholder_register`;
   - sin interesados activos lo reabre;
   - con el acta Aprobada completa `project_charter` y `sponsor_approval`; con el acta en Borrador los reabre;
@@ -49,7 +49,7 @@
   - no hace nada si el proyecto no está en Inicio o no está Activo.
 
   Archivo: `src/tests/Unit/InitiationDeliverableSyncTest.php`
-- [ ] T008 [P] Tests de `StakeholderPolicy` y `ProjectCharterPolicy`:
+- [X] T008 [P] Tests de `StakeholderPolicy` y `ProjectCharterPolicy`:
   - SA puede ver pero no escribir;
   - el gerente asignado puede escribir si el proyecto está Activo, y en el acta además solo en Inicio;
   - un gerente ajeno no puede nada;
@@ -59,27 +59,27 @@
 
 ### Implementación fundacional
 
-- [ ] T009 [P] Crear los enums `StakeholderStatus`, `StakeholderQuadrant` (con `from(int $power, int $interest)`, `label()` y `suggestion()` según la tabla de cuadrantes de `data-model.md`), `CharterStatus` y `CharterEventType`, en `src/app/Enums/`
-- [ ] T010 [P] Crear la migración de índices `stakeholders_project_status_name_idx` y `project_charters_project_unique` (sección "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_08_000001_create_spec004_mongodb_indexes.php`
-- [ ] T011 [P] Crear el modelo `Stakeholder`:
+- [X] T009 [P] Crear los enums `StakeholderStatus`, `StakeholderQuadrant` (con `from(int $power, int $interest)`, `label()` y `suggestion()` según la tabla de cuadrantes de `data-model.md`), `CharterStatus` y `CharterEventType`, en `src/app/Enums/`
+- [X] T010 [P] Crear la migración de índices `stakeholders_project_status_name_idx` y `project_charters_project_unique` (sección "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_08_000001_create_spec004_mongodb_indexes.php`
+- [X] T011 [P] Crear el modelo `Stakeholder`:
   - implementa `ProjectScoped` y tiene la relación `project()`;
   - campos `Stakeholder.project_id`, `Stakeholder.name`, `Stakeholder.role`, `Stakeholder.organization`, `Stakeholder.email`, `Stakeholder.power`, `Stakeholder.interest`, `Stakeholder.engagement_strategy`, `Stakeholder.status`, `Stakeholder.deactivated_on`, `Stakeholder.deactivation_reason`, `Stakeholder.used` y `Stakeholder.created_by` de `data-model.md`;
   - accesor `quadrant`.
 
   Archivos: `src/app/Models/Stakeholder.php` y su fábrica en `src/database/factories/StakeholderFactory.php`
-- [ ] T012 [P] Crear el modelo `ProjectCharter`:
+- [X] T012 [P] Crear el modelo `ProjectCharter`:
   - implementa `ProjectScoped`;
   - campos `ProjectCharter.project_id`, `ProjectCharter.objective`, `ProjectCharter.business_justification`, `ProjectCharter.high_level_scope`, `ProjectCharter.preliminary_budget_cents`, `ProjectCharter.preliminary_start`, `ProjectCharter.preliminary_end`, `ProjectCharter.sponsor_id`, `ProjectCharter.assumptions`, `ProjectCharter.constraints`, `ProjectCharter.status`, `ProjectCharter.version`, `ProjectCharter.history`, `ProjectCharter.created_by` y `ProjectCharter.updated_by` de `data-model.md`;
   - `missingFields(): list<string>` con las etiquetas en español de los campos obligatorios que faltan para la decisión;
   - `applyAtomicUpdate()` igual al de `Project`.
 
   Archivos: `src/app/Models/ProjectCharter.php` y su fábrica en `src/database/factories/ProjectCharterFactory.php`
-- [ ] T013 [P] Crear las excepciones de dominio `StakeholderInUse`, `SponsorCannotBeDeactivated`, `StakeholderInactive`, `CharterIncomplete` (con la lista de campos), `CharterNotEditable` y `StaleCharter` en `src/app/Exceptions/Initiation/`, y `DeliverableManagedByArtifact` en `src/app/Exceptions/Phases/`. Mensajes en español, los de `contracts/rutas.md`
-- [ ] T014 Añadir `?string $stakeholderId = null` al final de `src/app/Data/ApprovalData.php` y guardar `approver.stakeholder_id` cuando venga informado (`data-model.md`, sección "Cambios en `projects`": `Project.phase_transitions[].approver.stakeholder_id`), en `src/app/Services/PhaseEngine.php` (research R5; archivo de la 003: cambio mínimo)
-- [ ] T015 Añadir `reopenByKey(Project, string $key, ?User): bool` a `src/app/Services/DeliverableService.php`, gemelo de `completeByKey()` (research R3; archivo de la 003: cambio mínimo)
-- [ ] T016 Crear `InitiationDeliverableSync` según research R3, usando `completeByKey()` con `Evidence::link()` hacia `stakeholders.index` o `charter.show`, y `reopenByKey()`. Archivo: `src/app/Services/InitiationDeliverableSync.php`
-- [ ] T017 Crear `StakeholderPolicy` (`create`, `update`, `deactivate`, `delete` sobre `ProjectPolicy::work`) y `ProjectCharterPolicy` (`edit`, `decide`, `reopen` sobre `work` y fase `initiation`), según la matriz de `contracts/rutas.md`. Archivos: `src/app/Policies/StakeholderPolicy.php` y `src/app/Policies/ProjectCharterPolicy.php`
-- [ ] T018 Crear el componente de navegación de la carpeta del proyecto (Fases, Interesados y Acta, con `aria-current` en la activa) en `src/resources/views/components/project-nav.blade.php`, e incluirlo en `src/resources/views/projects/phase.blade.php` (archivo de la 003: cambio mínimo)
+- [X] T013 [P] Crear las excepciones de dominio `StakeholderInUse`, `SponsorCannotBeDeactivated`, `StakeholderInactive`, `CharterIncomplete` (con la lista de campos), `CharterNotEditable` y `StaleCharter` en `src/app/Exceptions/Initiation/`, y `DeliverableManagedByArtifact` en `src/app/Exceptions/Phases/`. Mensajes en español, los de `contracts/rutas.md`
+- [X] T014 Añadir `?string $stakeholderId = null` al final de `src/app/Data/ApprovalData.php` y guardar `approver.stakeholder_id` cuando venga informado (`data-model.md`, sección "Cambios en `projects`": `Project.phase_transitions[].approver.stakeholder_id`), en `src/app/Services/PhaseEngine.php` (research R5; archivo de la 003: cambio mínimo)
+- [X] T015 Añadir `reopenByKey(Project, string $key, ?User): bool` a `src/app/Services/DeliverableService.php`, gemelo de `completeByKey()` (research R3; archivo de la 003: cambio mínimo)
+- [X] T016 Crear `InitiationDeliverableSync` según research R3, usando `completeByKey()` con `Evidence::link()` hacia `stakeholders.index` o `charter.show`, y `reopenByKey()`. Archivo: `src/app/Services/InitiationDeliverableSync.php`
+- [X] T017 Crear `StakeholderPolicy` (`create`, `update`, `deactivate`, `delete` sobre `ProjectPolicy::work`) y `ProjectCharterPolicy` (`edit`, `decide`, `reopen` sobre `work` y fase `initiation`), según la matriz de `contracts/rutas.md`. Archivos: `src/app/Policies/StakeholderPolicy.php` y `src/app/Policies/ProjectCharterPolicy.php`
+- [X] T018 Crear el componente de navegación de la carpeta del proyecto (Fases, Interesados y Acta, con `aria-current` en la activa) en `src/resources/views/components/project-nav.blade.php`, e incluirlo en `src/resources/views/projects/phase.blade.php` (archivo de la 003: cambio mínimo)
 
 **Checkpoint**: T004 a T008 en verde y la suite de la 003 sigue en verde.
 
@@ -93,7 +93,7 @@
 
 ### Tests de la historia 1
 
-- [ ] T019 [P] [US1] Test de alta y edición de interesados:
+- [X] T019 [P] [US1] Test de alta y edición de interesados:
   - el gerente registra con todos los campos; hay un caso por cada error de validación de `Stakeholder.name`, `Stakeholder.power`, `Stakeholder.interest` y `Stakeholder.email`, mostrado junto al campo;
   - el registro se permite en Planificación;
   - el registro se rechaza En pausa;
@@ -101,7 +101,7 @@
   - el primer interesado completa `stakeholder_register` estando en Inicio y no toca nada estando en Planificación.
 
   Archivo: `src/tests/Feature/Initiation/StakeholderRegisterTest.php`
-- [ ] T020 [P] [US1] Test del ciclo de vida:
+- [X] T020 [P] [US1] Test del ciclo de vida:
   - desactivar con fecha y motivo;
   - reactivar;
   - eliminar uno sin usar;
@@ -110,7 +110,7 @@
   - desactivar al último activo en Inicio reabre `stakeholder_register`.
 
   Archivo: `src/tests/Feature/Initiation/StakeholderLifecycleTest.php`
-- [ ] T021 [P] [US1] Test de aislamiento de las rutas de interesados:
+- [X] T021 [P] [US1] Test de aislamiento de las rutas de interesados:
   - un gerente ajeno recibe 403;
   - un interesado de otro proyecto en la URL da 404;
   - SA ve el registro sin botones de edición y recibe 403 al escribir.
@@ -119,14 +119,14 @@
 
 ### Implementación de la historia 1
 
-- [ ] T022 [US1] Crear `StakeholderService` con `activeFor`, `create`, `update`, `deactivate`, `reactivate`, `delete` (condicionado a `Stakeholder.used = false` en la escritura) y `markUsed`. Cada escritura llama a `AuditLogger` y luego a `InitiationDeliverableSync`. Archivo: `src/app/Services/StakeholderService.php`
-- [ ] T023 [P] [US1] Crear los Form Requests:
+- [X] T022 [US1] Crear `StakeholderService` con `activeFor`, `create`, `update`, `deactivate`, `reactivate`, `delete` (condicionado a `Stakeholder.used = false` en la escritura) y `markUsed`. Cada escritura llama a `AuditLogger` y luego a `InitiationDeliverableSync`. Archivo: `src/app/Services/StakeholderService.php`
+- [X] T023 [P] [US1] Crear los Form Requests:
   - `StoreStakeholderRequest` (alta y edición), con las reglas de `Stakeholder.name`, `Stakeholder.role`, `Stakeholder.organization`, `Stakeholder.email`, `Stakeholder.power`, `Stakeholder.interest` y `Stakeholder.engagement_strategy`;
   - `DeactivateStakeholderRequest`, con `Stakeholder.deactivated_on` y `Stakeholder.deactivation_reason`.
 
   Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T024 [US1] Crear `StakeholderController` (`index`, `store`, `update`, `deactivate`, `reactivate`, `destroy`), que traduce las excepciones a mensajes de formulario, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/StakeholderController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T025 [US1] Crear la vista del registro y sus diálogos:
+- [X] T024 [US1] Crear `StakeholderController` (`index`, `store`, `update`, `deactivate`, `reactivate`, `destroy`), que traduce las excepciones a mensajes de formulario, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/StakeholderController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T025 [US1] Crear la vista del registro y sus diálogos:
   - tabla con nombre, rol, organización, poder, interés, cuadrante, estrategia y estado (texto e icono); insignia "Sponsor";
   - filtro "Mostrar inactivos" y estado vacío;
   - diálogos nativos de alta, edición y desactivación, con confirmación antes de eliminar.
@@ -145,8 +145,8 @@
 
 ### Tests de la historia 2
 
-- [ ] T026 [P] [US2] Test unitario de la conversión del importe preliminar a centavos y de vuelta, para `ProjectCharter.preliminary_budget_cents` (R7): `12500` y `12500,5` se aceptan; `0`, un valor negativo y 3 decimales se rechazan; también el formato de salida `US$ 12.500,00`. Archivo: `src/tests/Unit/CharterBudgetTest.php`
-- [ ] T027 [P] [US2] Test del borrador:
+- [X] T026 [P] [US2] Test unitario de la conversión del importe preliminar a centavos y de vuelta, para `ProjectCharter.preliminary_budget_cents` (R7): `12500` y `12500,5` se aceptan; `0`, un valor negativo y 3 decimales se rechazan; también el formato de salida `US$ 12.500,00`. Archivo: `src/tests/Unit/CharterBudgetTest.php`
+- [X] T027 [P] [US2] Test del borrador:
   - crear el acta con campos parciales, que propone las fechas del proyecto;
   - editarla;
   - `ProjectCharter.preliminary_end` anterior a `ProjectCharter.preliminary_start` da error;
@@ -157,7 +157,7 @@
   - cada guardado deja `charter.saved` en la auditoría con el valor anterior y el nuevo (FR-020).
 
   Archivo: `src/tests/Feature/Initiation/CharterDraftTest.php`
-- [ ] T028 [P] [US2] Test de la decisión del sponsor:
+- [X] T028 [P] [US2] Test de la decisión del sponsor:
   - un acta incompleta se rechaza con la lista de faltantes;
   - la aprobada completa los dos entregables y marca al sponsor como usado;
   - la rechazada vuelve a borrador sin completar nada;
@@ -168,7 +168,7 @@
   - cada decisión deja `charter.approved` o `charter.rejected` en la auditoría con el estado anterior y el nuevo (FR-020).
 
   Archivo: `src/tests/Feature/Initiation/CharterDecisionTest.php`
-- [ ] T029 [P] [US2] Test de la reapertura:
+- [X] T029 [P] [US2] Test de la reapertura:
   - exige motivo;
   - deja el acta en borrador con `CharterEvent.type = reopened`, la aprobación anterior se conserva y los dos entregables vuelven a pendiente;
   - no se permite con el acta en borrador ni fuera de Inicio;
@@ -179,22 +179,22 @@
 
 ### Implementación de la historia 2
 
-- [ ] T030 [P] [US2] Crear el objeto de valor `CharterData`, que normaliza el importe a centavos (R7) y las listas uno por línea (R9), en `src/app/Data/CharterData.php`
-- [ ] T031 [US2] Crear `ProjectCharterService`:
+- [X] T030 [P] [US2] Crear el objeto de valor `CharterData`, que normaliza el importe a centavos (R7) y las listas uno por línea (R9), en `src/app/Data/CharterData.php`
+- [X] T031 [US2] Crear `ProjectCharterService`:
   - `forProject`, `saveDraft`, `recordDecision` y `reopen`, con una sola actualización condicional por `ProjectCharter.version` y `ProjectCharter.status` y `$push` a `ProjectCharter.history` (R2);
   - cada elemento de `ProjectCharter.history` se construye con los campos de `CharterEvent` en `data-model.md`: `CharterEvent.id` (ObjectId en texto), `CharterEvent.type`, `CharterEvent.sponsor` (copia de `stakeholder_id`, nombre y rol; null en `reopened`), `CharterEvent.decided_on`, `CharterEvent.comment`, `CharterEvent.attachment`, `CharterEvent.recorded_by` y `CharterEvent.recorded_at`;
   - en la decisión, el adjunto se guarda con `Evidence::storeFile()` y se borra si la escritura falla;
   - después de cada escritura: `markUsed` del sponsor, auditoría y sincronización.
 
   Archivo: `src/app/Services/ProjectCharterService.php`
-- [ ] T032 [P] [US2] Crear los Form Requests:
+- [X] T032 [P] [US2] Crear los Form Requests:
   - `SaveCharterRequest`, con los campos de `ProjectCharter` en `data-model.md`, todos opcionales;
   - `RecordCharterDecisionRequest`, con `CharterEvent.decided_on`, `CharterEvent.comment` y `CharterEvent.attachment` (este con `RecordApprovalRequest::ATTACHMENT_RULES`);
   - `ReopenCharterRequest`, con `CharterEvent.comment` como motivo.
 
   Carpeta: `src/app/Http/Requests/`
-- [ ] T033 [US2] Crear `ProjectCharterController` (`show`, `update`, `decide`, `reopen`) y `CharterAttachmentController`, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T034 [US2] Crear la vista del acta:
+- [X] T033 [US2] Crear `ProjectCharterController` (`show`, `update`, `decide`, `reopen`) y `CharterAttachmentController`, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T034 [US2] Crear la vista del acta:
   - formulario editable o lectura según la Policy;
   - aviso con los campos que faltan para registrar la decisión;
   - estado Borrador o Aprobada con texto e icono;
@@ -216,7 +216,7 @@
 
 ### Tests de la historia 3
 
-- [ ] T035 [P] [US3] Test de la vista de la matriz con `vista=matriz`:
+- [X] T035 [P] [US3] Test de la vista de la matriz con `vista=matriz`:
   - cada interesado aparece bajo el encabezado de su cuadrante con `P{poder} · I{interés}`;
   - orden por poder + interés de mayor a menor;
   - los inactivos solo aparecen con `inactivos=1`;
@@ -227,8 +227,8 @@
 
 ### Implementación de la historia 3
 
-- [ ] T036 [US3] Crear la matriz según research R8: cuadrícula de 2 × 2 con `<section>` y encabezado por cuadrante, sugerencia, lista de interesados (cada uno enlaza con su fila en la vista Tabla, que es la alternativa textual de FR-007) y ejes rotulados en texto, con los tokens de la guía y sin el semáforo. Archivo: `src/resources/views/components/stakeholder-matrix.blade.php`
-- [ ] T037 [US3] Añadir el cambio entre Tabla y Matriz (enlaces con `aria-current`, que conservan el filtro de inactivos) y el agrupado por cuadrante en `StakeholderController::index`. Archivos: `src/resources/views/projects/stakeholders/index.blade.php` y `src/app/Http/Controllers/StakeholderController.php`
+- [X] T036 [US3] Crear la matriz según research R8: cuadrícula de 2 × 2 con `<section>` y encabezado por cuadrante, sugerencia, lista de interesados (cada uno enlaza con su fila en la vista Tabla, que es la alternativa textual de FR-007) y ejes rotulados en texto, con los tokens de la guía y sin el semáforo. Archivo: `src/resources/views/components/stakeholder-matrix.blade.php`
+- [X] T037 [US3] Añadir el cambio entre Tabla y Matriz (enlaces con `aria-current`, que conservan el filtro de inactivos) y el agrupado por cuadrante en `StakeholderController::index`. Archivos: `src/resources/views/projects/stakeholders/index.blade.php` y `src/app/Http/Controllers/StakeholderController.php`
 
 **Checkpoint**: escenario 2 de `quickstart.md`, recorrido con teclado y lector de pantalla.
 
@@ -242,7 +242,7 @@
 
 ### Tests de la historia 4
 
-- [ ] T038 [P] [US4] Test de la aprobación con interesado:
+- [X] T038 [P] [US4] Test de la aprobación con interesado:
   - `stakeholder_id` es obligatorio;
   - un interesado inactivo o de otro proyecto da error;
   - el registro guarda la referencia y la copia, que se conserva tras editar al interesado;
@@ -250,18 +250,18 @@
   - un registro antiguo sin `stakeholder_id` se muestra con nombre y rol.
 
   Archivo: `src/tests/Feature/Phases/ApprovalWithStakeholderTest.php`
-- [ ] T039 [P] [US4] Test de avance desde Inicio:
+- [X] T039 [P] [US4] Test de avance desde Inicio:
   - sin acta aprobada o sin interesados activos, la aprobación favorable se rechaza con la lista de faltantes;
   - con todo completo, el proyecto pasa a Planificación.
 
   Cubre SC-001. Archivo: `src/tests/Feature/Initiation/InitiationAdvanceTest.php`
-- [ ] T040 [US4] Ajustar los tests de la 003 que envían `approver_name` y `approver_role` para que creen un interesado y envíen `stakeholder_id`. Archivos: `src/tests/Feature/Phases/ApprovalTest.php`, `src/tests/Feature/Phases/ConcurrentAdvanceTest.php` y `src/tests/Feature/Phases/RetreatTest.php`
+- [X] T040 [US4] Ajustar los tests de la 003 que envían `approver_name` y `approver_role` para que creen un interesado y envíen `stakeholder_id`. Archivos: `src/tests/Feature/Phases/ApprovalTest.php`, `src/tests/Feature/Phases/ConcurrentAdvanceTest.php` y `src/tests/Feature/Phases/RetreatTest.php`
 
 ### Implementación de la historia 4
 
-- [ ] T041 [US4] Crear `PhaseApprovalService::record()` según `contracts/interesados-y-motor.md`. Archivo: `src/app/Services/PhaseApprovalService.php`
-- [ ] T042 [US4] Cambiar `approver_name` y `approver_role` por `stakeholder_id` (interesado activo del proyecto) en `src/app/Http/Requests/RecordApprovalRequest.php`, y delegar en `PhaseApprovalService` desde `src/app/Http/Controllers/PhaseApprovalController.php` (archivos de la 003)
-- [ ] T043 [US4] Cambiar el diálogo de aprobación:
+- [X] T041 [US4] Crear `PhaseApprovalService::record()` según `contracts/interesados-y-motor.md`. Archivo: `src/app/Services/PhaseApprovalService.php`
+- [X] T042 [US4] Cambiar `approver_name` y `approver_role` por `stakeholder_id` (interesado activo del proyecto) en `src/app/Http/Requests/RecordApprovalRequest.php`, y delegar en `PhaseApprovalService` desde `src/app/Http/Controllers/PhaseApprovalController.php` (archivos de la 003)
+- [X] T043 [US4] Cambiar el diálogo de aprobación:
   - selector de interesados activos con su rol;
   - si no hay ninguno, un mensaje con enlace al registro;
   - el historial de la fase muestra el interesado.
@@ -278,19 +278,19 @@
 
 ### Tests
 
-- [ ] T044 [P] Test de entregables gestionados:
+- [X] T044 [P] Test de entregables gestionados:
   - `complete()` y `reopen()` lanzan `DeliverableManagedByArtifact` en las tres claves;
   - las rutas `deliverables.complete` y `deliverables.reopen` vuelven con el mensaje;
   - la tabla de la pestaña Inicio muestra "Ir al acta" o "Ir al registro" en lugar de los botones.
 
   Archivo: `src/tests/Feature/Initiation/ManagedDeliverablesTest.php`
-- [ ] T045 [P] Test de la migración de FR-016a:
+- [X] T045 [P] Test de la migración de FR-016a:
   - un proyecto Activo en Inicio con las tres claves completadas a mano queda con las tres pendientes y 3 entradas de auditoría;
   - un proyecto en Planificación no cambia;
   - ejecutarla dos veces no duplica nada.
 
   Archivo: `src/tests/Feature/Initiation/ReopenManualMigrationTest.php`
-- [ ] T046 [P] Test de los datos de demostración:
+- [X] T046 [P] Test de los datos de demostración:
   - cada proyecto que pasó de Inicio tiene el acta aprobada, el sponsor y al menos un interesado, y sus pasos tienen `approver.stakeholder_id`;
   - el que está en Inicio tiene interesados y un acta en borrador;
   - `InitiationDemoSeeder` completa proyectos ya sembrados sin duplicar.
@@ -299,10 +299,10 @@
 
 ### Implementación
 
-- [ ] T047 Crear `src/config/deliverables.php` con `managed_keys` (R4) y aplicar el bloqueo en `complete()` y `reopen()` de `src/app/Services/DeliverableService.php` (archivo de la 003)
-- [ ] T048 Mostrar el enlace al artefacto en las filas con clave gestionada, en `src/resources/views/components/deliverable-table.blade.php` (archivo de la 003)
-- [ ] T049 Crear la migración de FR-016a según research R6 en `src/database/migrations/2026_12_08_000002_reopen_spec004_initiation_deliverables.php`
-- [ ] T050 Ajustar `src/database/seeders/DemoProjectSeeder.php`:
+- [X] T047 Crear `src/config/deliverables.php` con `managed_keys` (R4) y aplicar el bloqueo en `complete()` y `reopen()` de `src/app/Services/DeliverableService.php` (archivo de la 003)
+- [X] T048 Mostrar el enlace al artefacto en las filas con clave gestionada, en `src/resources/views/components/deliverable-table.blade.php` (archivo de la 003)
+- [X] T049 Crear la migración de FR-016a según research R6 en `src/database/migrations/2026_12_08_000002_reopen_spec004_initiation_deliverables.php`
+- [X] T050 Ajustar `src/database/seeders/DemoProjectSeeder.php`:
   - en Inicio, registrar de 3 a 4 interesados repartidos en los 4 cuadrantes, y redactar y aprobar el acta con `ProjectCharterService`;
   - en cada paso, aprobar con `PhaseApprovalService`.
 
@@ -314,11 +314,11 @@
 
 ## Fase 8: Cierre y aspectos transversales
 
-- [ ] T051 [P] Actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` con los cambios de `contracts/interesados-y-motor.md` (constitución XIV)
-- [ ] T052 [P] Revisar la accesibilidad de las vistas nuevas y cambiadas (teclado, foco visible, contraste y estados con texto e icono), según la sección de accesibilidad de `quickstart.md`
-- [ ] T053 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en los 4 servicios y las 2 Policies nuevas
+- [X] T051 [P] Actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` con los cambios de `contracts/interesados-y-motor.md` (constitución XIV)
+- [X] T052 [P] Revisar la accesibilidad de las vistas nuevas y cambiadas (teclado, foco visible, contraste y estados con texto e icono), según la sección de accesibilidad de `quickstart.md`
+- [X] T053 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en los 4 servicios y las 2 Policies nuevas
 - [ ] T054 Recorrer los 14 escenarios de `quickstart.md` sobre una base recién sembrada (`migrate:fresh --seed`) y sobre una base ya sembrada (`migrate --seed`)
-- [ ] T055 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 004 en `docs/equipo/responsables.md` y, si hubo aprendizajes, añadir una entrada a `docs/lecciones-aprendidas.md`
+- [X] T055 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 004 en `docs/equipo/responsables.md` y, si hubo aprendizajes, añadir una entrada a `docs/lecciones-aprendidas.md`
 - [ ] T056 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR de implementación avisando de los archivos compartidos y de la 003 que se tocan (sección "Cambios en archivos compartidos" del plan)
 
 ---

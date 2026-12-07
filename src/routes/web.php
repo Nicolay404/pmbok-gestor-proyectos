@@ -3,19 +3,25 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
+use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
+use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\UserController;
+use App\Models\Project;
+use App\Models\Stakeholder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Route as RouteDefinition;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -87,4 +93,28 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::get('/configuracion/estados', [ProjectStatusSettingController::class, 'index'])->name('statuses.index');
     Route::put('/configuracion/estados/{status}', [ProjectStatusSettingController::class, 'update'])->name('statuses.update');
+});
+
+// Spec 004: fase de Inicio, interesados y acta de constitución (contracts/rutas.md).
+// Un interesado de otro proyecto en la URL responde 404.
+Route::bind('stakeholder', static function (string $value, RouteDefinition $route): Stakeholder {
+    $project = $route->parameter('project');
+    $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
+
+    return Stakeholder::query()->where('project_id', $projectId)->findOrFail($value);
+});
+
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/proyectos/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
+    Route::post('/proyectos/{project}/interesados', [StakeholderController::class, 'store'])->name('stakeholders.store');
+    Route::put('/proyectos/{project}/interesados/{stakeholder}', [StakeholderController::class, 'update'])->name('stakeholders.update');
+    Route::patch('/proyectos/{project}/interesados/{stakeholder}/desactivar', [StakeholderController::class, 'deactivate'])->name('stakeholders.deactivate');
+    Route::patch('/proyectos/{project}/interesados/{stakeholder}/reactivar', [StakeholderController::class, 'reactivate'])->name('stakeholders.reactivate');
+    Route::delete('/proyectos/{project}/interesados/{stakeholder}', [StakeholderController::class, 'destroy'])->name('stakeholders.destroy');
+
+    Route::get('/proyectos/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
+    Route::put('/proyectos/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');
+    Route::post('/proyectos/{project}/acta/decision', [ProjectCharterController::class, 'decide'])->name('charter.decide');
+    Route::post('/proyectos/{project}/acta/reabrir', [ProjectCharterController::class, 'reopen'])->name('charter.reopen');
+    Route::get('/proyectos/{project}/acta/eventos/{event}/adjunto', CharterAttachmentController::class)->name('charter.attachment');
 });

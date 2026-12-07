@@ -148,3 +148,24 @@ it('mantiene el historial de fases como solo anexado y sin rutas que lo editen (
         ->filter(fn ($route): bool => str_contains($route->uri(), 'pasos') && array_intersect($route->methods(), ['PUT', 'PATCH', 'DELETE']) !== []);
     expect($editingRoutes)->toBeEmpty();
 });
+
+it('guarda la referencia al interesado que aprueba junto a la copia de su nombre y rol (spec 004, FR-017)', function (): void {
+    $project = projectInPhase($this->manager, Phase::Initiation, allMandatoryDone: true);
+    $data = new ApprovalData(true, 'María Torres', 'Sponsor', now()->startOfDay(), 'Aprobado en comité', stakeholderId: 'abc123');
+
+    $result = $this->engine->recordApproval($project, 1, $data, $this->manager);
+
+    expect($result->phase_transitions[0]['approver'])->toBe([
+        'stakeholder_id' => 'abc123',
+        'name' => 'María Torres',
+        'role' => 'Sponsor',
+    ]);
+});
+
+it('sin interesado guarda la persona que aprueba como antes de la spec 004 (FR-018)', function (): void {
+    $project = projectInPhase($this->manager, Phase::Initiation, allMandatoryDone: true);
+
+    $result = $this->engine->recordApproval($project, 1, approval(), $this->manager);
+
+    expect($result->phase_transitions[0]['approver'])->toBe(['name' => 'María Torres', 'role' => 'Sponsor']);
+});

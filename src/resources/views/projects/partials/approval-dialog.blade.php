@@ -1,4 +1,4 @@
-{{-- Registrar la aprobación del paso de fase (FR-011, ADR-002 D1). Variable: $project. --}}
+{{-- Registrar la aprobación del paso de fase (FR-011, ADR-002 D1). La persona que aprueba es un interesado activo (spec 004, FR-017). Variables: $project, $activeStakeholders. --}}
 @php
     $dialogId = 'dlg-approval';
     $field = 'mt-1.5 block min-h-12 w-full rounded-xl border border-texto-secundario bg-superficie px-3.5 py-2 text-base text-texto';
@@ -25,7 +25,7 @@
             <legend class="text-sm font-semibold">Decisión</legend>
             <div class="mt-2 flex flex-wrap gap-4">
                 <label class="inline-flex min-h-11 items-center gap-2">
-                    <input type="radio" name="decision" value="approved" required autofocus @checked(! $own || old('decision', 'approved') === 'approved')>
+                    <input type="radio" name="decision" value="approved" required @checked(! $own || old('decision', 'approved') === 'approved')>
                     <span>Aprobada</span>
                 </label>
                 <label class="inline-flex min-h-11 items-center gap-2">
@@ -35,17 +35,22 @@
             </div>
         </fieldset>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-                <label for="approver_name" class="block text-sm font-semibold">Persona que aprueba</label>
-                <input id="approver_name" name="approver_name" type="text" required maxlength="120" autocomplete="name"
-                       value="{{ $own ? old('approver_name') : '' }}" class="{{ $field }}">
-            </div>
-            <div>
-                <label for="approver_role" class="block text-sm font-semibold">Rol</label>
-                <input id="approver_role" name="approver_role" type="text" required maxlength="120" placeholder="Sponsor"
-                       value="{{ $own ? old('approver_role') : '' }}" class="{{ $field }}">
-            </div>
+        <div>
+            <label for="stakeholder_id" class="block text-sm font-semibold">Persona que aprueba</label>
+            @if($activeStakeholders->isEmpty())
+                <p class="mt-1.5 rounded-tarjeta border border-salud-ambar bg-salud-ambar-fondo p-3 text-sm text-salud-ambar">
+                    No hay interesados activos en el proyecto.
+                    <a href="{{ route('stakeholders.index', $project) }}" class="font-semibold underline">Registra al sponsor</a> para poder elegirlo.
+                </p>
+            @else
+                <select id="stakeholder_id" name="stakeholder_id" required aria-describedby="stakeholder_id-ayuda" class="{{ $field }}">
+                    <option value="">Elige un interesado</option>
+                    @foreach ($activeStakeholders as $stakeholder)
+                        <option value="{{ $stakeholder->getKey() }}" @selected($own && old('stakeholder_id') === (string) $stakeholder->getKey())>{{ $stakeholder->name }} ({{ $stakeholder->role }})</option>
+                    @endforeach
+                </select>
+                <p id="stakeholder_id-ayuda" class="mt-1 text-xs text-texto-secundario">Se guarda su nombre y rol de hoy, aunque luego se editen en el registro.</p>
+            @endif
         </div>
 
         <div>

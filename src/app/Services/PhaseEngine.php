@@ -60,7 +60,7 @@ class PhaseEngine
         $attachment = $data->attachment !== null ? Evidence::storeFile($data->attachment, $project->getProjectId()) : null;
 
         $transition = $this->transition($type, $from, $to, $actor, $data->comment, [
-            'approver' => ['name' => $data->approverName, 'role' => $data->approverRole],
+            'approver' => $this->approver($data),
             'approved_on' => new UTCDateTime($data->approvedOn->copy()->startOfDay()),
             'attachment' => $attachment,
         ]);
@@ -215,5 +215,17 @@ class PhaseEngine
             'recorded_by' => (string) $actor->getKey(),
             'recorded_at' => new UTCDateTime(now()),
         ], $extra);
+    }
+
+    /**
+     * Persona que aprueba: referencia al interesado (spec 004) más la copia de su nombre y rol (FR-017, FR-018).
+     *
+     * @return array<string, string>
+     */
+    private function approver(ApprovalData $data): array
+    {
+        $approver = ['name' => $data->approverName, 'role' => $data->approverRole];
+
+        return $data->stakeholderId !== null ? ['stakeholder_id' => $data->stakeholderId] + $approver : $approver;
     }
 }
