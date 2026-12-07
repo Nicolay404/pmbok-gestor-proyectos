@@ -79,7 +79,7 @@
 - [X] T015 Añadir `reopenByKey(Project, string $key, ?User): bool` a `src/app/Services/DeliverableService.php`, gemelo de `completeByKey()` (research R3; archivo de la 003: cambio mínimo)
 - [X] T016 Crear `InitiationDeliverableSync` según research R3, usando `completeByKey()` con `Evidence::link()` hacia `stakeholders.index` o `charter.show`, y `reopenByKey()`. Archivo: `src/app/Services/InitiationDeliverableSync.php`
 - [X] T017 Crear `StakeholderPolicy` (`create`, `update`, `deactivate`, `delete` sobre `ProjectPolicy::work`) y `ProjectCharterPolicy` (`edit`, `decide`, `reopen` sobre `work` y fase `initiation`), según la matriz de `contracts/rutas.md`. Archivos: `src/app/Policies/StakeholderPolicy.php` y `src/app/Policies/ProjectCharterPolicy.php`
-- [ ] T018 Crear el componente de navegación de la carpeta del proyecto (Fases, Interesados y Acta, con `aria-current` en la activa) en `src/resources/views/components/project-nav.blade.php`, e incluirlo en `src/resources/views/projects/phase.blade.php` (archivo de la 003: cambio mínimo)
+- [X] T018 Crear el componente de navegación de la carpeta del proyecto (Fases, Interesados y Acta, con `aria-current` en la activa) en `src/resources/views/components/project-nav.blade.php`, e incluirlo en `src/resources/views/projects/phase.blade.php` (archivo de la 003: cambio mínimo)
 
 **Checkpoint**: T004 a T008 en verde y la suite de la 003 sigue en verde.
 
@@ -93,7 +93,7 @@
 
 ### Tests de la historia 1
 
-- [ ] T019 [P] [US1] Test de alta y edición de interesados:
+- [X] T019 [P] [US1] Test de alta y edición de interesados:
   - el gerente registra con todos los campos; hay un caso por cada error de validación de `Stakeholder.name`, `Stakeholder.power`, `Stakeholder.interest` y `Stakeholder.email`, mostrado junto al campo;
   - el registro se permite en Planificación;
   - el registro se rechaza En pausa;
@@ -101,7 +101,7 @@
   - el primer interesado completa `stakeholder_register` estando en Inicio y no toca nada estando en Planificación.
 
   Archivo: `src/tests/Feature/Initiation/StakeholderRegisterTest.php`
-- [ ] T020 [P] [US1] Test del ciclo de vida:
+- [X] T020 [P] [US1] Test del ciclo de vida:
   - desactivar con fecha y motivo;
   - reactivar;
   - eliminar uno sin usar;
@@ -110,7 +110,7 @@
   - desactivar al último activo en Inicio reabre `stakeholder_register`.
 
   Archivo: `src/tests/Feature/Initiation/StakeholderLifecycleTest.php`
-- [ ] T021 [P] [US1] Test de aislamiento de las rutas de interesados:
+- [X] T021 [P] [US1] Test de aislamiento de las rutas de interesados:
   - un gerente ajeno recibe 403;
   - un interesado de otro proyecto en la URL da 404;
   - SA ve el registro sin botones de edición y recibe 403 al escribir.
@@ -119,14 +119,14 @@
 
 ### Implementación de la historia 1
 
-- [ ] T022 [US1] Crear `StakeholderService` con `activeFor`, `create`, `update`, `deactivate`, `reactivate`, `delete` (condicionado a `Stakeholder.used = false` en la escritura) y `markUsed`. Cada escritura llama a `AuditLogger` y luego a `InitiationDeliverableSync`. Archivo: `src/app/Services/StakeholderService.php`
-- [ ] T023 [P] [US1] Crear los Form Requests:
+- [X] T022 [US1] Crear `StakeholderService` con `activeFor`, `create`, `update`, `deactivate`, `reactivate`, `delete` (condicionado a `Stakeholder.used = false` en la escritura) y `markUsed`. Cada escritura llama a `AuditLogger` y luego a `InitiationDeliverableSync`. Archivo: `src/app/Services/StakeholderService.php`
+- [X] T023 [P] [US1] Crear los Form Requests:
   - `StoreStakeholderRequest` (alta y edición), con las reglas de `Stakeholder.name`, `Stakeholder.role`, `Stakeholder.organization`, `Stakeholder.email`, `Stakeholder.power`, `Stakeholder.interest` y `Stakeholder.engagement_strategy`;
   - `DeactivateStakeholderRequest`, con `Stakeholder.deactivated_on` y `Stakeholder.deactivation_reason`.
 
   Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T024 [US1] Crear `StakeholderController` (`index`, `store`, `update`, `deactivate`, `reactivate`, `destroy`), que traduce las excepciones a mensajes de formulario, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/StakeholderController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T025 [US1] Crear la vista del registro y sus diálogos:
+- [X] T024 [US1] Crear `StakeholderController` (`index`, `store`, `update`, `deactivate`, `reactivate`, `destroy`), que traduce las excepciones a mensajes de formulario, y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/StakeholderController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T025 [US1] Crear la vista del registro y sus diálogos:
   - tabla con nombre, rol, organización, poder, interés, cuadrante, estrategia y estado (texto e icono); insignia "Sponsor";
   - filtro "Mostrar inactivos" y estado vacío;
   - diálogos nativos de alta, edición y desactivación, con confirmación antes de eliminar.

@@ -47,6 +47,8 @@
 
 @section('contenido')
     <div class="space-y-6">
+        <x-project-nav :project="$project" active="phases" />
+
         @unless($project->status->allowsWork())
             <div role="status" class="flex items-start gap-3 rounded-tarjeta border border-salud-ambar bg-salud-ambar-fondo p-4 text-sm text-salud-ambar">
                 <x-icon name="lock" size="size-5" class="mt-0.5" />
