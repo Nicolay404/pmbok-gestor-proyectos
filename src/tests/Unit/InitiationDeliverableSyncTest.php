@@ -3,11 +3,9 @@
 use App\Enums\Phase;
 use App\Enums\ProjectStatus;
 use App\Models\AuditLog;
-use App\Models\Project;
 use App\Models\ProjectCharter;
 use App\Models\User;
 use App\Services\InitiationDeliverableSync;
-use Database\Factories\ProjectFactory;
 use Tests\Concerns\CleansMongoCollections;
 
 uses(CleansMongoCollections::class);
@@ -18,28 +16,6 @@ beforeEach(function (): void {
     $this->sync = app(InitiationDeliverableSync::class);
     $this->manager = User::factory()->manager()->create();
 });
-
-/**
- * Proyecto con los tres entregables de Inicio de la plantilla en el estado indicado.
- */
-function initiationProject(User $manager, string $status = 'pending', Phase $phase = Phase::Initiation, ProjectStatus $projectStatus = ProjectStatus::Active): Project
-{
-    return Project::factory()->managedBy($manager)->inPhase($phase)->withStatus($projectStatus)->withDeliverables([
-        ProjectFactory::deliverable(Phase::Initiation, true, $status, ['key' => 'project_charter', 'name' => 'Acta de constitución']),
-        ProjectFactory::deliverable(Phase::Initiation, true, $status, ['key' => 'stakeholder_register', 'name' => 'Registro de interesados']),
-        ProjectFactory::deliverable(Phase::Initiation, true, $status, ['key' => 'sponsor_approval', 'name' => 'Aprobación del sponsor']),
-    ])->create();
-}
-
-/**
- * @return array<string, string>
- */
-function initiationStatuses(Project $project): array
-{
-    return collect($project->fresh()->deliverables)->mapWithKeys(
-        fn (array $item): array => [$item['key'] => $item['status']],
-    )->all();
-}
 
 it('completa el registro de interesados con al menos un interesado activo (FR-006)', function (): void {
     $project = initiationProject($this->manager);
