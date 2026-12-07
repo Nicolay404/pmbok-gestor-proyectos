@@ -15,6 +15,10 @@
 - Q: ¿Qué ocurre si el gerente quiere modificar un acta ya aprobada por el sponsor? → A: Debe reabrirla con un motivo: el acta vuelve a Borrador, la aprobación anterior se conserva en el historial, los entregables "Acta de constitución" y "Aprobación del sponsor" vuelven a pendiente y hace falta una nueva aprobación del sponsor. Un acta aprobada no se edita directamente.
 - Q: ¿En qué fases se puede modificar el registro de interesados? → A: En cualquier fase mientras el proyecto esté Activo; es un documento vivo (PMBOK 7, dominio de Interesados) que usan las fases siguientes y las aprobaciones de paso. En pausa, Cerrado o Cancelado es de solo lectura.
 - Q: ¿Qué escala usan el poder y el interés de cada interesado? → A: Un número entero del 1 al 5; 4 y 5 son nivel alto y 1 a 3 nivel bajo para ubicarlo en el cuadrante. Dentro del cuadrante, el valor permite ver quién es más crítico.
+- Q: ¿Qué pasa con un proyecto que está en Inicio y tiene completados a mano (spec 003) los entregables "Acta de constitución", "Registro de interesados" o "Aprobación del sponsor"? → A: Al incorporar esta spec, en los proyectos Activos que están en Inicio esos entregables vuelven a pendiente (con registro en la auditoría) y desde entonces se completan solo con el acta y el registro. Las fases ya superadas no se modifican.
+- Q: ¿Cómo se quita a un interesado que deja el proyecto? → A: Se desactiva con fecha y motivo: deja de poder elegirse como sponsor o persona que aprueba y sale de la matriz (se puede ver con un filtro), pero sigue en el registro y en los historiales. Solo se puede eliminar un interesado que nunca se usó (no es ni fue sponsor del acta y no aprobó nada).
+- Q: ¿Quién puede figurar como persona que aprueba el paso de Inicio a Planificación? → A: Cualquier interesado activo del proyecto, con la misma regla que en las demás fases; no se exige que sea el sponsor, que ya aprobó el acta.
+- Q: ¿Se incluye en el registro el nivel de compromiso actual y deseado de cada interesado? → A: No. El registro se limita a lo que pide el enunciado: poder, interés, cuadrante y estrategia de involucramiento; la evaluación del compromiso queda fuera de esta spec.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -88,21 +92,23 @@ Con los tres entregables obligatorios de Inicio completos, el gerente registra l
 
 1. **Dado** un proyecto en Inicio con el acta aprobada y al menos un interesado, **cuando** el gerente registra la aprobación favorable del paso eligiendo a un interesado, **entonces** el proyecto pasa a Planificación y el registro del paso guarda el interesado, su nombre y su rol en ese momento.
 2. **Dado** un proyecto en Inicio sin el acta aprobada, **cuando** el gerente intenta registrar la aprobación favorable del paso, **entonces** el sistema lo impide y lista los entregables que faltan.
-3. **Dado** un proyecto en cualquier fase, **cuando** el gerente registra una aprobación de paso, **entonces** solo puede elegir como persona que aprueba a un interesado registrado de ese proyecto.
+3. **Dado** un proyecto en cualquier fase, **cuando** el gerente registra una aprobación de paso, **entonces** solo puede elegir como persona que aprueba a un interesado activo de ese proyecto.
 4. **Dado** un interesado que aprobó un paso de fase, **cuando** después se edita su nombre o rol, **entonces** el registro del paso conserva el nombre y el rol que tenía al aprobar.
 
 ---
 
 ### Casos límite
 
-- ¿Qué pasa si el gerente intenta eliminar a un interesado que es el sponsor del acta o que aprobó un paso de fase? El sistema lo impide y explica por qué; los registros históricos siempre conservan el nombre y el rol de quien aprobó.
-- ¿Qué pasa si se elimina el último interesado de un proyecto en Inicio? El entregable "Registro de interesados" vuelve a pendiente.
+- ¿Qué pasa si el gerente intenta eliminar a un interesado que es o fue sponsor del acta o que aprobó algo? El sistema lo impide y le sugiere desactivarlo; los registros históricos siempre conservan el nombre y el rol de quien aprobó.
+- ¿Qué pasa si se desactiva a un interesado que aprobó un paso de fase? El registro del paso no cambia y sigue mostrando su nombre y rol; el interesado aparece como inactivo en el registro.
+- ¿Qué pasa si se elimina o desactiva el último interesado activo de un proyecto en Inicio? El entregable "Registro de interesados" vuelve a pendiente.
 - ¿Qué pasa si el gerente intenta marcar como sponsor a un segundo interesado? El proyecto solo tiene un sponsor; marcar a otro sustituye al anterior. Si el acta ya está aprobada, primero hay que reabrirla (FR-014).
 - ¿Qué pasa con los proyectos de demostración que ya están en fases posteriores? Deben tener un acta aprobada y un registro de interesados coherentes con su historial de pasos de fase.
 - ¿Qué pasa si el Superadmin retrocede el proyecto de Planificación a Inicio? El acta y el registro de interesados vuelven a ser editables según las reglas de la fase de Inicio, y su historial de aprobaciones se conserva.
 - ¿Qué pasa si el proyecto está En pausa, Cerrado o Cancelado? El acta y el registro de interesados son de solo lectura para todos.
 - ¿Qué pasa si dos personas editan el acta casi a la vez? Solo se aplica la primera; la segunda recibe un aviso de que el acta cambió y debe volver a cargarla.
 - ¿Qué pasa con los registros de paso de fase creados antes de esta spec, que solo tienen nombre y rol? Se siguen mostrando con su nombre y rol, sin enlace a un interesado.
+- ¿Qué pasa con un proyecto en Inicio que ya tenía esos entregables completados a mano antes de esta spec? Vuelven a pendiente al incorporar la spec (FR-016a) y el gerente debe registrar el acta y los interesados para avanzar.
 - ¿Qué pasa si el gerente marca como completo a mano el entregable "Acta de constitución", "Registro de interesados" o "Aprobación del sponsor"? No es posible: esos tres entregables se completan solo a partir del acta y del registro.
 
 ## Requisitos *(obligatorio)*
@@ -113,10 +119,12 @@ Con los tres entregables obligatorios de Inicio completos, el gerente registra l
 
 - **FR-001**: El gerente asignado DEBE poder registrar interesados en su proyecto con: nombre (obligatorio), rol en el proyecto (obligatorio), organización (opcional), correo de contacto (opcional), nivel de poder (obligatorio), nivel de interés (obligatorio) y estrategia de involucramiento (obligatoria, texto libre).
 - **FR-002**: El nivel de poder y el de interés DEBEN expresarse con un número entero del 1 (mínimo) al 5 (máximo); 4 y 5 cuentan como nivel alto y 1 a 3 como nivel bajo. El sistema DEBE derivar de ellos el cuadrante de la matriz: gestionar de cerca (poder alto, interés alto), mantener satisfecho (poder alto, interés bajo), mantener informado (poder bajo, interés alto) y monitorear (poder bajo, interés bajo).
-- **FR-003**: El gerente DEBE poder editar los datos de un interesado y eliminarlo, salvo que sea el sponsor del acta o la persona que aprobó un paso de fase; en ese caso la eliminación DEBE rechazarse con un mensaje que explique el motivo.
+- **FR-003**: El gerente DEBE poder editar los datos de un interesado y desactivarlo indicando la fecha y un motivo. Un interesado inactivo sigue en el registro y en los historiales, no puede elegirse como sponsor ni como persona que aprueba, no aparece en la matriz salvo que se active un filtro para verlo, y puede reactivarse.
+- **FR-003a**: El gerente DEBE poder eliminar un interesado solo si nunca se usó: no es ni fue sponsor del acta y no registró ninguna decisión del sponsor ni aprobación de paso de fase. En otro caso la eliminación DEBE rechazarse con un mensaje que sugiera desactivarlo.
+- **FR-003b**: Mientras el proyecto esté en Inicio, el sponsor del acta NO DEBE poder desactivarse sin antes designar otro sponsor. Fuera de Inicio sí puede desactivarse; el acta conserva la copia de su nombre y rol.
 - **FR-004**: El registro de interesados DEBE poder modificarse en cualquier fase mientras el proyecto esté Activo, porque es un documento vivo que usan las fases siguientes y las aprobaciones de paso; si el proyecto está En pausa, Cerrado o Cancelado es de solo lectura.
 - **FR-005**: El gerente DEBE poder marcar a un único interesado del proyecto como sponsor.
-- **FR-006**: Mientras el proyecto esté en Inicio, el entregable "Registro de interesados" DEBE quedar completo automáticamente cuando el proyecto tenga al menos un interesado, y volver a pendiente si se quedan sin interesados.
+- **FR-006**: Mientras el proyecto esté en Inicio, el entregable "Registro de interesados" DEBE quedar completo automáticamente cuando el proyecto tenga al menos un interesado activo, y volver a pendiente si deja de tenerlo.
 - **FR-007**: El sistema DEBE mostrar los interesados en una tabla y en una matriz de poder e interés de cuatro cuadrantes. La matriz DEBE tener una alternativa en texto accesible (interesado, cuadrante y estrategia) y un estado vacío que explique qué hacer.
 
 **Acta de constitución**
@@ -130,22 +138,23 @@ Con los tres entregables obligatorios de Inicio completos, el gerente registra l
 - **FR-014**: Un acta aprobada NO DEBE poder editarse directamente. Mientras el proyecto esté Activo y en Inicio, el gerente DEBE poder reabrirla indicando un motivo obligatorio: el acta vuelve a Borrador, la reapertura (motivo, quién y cuándo) queda en el historial del acta junto a la aprobación anterior, que se conserva, y los entregables "Acta de constitución" y "Aprobación del sponsor" vuelven a pendiente hasta una nueva aprobación del sponsor.
 - **FR-015**: Fuera de la fase de Inicio, el acta DEBE ser de solo lectura y seguir consultable desde el proyecto.
 - **FR-016**: Los entregables "Acta de constitución", "Registro de interesados" y "Aprobación del sponsor" NO DEBEN poder completarse ni reabrirse a mano: su estado depende solo del acta y del registro.
+- **FR-016a**: Al incorporar esta spec, en los proyectos Activos que están en Inicio, los entregables "Acta de constitución", "Registro de interesados" y "Aprobación del sponsor" que se completaron a mano DEBEN volver a pendiente, con una entrada en la bitácora de auditoría por cada uno, y recalcularse a partir del acta y del registro. Los entregables de fases ya superadas no se modifican.
 
 **Paso de fase ligado a un interesado**
 
-- **FR-017**: Al registrar la aprobación de un paso de fase, en cualquier fase, el gerente DEBE elegir como persona que aprueba a un interesado registrado del proyecto. El registro del paso DEBE guardar la referencia al interesado y una copia de su nombre y rol en el momento de la decisión.
+- **FR-017**: Al registrar la aprobación de un paso de fase, en cualquier fase y también en el paso de Inicio a Planificación, el gerente DEBE elegir como persona que aprueba a cualquier interesado activo del proyecto; no se exige que sea el sponsor. El registro del paso DEBE guardar la referencia al interesado y una copia de su nombre y rol en el momento de la decisión.
 - **FR-018**: Los registros de paso de fase anteriores a esta spec, que solo tienen nombre y rol, DEBEN seguir mostrándose sin cambios.
 
 **Transversales**
 
 - **FR-019**: Solo el gerente asignado DEBE poder crear o modificar el acta y el registro de interesados de su proyecto, y solo si el proyecto está Activo. El Superadmin DEBE poder consultarlos en modo lectura. Cualquier otro intento DEBE rechazarse.
-- **FR-020**: Toda acción de esta spec que cree, modifique o elimine datos (interesado, sponsor, acta, decisión del sponsor) DEBE quedar en la bitácora de auditoría con quién, qué, cuándo, valor anterior y nuevo.
+- **FR-020**: Toda acción de esta spec que cree, modifique, desactive o elimine datos (interesado, sponsor, acta, decisión del sponsor) DEBE quedar en la bitácora de auditoría con quién, qué, cuándo, valor anterior y nuevo.
 - **FR-021**: Los proyectos de demostración DEBEN incluir interesados y un acta coherentes con su fase: los que ya pasaron de Inicio tienen el acta aprobada y su sponsor registrado; los que están en Inicio muestran un avance parcial.
 - **FR-022**: Las vistas de esta spec DEBEN estar en español, seguir la guía de diseño del proyecto (pestaña de la fase de Inicio dentro de la carpeta del proyecto) y cumplir WCAG 2.2 AA.
 
 ### Entidades clave
 
-- **Interesado**: persona o grupo del proyecto con nombre, rol en el proyecto, organización, correo de contacto, nivel de poder, nivel de interés, cuadrante derivado, estrategia de involucramiento y si es el sponsor. Pertenece a un único proyecto. No es un usuario del sistema.
+- **Interesado**: persona o grupo del proyecto con nombre, rol en el proyecto, organización, correo de contacto, nivel de poder, nivel de interés, cuadrante derivado, estrategia de involucramiento, si es el sponsor y estado (Activo o Inactivo, con fecha y motivo de la desactivación). Pertenece a un único proyecto. No es un usuario del sistema.
 - **Acta de constitución**: documento único por proyecto con objetivo, justificación de negocio, alcance de alto nivel, presupuesto preliminar, fechas preliminares, sponsor (un interesado), supuestos, restricciones y estado (Borrador o Aprobada).
 - **Decisión del sponsor**: registro permanente de una aprobación o un rechazo del acta, con el sponsor (referencia y copia de su nombre y rol), fecha, comentario, adjunto opcional, quién la registró y cuándo.
 - **Registro de paso de fase** (de la spec 003): ahora incluye la referencia al interesado que aprueba, además de la copia de su nombre y rol.
@@ -170,5 +179,6 @@ Con los tres entregables obligatorios de Inicio completos, el gerente registra l
 - El presupuesto preliminar se expresa en una sola moneda (dólares estadounidenses); no hay conversión de monedas.
 - Las fechas preliminares del acta son independientes de las fechas previstas del proyecto que registró el Superadmin: el acta no las modifica. Al crear el acta se proponen las del proyecto como valor inicial.
 - Los interesados de un proyecto no se comparten con otros proyectos.
+- La evaluación del nivel de compromiso de cada interesado (actual y deseado: desconoce, se resiste, neutral, apoya, lidera) queda fuera de esta spec; la estrategia de involucramiento se registra como texto libre.
 - Los criterios de éxito medibles, los riesgos de alto nivel y los hitos resumidos del acta no están en el enunciado y quedan fuera de esta spec; los riesgos y el cronograma se trabajan en la spec 006.
 - Los adjuntos de la decisión del sponsor siguen los mismos tipos y límites de tamaño que las evidencias de la spec 003.
