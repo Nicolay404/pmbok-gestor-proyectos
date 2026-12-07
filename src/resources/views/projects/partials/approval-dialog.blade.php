@@ -63,7 +63,7 @@
             <label for="attachment" class="block text-sm font-semibold">Adjunto (opcional)</label>
             <input id="attachment" name="attachment" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"
                    aria-describedby="attachment-ayuda" class="{{ $field }}">
-            <p id="attachment-ayuda" class="mt-1 text-xs text-texto-secundario">Acta firmada o correo. PDF, PNG, JPG, DOCX o XLSX de hasta 8 MB.</p>
+            <p id="attachment-ayuda" class="mt-1 text-xs text-texto-secundario">Acta firmada o correo. PDF, PNG, JPG, DOCX o XLSX de hasta 5 MB.</p>
         </div>
 
         <div class="flex flex-wrap justify-end gap-3 pt-2">

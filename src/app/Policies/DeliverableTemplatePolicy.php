@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Models\DeliverableTemplate;
 use App\Models\User;
 
 /**
@@ -20,7 +19,7 @@ class DeliverableTemplatePolicy
         return $this->isActiveSuperadmin($user);
     }
 
-    public function update(User $user, DeliverableTemplate $template): bool
+    public function update(User $user): bool
     {
         return $this->isActiveSuperadmin($user);
     }

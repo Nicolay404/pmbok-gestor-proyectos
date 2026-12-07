@@ -24,7 +24,7 @@ El Superadmin registra proyectos, les asigna un gerente y consulta el portafolio
 
 **Objetivos de rendimiento**: portafolio con cualquier combinación de filtros en menos de 2 s con los datos de demostración (SC-005); carpeta del proyecto en una sola lectura del documento.
 
-**Restricciones**: sin transacciones multi-documento (R1); adjuntos de hasta 8 MB en tipos permitidos y sin ruta pública (R6); colores solo de los tokens de la guía (R5); WCAG 2.2 AA.
+**Restricciones**: sin transacciones multi-documento (R1); adjuntos de hasta 5 MB en tipos permitidos y sin ruta pública (R6); colores solo de los tokens de la guía (R5); WCAG 2.2 AA.
 
 **Escala/alcance**: decenas de proyectos, unos 20 a 40 entregables por proyecto; 3 colecciones, 4 Services, 3 Policies, unas 22 rutas, unas 8 vistas.
 

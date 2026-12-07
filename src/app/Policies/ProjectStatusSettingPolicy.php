@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Models\ProjectStatusSetting;
 use App\Models\User;
 
 /**
@@ -15,7 +14,7 @@ class ProjectStatusSettingPolicy
         return $user->isActive() && $user->isSuperadmin();
     }
 
-    public function update(User $user, ProjectStatusSetting $setting): bool
+    public function update(User $user): bool
     {
         return $this->viewAny($user);
     }
