@@ -4,6 +4,15 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeliverableController;
+use App\Http\Controllers\DeliverableTemplateController;
+use App\Http\Controllers\EvidenceDownloadController;
+use App\Http\Controllers\PhaseApprovalController;
+use App\Http\Controllers\PhaseRetreatController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectPhaseController;
+use App\Http\Controllers\ProjectStatusController;
+use App\Http\Controllers\ProjectStatusSettingController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\RedirectResponse;
@@ -47,4 +56,35 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::get('/auditoria', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('/auditoria/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
+});
+
+// Spec 003: portafolio de proyectos y motor de fases (contracts/rutas.md).
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/proyectos', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/proyectos/crear', [ProjectController::class, 'create'])->name('projects.create');
+    Route::post('/proyectos', [ProjectController::class, 'store'])->name('projects.store');
+    Route::get('/proyectos/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/proyectos/{project}/fases/{phase}', [ProjectPhaseController::class, 'show'])->name('projects.phase');
+    Route::get('/proyectos/{project}/editar', [ProjectController::class, 'edit'])->name('projects.edit');
+    Route::put('/proyectos/{project}', [ProjectController::class, 'update'])->name('projects.update');
+    Route::post('/proyectos/{project}/estado', [ProjectStatusController::class, 'store'])->name('projects.status');
+
+    Route::post('/proyectos/{project}/entregables', [DeliverableController::class, 'store'])->name('deliverables.store');
+    Route::post('/proyectos/{project}/entregables/{deliverable}/completar', [DeliverableController::class, 'complete'])->name('deliverables.complete');
+    Route::post('/proyectos/{project}/entregables/{deliverable}/reabrir', [DeliverableController::class, 'reopen'])->name('deliverables.reopen');
+    Route::delete('/proyectos/{project}/entregables/{deliverable}', [DeliverableController::class, 'destroy'])->name('deliverables.destroy');
+    Route::get('/proyectos/{project}/entregables/{deliverable}/evidencia', [EvidenceDownloadController::class, 'deliverable'])->name('deliverables.evidence');
+
+    Route::post('/proyectos/{project}/aprobaciones', [PhaseApprovalController::class, 'store'])->name('phases.approve');
+    Route::post('/proyectos/{project}/retroceso', [PhaseRetreatController::class, 'store'])->name('phases.retreat');
+    Route::get('/proyectos/{project}/pasos/{transition}/adjunto', [EvidenceDownloadController::class, 'transition'])->name('phases.attachment');
+
+    Route::get('/configuracion/plantilla', [DeliverableTemplateController::class, 'index'])->name('templates.index');
+    Route::get('/configuracion/plantilla/crear', [DeliverableTemplateController::class, 'create'])->name('templates.create');
+    Route::post('/configuracion/plantilla', [DeliverableTemplateController::class, 'store'])->name('templates.store');
+    Route::get('/configuracion/plantilla/{template}/editar', [DeliverableTemplateController::class, 'edit'])->name('templates.edit');
+    Route::put('/configuracion/plantilla/{template}', [DeliverableTemplateController::class, 'update'])->name('templates.update');
+
+    Route::get('/configuracion/estados', [ProjectStatusSettingController::class, 'index'])->name('statuses.index');
+    Route::put('/configuracion/estados/{status}', [ProjectStatusSettingController::class, 'update'])->name('statuses.update');
 });

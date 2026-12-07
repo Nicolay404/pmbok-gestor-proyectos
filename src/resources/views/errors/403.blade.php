@@ -12,7 +12,7 @@
 @section('contenido')
     <section aria-labelledby="titulo-403" class="rounded-tarjeta border border-borde bg-superficie p-6 sm:p-8">
         <p role="alert" class="inline-flex items-center gap-2 rounded-full bg-salud-rojo-fondo px-4 py-1.5 text-sm font-semibold text-salud-rojo">
-            <span aria-hidden="true">⛔</span>
+            <x-icon name="x-circle" />
             <span>Error 403 · Permiso insuficiente</span>
         </p>
 

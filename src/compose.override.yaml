@@ -1,0 +1,14 @@
+# Ajustes solo para el entorno local. Docker Compose carga este archivo automáticamente junto a compose.yaml;
+# el CI lo ignora (usa COMPOSE_FILE=compose.yaml) para conservar su caché de src/vendor.
+
+services:
+  app:
+    volumes:
+      # vendor/ vive en un volumen de Docker y no en la carpeta compartida con el sistema anfitrión:
+      # en Windows y macOS leer miles de archivos de PHP desde esa carpeta tardaba unos 3 s por página.
+      # El editor no ve este vendor/; para autocompletado, ejecuta `composer install` también en tu equipo
+      # o usa `docker compose cp app:/var/www/html/vendor ./vendor`.
+      - vendor:/var/www/html/vendor
+
+volumes:
+  vendor:

@@ -71,6 +71,18 @@ Contrastes calculados con la fórmula de WCAG 2.2 (AA: 4.5:1 para texto normal, 
 
 La fase siempre se nombra en texto en la carpeta y en la pestaña; el color solo ayuda a reconocerla.
 
+### Estados de proyecto (insignias)
+
+Estado administrativo del proyecto (Activo, En pausa, Cerrado, Cancelado). El Superadmin puede asignar a cada estado uno de estos pares (spec 003, FR-019a). No usan los pasteles de fase ni el semáforo, y la insignia siempre lleva el nombre del estado y un icono.
+
+| Token | Texto | Fondo | Contraste | Uso por defecto |
+|---|---|---|---|---|
+| `primary` | `#6D28D9` | `#F3EEFF` | 6.25:1 | Activo |
+| `primary-strong` | `#FFFFFF` | `#5B21B6` | 8.98:1 | |
+| `neutral` | `#5E5873` | `#FFFFFF` con borde `#5E5873` | 6.73:1 | En pausa |
+| `dark` | `#FFFFFF` | `#1F1B2E` | 16.74:1 | Cerrado |
+| `outline` | `#1F1B2E` | `#F6F5FA` con borde `#1F1B2E` | 15.43:1 | Cancelado |
+
 ### Salud (semáforo)
 
 | Estado | Texto | Fondo | Contraste | Etiqueta obligatoria |

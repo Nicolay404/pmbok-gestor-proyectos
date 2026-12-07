@@ -8,7 +8,7 @@ Instrucciones compartidas para **todos** los agentes de IA del equipo (Claude Co
 
 Proyecto académico (UTPL, Arquitectura de Software): aplicación web para gestionar varios proyectos de desarrollo de software con el **PMBOK 7.ª edición**, con roles Superadmin (PMO) y Administrador (gerente), flujo estricto por fases, cuadros de mando integrales (CMI) y pipeline de calidad con SonarQube, Prometheus y Grafana.
 
-**Estado actual:** specs 001 y 002 implementadas: esqueleto Laravel 13 en Docker, página `/estado`, pipeline de calidad en cada PR, inicio de sesión, gestión de usuarios con los roles Superadmin y Administrador, aislamiento por proyecto (`ProjectScoped` y `ProjectScopePolicy`) y bitácora de auditoría (`AuditLogger`). Las demás specs se construyen sobre esta base.
+**Estado actual:** specs 001, 002 y 003 implementadas: esqueleto Laravel 13 en Docker, página `/estado`, pipeline de calidad en cada PR, inicio de sesión, gestión de usuarios con los roles Superadmin y Administrador, aislamiento por proyecto (`ProjectScoped` y `ProjectScopePolicy`) y bitácora de auditoría (`AuditLogger`). La spec 003 añade el portafolio con filtros, el motor de fases (`PhaseEngine`, `DeliverableService`), la plantilla de entregables por fase, el catálogo de estados y 5 proyectos de demostración; las specs 004 a 009 completan entregables solo a través de su contrato ([motor-fases.md](specs/003-portafolio-fases/contracts/motor-fases.md)). Las demás specs se construyen sobre esta base.
 
 | Documento | Para qué |
 |---|---|
