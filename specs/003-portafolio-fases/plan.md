@@ -61,7 +61,7 @@ flowchart LR
   U[Usuario autenticado<br/>spec 002] --> R[routes/web.php<br/>middleware auth]
   R --> C[Controllers delgados]
   C --> FR[Form Requests]
-  C --> P[Policies<br/>ProjectPolicy, DeliverableTemplatePolicy,<br/>ProjectStatusCatalogPolicy]
+  C --> P[Policies<br/>ProjectPolicy, DeliverableTemplatePolicy,<br/>ProjectStatusSettingPolicy]
   C --> S[Services]
   subgraph S[Services]
     PE[PhaseEngine]
@@ -123,7 +123,7 @@ src/
 │   ├── Policies/
 │   │   ├── ProjectPolicy.php
 │   │   ├── DeliverableTemplatePolicy.php
-│   │   └── ProjectStatusCatalogPolicy.php
+│   │   └── ProjectStatusSettingPolicy.php
 │   └── Http/
 │       ├── Controllers/
 │       │   ├── ProjectController.php
@@ -134,7 +134,7 @@ src/
 │       │   ├── PhaseRetreatController.php
 │       │   ├── EvidenceDownloadController.php
 │       │   ├── DeliverableTemplateController.php
-│       │   └── ProjectStatusCatalogController.php
+│       │   └── ProjectStatusSettingController.php
 │       └── Requests/                      # un Form Request por acción de escritura
 ├── database/
 │   ├── migrations/                        # índices de las 3 colecciones
@@ -168,8 +168,21 @@ src/
 - Layout autenticado de la 002: entradas de menú "Portafolio" y "Configuración".
 - `src/resources/css/app.css`: tokens de fase y de estado, y fuentes.
 - `src/package.json`: dos paquetes de fuentes.
+- `src/config/database.php`: `rename_embedded_id_field => false` en la conexión `mongodb` (ver "Desviaciones durante la implementación").
+- `src/resources/js/app.js`: reabrir al cargar el diálogo cuyo formulario volvió con errores.
+- `src/tests/Pest.php` y `src/tests/Concerns/CleansMongoCollections.php`: ayudas de tests de la 003.
 - `docs/decisions/ADR-004-proyecto-documento-agregado.md`: nuevo.
 - `AGENTS.md` §1: actualizar el "Estado actual" al integrar (en el PR de implementación).
+
+## Desviaciones durante la implementación
+
+- **Identificadores embebidos:** `laravel-mongodb` renombra por defecto `id` a `_id` dentro de los subdocumentos al guardar con Eloquent, y las actualizaciones atómicas (`$elemMatch`, operador posicional) buscan `id`. Se desactiva con la opción oficial `rename_embedded_id_field => false` de la conexión.
+- **Nombres de campos de formulario en inglés** (contracts/rutas.md), iguales a los del modelo de datos.
+- **`manager_id` y los ids embebidos se guardan como cadenas** (ObjectId en texto); `_id` del proyecto sigue siendo ObjectId.
+- **Guardado de evidencias** en `App\Data\Evidence::storeFile` (sin servicio aparte).
+- **Enum `StatusColor`** para la lista cerrada de colores del catálogo de estados.
+- **Policy del catálogo:** `ProjectStatusSettingPolicy` (en lugar de `ProjectStatusCatalogPolicy`) para que Laravel la descubra por el nombre del modelo `ProjectStatusSetting`; su controlador es `ProjectStatusSettingController`.
+- **Un solo PR:** el núcleo y la parte P2 se entregan juntos.
 
 ## Plan de entrega
 

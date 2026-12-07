@@ -80,7 +80,7 @@ El contexto técnico no dejó marcas abiertas: el stack está fijado por la cons
 
 ## R9. Autorización y dependencia de la spec 002
 
-- **Decisión:** `ProjectPolicy`, `DeliverableTemplatePolicy` y `ProjectStatusCatalogPolicy` usan solo la superficie de usuario descrita en [contracts/contrato-002.md](contracts/contrato-002.md) (`isSuperadmin()`, `isManager()`, `active`, `_id`). Las comprobaciones de estado del proyecto (Cerrado, En pausa, Cancelado) también están en la Policy, para que ninguna acción de escritura dependa de lo que muestra la vista.
+- **Decisión:** `ProjectPolicy`, `DeliverableTemplatePolicy` y `ProjectStatusSettingPolicy` usan solo la superficie de usuario descrita en [contracts/contrato-002.md](contracts/contrato-002.md) (`isSuperadmin()`, `isManager()`, `active`, `_id`). Las comprobaciones de estado del proyecto (Cerrado, En pausa, Cancelado) también están en la Policy, para que ninguna acción de escritura dependa de lo que muestra la vista.
 - **Por qué:** principio II. Además, reducir la dependencia a una superficie pequeña y escrita limita el retrabajo si la 002 se diseña distinto.
 
 ## R10. Interfaz

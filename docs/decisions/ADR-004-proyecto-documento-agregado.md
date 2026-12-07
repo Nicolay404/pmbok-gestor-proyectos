@@ -1,6 +1,6 @@
 # ADR-004: El proyecto como documento agregado del motor de fases
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-12-06
 - **Spec relacionada:** 003-portafolio-fases
 - **Autor/a:** Nicolay

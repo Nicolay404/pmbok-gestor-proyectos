@@ -38,7 +38,7 @@ Un usuario tiene **un** rol. La 003 no crea ni modifica usuarios.
 
 ## 3. Autorización
 
-- La 002 registra sus Policies con el descubrimiento automático de Laravel; la 003 añade `ProjectPolicy`, `DeliverableTemplatePolicy` y `ProjectStatusCatalogPolicy` con el mismo mecanismo.
+- La 002 registra sus Policies con el descubrimiento automático de Laravel; la 003 añade `ProjectPolicy`, `DeliverableTemplatePolicy` y `ProjectStatusSettingPolicy` con el mismo mecanismo.
 - La 003 **no** usa `Gate::before` para dar todo al Superadmin: el Superadmin tiene modo lectura en entregables y fases (FR-005), así que cada habilidad se decide explícitamente. Se pide a la 002 que tampoco lo registre de forma global, o que lo limite a sus propias habilidades.
 - Una respuesta 403 se muestra con una vista de error en español del layout común (la 002 o la 003 la crean; quien llegue primero).
 

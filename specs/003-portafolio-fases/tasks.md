@@ -61,7 +61,7 @@
 - [X] T016 [P] [US1] Test de `ProjectPolicy` con la matriz de `contracts/rutas.md` (habilidades `viewAny`, `view`, `create`, `update`, `changeStatus`, `work`, `retreat`, `downloadEvidence` para Superadmin, gerente asignado, otro gerente, usuario inactivo y proyectos en cada estado) en `src/tests/Feature/Policies/ProjectPolicyTest.php`
 - [X] T017 [P] [US1] Test de `ProjectService::create`: queda en `initiation` y `active`, `version` 1, copia solo los entregables activos de la plantilla con `key` y `template_id`, audita `project.created` (FR-001, FR-008) en `src/tests/Unit/ProjectServiceTest.php`
 - [X] T018 [P] [US1] Test de alta y edición por HTTP: validación con error junto a cada campo (nombre vacío, fin anterior al inicio, gerente inexistente, inactivo o Superadmin), gerente que intenta crear o reasignar recibe 403, reasignación audita `project.manager_changed` con valor anterior y nuevo, edición rechazada en `closed` y `cancelled`, conflicto de `version` (FR-001 a FR-003) en `src/tests/Feature/Projects/CreateProjectTest.php`
-- [ ] T019 [P] [US1] Test de aislamiento: el gerente B recibe 403 en todas las rutas de `contracts/rutas.md` sobre un proyecto del gerente A, y tras una reasignación el gerente anterior pierde el acceso en su siguiente petición (FR-004, SC-002) en `src/tests/Feature/Projects/IsolationTest.php`
+- [X] T019 [P] [US1] Test de aislamiento: el gerente B recibe 403 en todas las rutas de `contracts/rutas.md` sobre un proyecto del gerente A, y tras una reasignación el gerente anterior pierde el acceso en su siguiente petición (FR-004, SC-002) en `src/tests/Feature/Projects/IsolationTest.php`
 
 ### Implementación de la historia 1
 
@@ -131,13 +131,13 @@
 
 ### Tests de la historia 5
 
-- [ ] T041 [P] [US5] Test de la plantilla: alta, edición y desactivación auditadas; sin dominio se rechaza; `key` única e inmutable; un gerente recibe 403; un proyecto nuevo recibe el cambio y uno existente no (clarificación 2) en `src/tests/Feature/Settings/TemplateTest.php`
+- [X] T041 [P] [US5] Test de la plantilla: alta, edición y desactivación auditadas; sin dominio se rechaza; `key` única e inmutable; un gerente recibe 403; un proyecto nuevo recibe el cambio y uno existente no (clarificación 2) en `src/tests/Feature/Settings/TemplateTest.php`
 
 ### Implementación de la historia 5
 
-- [ ] T042 [P] [US5] Crear `DeliverableTemplatePolicy` (solo Superadmin activo) en `src/app/Policies/DeliverableTemplatePolicy.php`
-- [ ] T043 [P] [US5] Crear `StoreDeliverableTemplateRequest` y `UpdateDeliverableTemplateRequest` con las reglas de `data-model.md` (`DeliverableTemplate.key`, `DeliverableTemplate.phase`, `DeliverableTemplate.name`, `DeliverableTemplate.description`, `DeliverableTemplate.domains`, `DeliverableTemplate.mandatory`, `DeliverableTemplate.active`) en `src/app/Http/Requests/`
-- [ ] T044 [US5] Crear `DeliverableTemplateController` con auditoría (`deliverable_template.created`, `.updated`, `.deactivated`), rutas `templates.*` de `contracts/rutas.md` y vistas agrupadas por fase en `src/app/Http/Controllers/DeliverableTemplateController.php`, `src/routes/web.php` y `src/resources/views/settings/templates/`
+- [X] T042 [P] [US5] Crear `DeliverableTemplatePolicy` (solo Superadmin activo) en `src/app/Policies/DeliverableTemplatePolicy.php`
+- [X] T043 [P] [US5] Crear `StoreDeliverableTemplateRequest` y `UpdateDeliverableTemplateRequest` con las reglas de `data-model.md` (`DeliverableTemplate.key`, `DeliverableTemplate.phase`, `DeliverableTemplate.name`, `DeliverableTemplate.description`, `DeliverableTemplate.domains`, `DeliverableTemplate.mandatory`, `DeliverableTemplate.active`) en `src/app/Http/Requests/`
+- [X] T044 [US5] Crear `DeliverableTemplateController` con auditoría (`deliverable_template.created`, `.updated`, `.deactivated`), rutas `templates.*` de `contracts/rutas.md` y vistas agrupadas por fase en `src/app/Http/Controllers/DeliverableTemplateController.php`, `src/routes/web.php` y `src/resources/views/settings/templates/`
 
 **Checkpoint**: PR 1 del plan completo (historias 1, 2, 3 y 5).
 
@@ -151,20 +151,20 @@
 
 ### Tests de la historia 4
 
-- [ ] T045 [P] [US4] Test de `DemoProjectSeeder`: 5 proyectos, uno por fase, repartidos entre los gerentes de demostración, con uno En pausa y uno Cerrado, entregables de fases anteriores completos con evidencia y un `advance` por cada fase superada con aprobación completa (FR-021, SC-006) en `src/tests/Feature/Seeders/DemoProjectSeederTest.php`
-- [ ] T046 [P] [US4] Test de `PortfolioQuery`: visibilidad por rol, filtros combinados por fase, gerente y estado, contadores por opción aplicando los otros filtros, orden por `Project.updated_at` descendente, el filtro de gerente se ignora para un gerente (FR-018) en `src/tests/Unit/PortfolioQueryTest.php`
-- [ ] T047 [P] [US4] Test HTTP del portafolio: columnas de FR-018, chips con contador, estado vacío con "Quitar filtros", aviso al Superadmin de proyectos con gerente desactivado, respuesta en menos de 2 s con los datos de demostración (SC-005) en `src/tests/Feature/Projects/PortfolioTest.php`
-- [ ] T048 [P] [US4] Test de cambios de estado: `active ⇄ paused` y a `cancelled` con motivo obligatorio, `closed` y `cancelled` finales, gerente recibe 403, en `paused` el gerente no puede completar ni aprobar, auditoría `project.status_changed` (FR-019, research R5) en `src/tests/Feature/Projects/ProjectStatusTest.php`
-- [ ] T049 [P] [US4] Test del catálogo de estados: el Superadmin edita nombre, descripción y color solo de la lista cerrada; no se pueden crear ni borrar estados; el portafolio muestra el nuevo nombre; auditoría `project_status.updated` (FR-019a) en `src/tests/Feature/Settings/StatusCatalogTest.php`
+- [X] T045 [P] [US4] Test de `DemoProjectSeeder`: 5 proyectos, uno por fase, repartidos entre los gerentes de demostración, con uno En pausa y uno Cerrado, entregables de fases anteriores completos con evidencia y un `advance` por cada fase superada con aprobación completa (FR-021, SC-006) en `src/tests/Feature/Seeders/DemoProjectSeederTest.php`
+- [X] T046 [P] [US4] Test de `PortfolioQuery`: visibilidad por rol, filtros combinados por fase, gerente y estado, contadores por opción aplicando los otros filtros, orden por `Project.updated_at` descendente, el filtro de gerente se ignora para un gerente (FR-018) en `src/tests/Unit/PortfolioQueryTest.php`
+- [X] T047 [P] [US4] Test HTTP del portafolio: columnas de FR-018, chips con contador, estado vacío con "Quitar filtros", aviso al Superadmin de proyectos con gerente desactivado, respuesta en menos de 2 s con los datos de demostración (SC-005) en `src/tests/Feature/Projects/PortfolioTest.php`
+- [X] T048 [P] [US4] Test de cambios de estado: `active ⇄ paused` y a `cancelled` con motivo obligatorio, `closed` y `cancelled` finales, gerente recibe 403, en `paused` el gerente no puede completar ni aprobar, auditoría `project.status_changed` (FR-019, research R5) en `src/tests/Feature/Projects/ProjectStatusTest.php`
+- [X] T049 [P] [US4] Test del catálogo de estados: el Superadmin edita nombre, descripción y color solo de la lista cerrada; no se pueden crear ni borrar estados; el portafolio muestra el nuevo nombre; auditoría `project_status.updated` (FR-019a) en `src/tests/Feature/Settings/StatusCatalogTest.php`
 
 ### Implementación de la historia 4
 
-- [ ] T050 [US4] Implementar `DemoProjectSeeder` (idempotente, usa `PhaseEngine` y `DeliverableService` para que el historial sea coherente) y llamarlo desde `src/database/seeders/DatabaseSeeder.php`
-- [ ] T051 [US4] Implementar `PortfolioQuery` con agregación `$match` y `$facet` según research R7 en `src/app/Services/PortfolioQuery.php`
-- [ ] T052 [US4] Añadir a `ProjectService` el cambio de estado (`changeStatus` con `Project.status`, `Project.status_reason` y `Project.version`) y crear `ChangeProjectStatusRequest`, `ProjectStatusController` y la ruta `projects.status` en `src/app/Services/ProjectService.php`, `src/app/Http/Requests/ChangeProjectStatusRequest.php`, `src/app/Http/Controllers/ProjectStatusController.php` y `src/routes/web.php`
-- [ ] T053 [P] [US4] Crear los componentes `x-filter-chips` y `x-status-badge` (nombre visible y token de color del catálogo, nunca solo color) en `src/resources/views/components/`
-- [ ] T054 [US4] Crear `ProjectController@index` y la vista del portafolio en tabla con filtros, contadores, estado vacío y paginación de 25 en `src/app/Http/Controllers/ProjectController.php` y `src/resources/views/projects/index.blade.php`
-- [ ] T055 [US4] Crear `ProjectStatusCatalogPolicy`, `UpdateProjectStatusSettingRequest` (`ProjectStatusSetting.label`, `ProjectStatusSetting.description`, `ProjectStatusSetting.color_token` de `data-model.md`), `ProjectStatusCatalogController` y la vista `settings/statuses/index.blade.php` con vista previa de la insignia
+- [X] T050 [US4] Implementar `DemoProjectSeeder` (idempotente, usa `PhaseEngine` y `DeliverableService` para que el historial sea coherente) y llamarlo desde `src/database/seeders/DatabaseSeeder.php`
+- [X] T051 [US4] Implementar `PortfolioQuery` con agregación `$match` y `$facet` según research R7 en `src/app/Services/PortfolioQuery.php`
+- [X] T052 [US4] Añadir a `ProjectService` el cambio de estado (`changeStatus` con `Project.status`, `Project.status_reason` y `Project.version`) y crear `ChangeProjectStatusRequest`, `ProjectStatusController` y la ruta `projects.status` en `src/app/Services/ProjectService.php`, `src/app/Http/Requests/ChangeProjectStatusRequest.php`, `src/app/Http/Controllers/ProjectStatusController.php` y `src/routes/web.php`
+- [X] T053 [P] [US4] Crear los componentes `x-filter-chips` y `x-status-badge` (nombre visible y token de color del catálogo, nunca solo color) en `src/resources/views/components/`
+- [X] T054 [US4] Crear `ProjectController@index` y la vista del portafolio en tabla con filtros, contadores, estado vacío y paginación de 25 en `src/app/Http/Controllers/ProjectController.php` y `src/resources/views/projects/index.blade.php`
+- [X] T055 [US4] Crear `ProjectStatusSettingPolicy`, `UpdateProjectStatusSettingRequest` (`ProjectStatusSetting.label`, `ProjectStatusSetting.description`, `ProjectStatusSetting.color_token` de `data-model.md`), `ProjectStatusSettingController` y la vista `settings/statuses/index.blade.php` con vista previa de la insignia
 
 **Checkpoint**: las 5 historias funcionan de forma independiente.
 
@@ -174,8 +174,8 @@
 
 **Propósito**: accesibilidad, documentación y verificación final.
 
-- [ ] T056 Revisión de accesibilidad de las vistas nuevas con la skill `modern-web-guidance`: teclado, foco visible, diálogos, etiquetas, contraste AA y nada por debajo de 768 px roto (FR-022, principio VI)
-- [ ] T057 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage` y comprobar cobertura de al menos 80 % en `app/Services` y `app/Policies`
+- [X] T056 Revisión de accesibilidad de las vistas nuevas con la skill `modern-web-guidance`: teclado, foco visible, diálogos, etiquetas, contraste AA y nada por debajo de 768 px roto (FR-022, principio VI)
+- [X] T057 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage` y comprobar cobertura de al menos 80 % en `app/Services` y `app/Policies`
 - [ ] T058 Recorrer [quickstart.md](quickstart.md) completo y anotar en el PR los tiempos medidos de SC-003 y SC-004
 - [ ] T059 [P] Actualizar `AGENTS.md` §1 (estado actual con la spec 003), marcar la 003 en `docs/equipo/responsables.md`, cambiar ADR-004 a "Aceptada" y añadir lecciones en `docs/lecciones-aprendidas.md`
 
