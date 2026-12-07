@@ -10,6 +10,7 @@ use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
+use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PortfolioScorecardController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
@@ -127,4 +128,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/cmi', [ScorecardController::class, 'index'])->name('scorecards.index');
     Route::get('/cmi/portafolio', [PortfolioScorecardController::class, 'show'])->name('scorecards.portfolio');
     Route::get('/proyectos/{project}/cmi', [ProjectScorecardController::class, 'show'])->name('projects.scorecard');
+});
+
+// Spec 006: planificación y líneas base (contracts/rutas.md).
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/proyectos/{project}/planificacion', [PlanningController::class, 'show'])->name('planning.show');
+    Route::put('/proyectos/{project}/planificacion/enfoque', [PlanningController::class, 'approach'])->name('planning.approach');
 });

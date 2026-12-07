@@ -121,7 +121,7 @@
 
 ### Tests de la historia 1
 
-- [ ] T027 [P] [US1] Test del enfoque:
+- [X] T027 [P] [US1] Test del enfoque:
   - elegir cada enfoque con su `ProjectPlan.approach_rationale` completa el entregable `development_approach`;
   - la justificación vacía o de más de 2000 caracteres se rechaza junto al campo;
   - cambiar el enfoque con datos del otro modelo conserva los datos y deja la auditoría con el valor anterior y el nuevo;
@@ -133,9 +133,9 @@
 
 ### Implementación de la historia 1
 
-- [ ] T028 [P] [US1] Crear `SetApproachRequest` con las reglas de `ProjectPlan.approach` (uno de `DevelopmentApproach`) y `ProjectPlan.approach_rationale` (obligatoria, hasta 2000 caracteres) y la `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/SetApproachRequest.php`
-- [ ] T029 [US1] Añadir `setApproach()` a `PlanningService` (escribe, audita y llama a `PlanningDeliverableSync`), crear `PlanningController` (`show` y `approach`, que traduce `PlanningException` en mensajes de formulario) y registrar las rutas `planning.show` y `planning.approach` según `contracts/rutas.md`. Archivos: `src/app/Services/PlanningService.php`, `src/app/Http/Controllers/PlanningController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T030 [US1] Crear la vista del resumen y el diálogo del enfoque:
+- [X] T028 [P] [US1] Crear `SetApproachRequest` con las reglas de `ProjectPlan.approach` (uno de `DevelopmentApproach`) y `ProjectPlan.approach_rationale` (obligatoria, hasta 2000 caracteres) y la `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/SetApproachRequest.php`
+- [X] T029 [US1] Añadir `setApproach()` a `PlanningService` (escribe, audita y llama a `PlanningDeliverableSync`), crear `PlanningController` (`show` y `approach`, que traduce `PlanningException` en mensajes de formulario) y registrar las rutas `planning.show` y `planning.approach` según `contracts/rutas.md`. Archivos: `src/app/Services/PlanningService.php`, `src/app/Http/Controllers/PlanningController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T030 [US1] Crear la vista del resumen y el diálogo del enfoque:
   - enfoque elegido y su justificación;
   - los 8 entregables con estado y enlace a su artefacto, y una nota de cuáles se completan desde su artefacto y cuáles, por ahora, a mano;
   - estado de las líneas base;

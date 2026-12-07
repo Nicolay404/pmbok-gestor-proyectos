@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DevelopmentApproach;
 use App\Enums\Phase;
 use App\Enums\PlanStatus;
 use App\Exceptions\Phases\ProjectNotActive;
@@ -30,6 +31,8 @@ class PlanningService
 
     public function __construct(
         private readonly BaselineService $baselines,
+        private readonly AuditLogger $audit,
+        private readonly PlanningDeliverableSync $sync,
     ) {}
 
     /**
@@ -117,5 +120,59 @@ class PlanningService
         }
 
         return $plan->fresh() ?? throw new StalePlan;
+    }
+
+    /**
+     * Prepara una escritura del plan: comprueba que se puede editar y resuelve la versión. El primer guardado llega
+     * con `version` 0 y crea el plan; con un plan ya creado, la versión debe coincidir (research R15).
+     *
+     * @return array{0: ProjectPlan, 1: int} El plan y la versión con la que debe escribir `commit()`.
+     *
+     * @throws StalePlan
+     */
+    public function planForWrite(Project $project, int $version, User $actor): array
+    {
+        $this->assertEditable($project);
+
+        $existing = $this->forProject($project);
+
+        if ($existing === null) {
+            if ($version !== 0) {
+                throw new StalePlan;
+            }
+
+            $created = $this->ensurePlan($project, $actor);
+
+            return [$created, $created->version];
+        }
+
+        return [$existing, $version];
+    }
+
+    /**
+     * Elige el enfoque de desarrollo con su justificación (FR-001). No borra datos del otro modelo (FR-002).
+     */
+    public function setApproach(Project $project, int $version, DevelopmentApproach $approach, string $rationale, User $actor): ProjectPlan
+    {
+        [$plan, $expected] = $this->planForWrite($project, $version, $actor);
+        $before = $this->approachView($plan);
+
+        $updated = $this->commit($plan, $expected, [
+            'approach' => $approach->value,
+            'approach_rationale' => $rationale,
+        ], $actor);
+
+        $this->audit->record('plan.approach_set', 'project_plan', (string) $updated->getKey(), $before, $this->approachView($updated), $actor);
+        $this->sync->sync($project, $actor);
+
+        return $updated;
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function approachView(ProjectPlan $plan): array
+    {
+        return ['approach' => $plan->approach?->value, 'approach_rationale' => $plan->approach_rationale];
     }
 }
