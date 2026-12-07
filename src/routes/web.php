@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\BaselineController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
+use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PortfolioScorecardController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
@@ -17,6 +20,8 @@ use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
@@ -127,4 +132,29 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/cmi', [ScorecardController::class, 'index'])->name('scorecards.index');
     Route::get('/cmi/portafolio', [PortfolioScorecardController::class, 'show'])->name('scorecards.portfolio');
     Route::get('/proyectos/{project}/cmi', [ProjectScorecardController::class, 'show'])->name('projects.scorecard');
+});
+
+// Spec 006: planificación y líneas base (contracts/rutas.md).
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/proyectos/{project}/planificacion', [PlanningController::class, 'show'])->name('planning.show');
+    Route::put('/proyectos/{project}/planificacion/enfoque', [PlanningController::class, 'approach'])->name('planning.approach');
+
+    Route::get('/proyectos/{project}/planificacion/alcance', [ScopeController::class, 'index'])->name('scope.index');
+    Route::put('/proyectos/{project}/planificacion/alcance/declaracion', [ScopeController::class, 'statement'])->name('scope.statement');
+    Route::post('/proyectos/{project}/planificacion/alcance/elementos', [ScopeController::class, 'store'])->name('scope.items.store');
+    Route::put('/proyectos/{project}/planificacion/alcance/elementos/{item}', [ScopeController::class, 'update'])->name('scope.items.update');
+    Route::post('/proyectos/{project}/planificacion/alcance/elementos/{item}/mover', [ScopeController::class, 'move'])->name('scope.items.move');
+    Route::delete('/proyectos/{project}/planificacion/alcance/elementos/{item}', [ScopeController::class, 'destroy'])->name('scope.items.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/cronograma', [ScheduleController::class, 'index'])->name('schedule.index');
+    Route::post('/proyectos/{project}/planificacion/cronograma/actividades', [ScheduleController::class, 'store'])->name('schedule.activities.store');
+    Route::put('/proyectos/{project}/planificacion/cronograma/actividades/{activity}', [ScheduleController::class, 'update'])->name('schedule.activities.update');
+    Route::delete('/proyectos/{project}/planificacion/cronograma/actividades/{activity}', [ScheduleController::class, 'destroy'])->name('schedule.activities.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/presupuesto', [BudgetController::class, 'index'])->name('budget.index');
+    Route::post('/proyectos/{project}/planificacion/presupuesto/partidas', [BudgetController::class, 'store'])->name('budget.lines.store');
+    Route::put('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'update'])->name('budget.lines.update');
+    Route::delete('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'destroy'])->name('budget.lines.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/lineas-base', [BaselineController::class, 'index'])->name('baselines.index');
 });

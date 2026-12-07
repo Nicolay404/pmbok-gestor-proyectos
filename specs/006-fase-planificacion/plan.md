@@ -262,7 +262,19 @@ Se mantienen mínimos y se avisan en el PR (regla 9 de Git):
 
 ## Desviaciones durante la implementación
 
-Se completa al implementar. Cualquier cambio respecto de este plan se anota aquí, con su motivo.
+Se anotan aquí los cambios respecto de este plan, con su motivo. **PR 1:**
+
+- **`BaselineService::freezeWith(Project, User, Closure)`** recibe además el usuario que registra la aprobación (el plan decía `freezeWith(Project, Closure)`): se guarda como `frozen_by` de cada línea base y como actor de la auditoría `baseline.frozen`. El contrato de la 006 se ajustó.
+- **Edición y eliminación con un solo diálogo.** Con 200 actividades, un diálogo por fila hacía que el Gantt tardara unos 2 s. Ahora "Editar o eliminar" abre la misma página con `?actividad={id}` (o `?partida={id}` en el presupuesto) y un único diálogo, que incluye la eliminación con su confirmación; el Gantt y la tabla se generan en 0,15 a 0,32 s. Para eso `x-dialog` (componente de la spec 003) recibió la propiedad `open`.
+- **Las filas del Gantt y de la tabla no llevan iconos** `x-icon` en sus acciones (cientos de componentes Blade por página); el hito se marca con el rombo "◆" y el texto "Hito".
+- **`Activity.order` es derivado:** cada escritura del cronograma renumera las actividades por fecha de inicio. No hay orden manual (data-model.md ya decía que por defecto sigue la fecha).
+- **Excepciones añadidas** a las del plan: `PlanItemNotFound` (los controladores la traducen en 404), `InvalidBudgetLine` y `ScopeKindNotAllowed` (decisión del análisis I5).
+- **Validación de referencias en los Form Requests.** `StoreActivityRequest` y `StoreBudgetLineRequest` comprueban que el elemento de alcance o la actividad existan en el plan, para que el error aparezca junto al campo; los servicios repiten la comprobación como defensa.
+- **Orden de las comprobaciones de `commit()`:** un plan no abierto y una versión desactualizada tienen prioridad sobre los topes. Además, `planForWrite()` rechaza un plan bloqueándose o congelado antes de aplicar las reglas propias de cada servicio, para que el mensaje sea siempre el de la congelación.
+- **`PlanningService::scopeTree()`** se implementó tal como lo prometía el contrato de la 006 para las specs 007 y 008.
+- **Datos de demostración con modelos, no con servicios:** `PlanningDemoSeeder::planFor()` crea el plan completo o parcial con el modelo y lo usan tanto `DemoProjectSeeder` (bases nuevas) como `PlanningDemoSeeder::run()` (bases ya sembradas). Por eso los cambios del plan de demostración no generan entradas de auditoría. En las bases ya sembradas, las líneas base se finalizan con `BaselineService::reconcile()` a partir de la aprobación que ya figura en el historial del proyecto.
+- **Trait `HandlesPlanningActions`** (`app/Http/Controllers/Concerns/`) para ejecutar la acción, traducir las excepciones de dominio y volver con el texto del formulario, compartido por los controladores de la planificación.
+- **Cambio en un test de la spec 003:** `CompleteDeliverableTest` completaba a mano un entregable con la clave `schedule`, que ahora gestiona la planificación. Su fixture usa la clave `manual_schedule`, que ninguna spec gestionará.
 
 ## Plan de entrega
 

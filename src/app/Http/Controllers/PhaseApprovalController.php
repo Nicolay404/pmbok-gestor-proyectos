@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Phase;
 use App\Exceptions\Initiation\InitiationException;
 use App\Exceptions\Phases\PhaseException;
+use App\Exceptions\Planning\PlanningException;
 use App\Http\Requests\RecordApprovalRequest;
 use App\Models\Project;
 use App\Models\Stakeholder;
@@ -38,13 +40,14 @@ class PhaseApprovalController extends Controller
                 $attachment instanceof UploadedFile ? $attachment : null,
                 $actor,
             );
-        } catch (PhaseException|InitiationException $exception) {
+        } catch (PhaseException|InitiationException|PlanningException $exception) {
             return back()->withInput()->with('error', $exception->getMessage());
         }
 
         $message = match (true) {
             ! $approved => 'Rechazo registrado. El proyecto sigue en '.$result->current_phase->label().'.',
             $result->status->isFinal() => 'Aprobación de Cierre registrada. El proyecto queda Cerrado y en solo lectura.',
+            $project->current_phase === Phase::Planning => 'Aprobación registrada. El proyecto pasa a '.$result->current_phase->label().' y las líneas base de alcance, cronograma y costo quedaron congeladas (versión 1).',
             default => 'Aprobación registrada. El proyecto pasa a '.$result->current_phase->label().'.',
         };
 

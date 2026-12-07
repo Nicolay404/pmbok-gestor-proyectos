@@ -20,7 +20,7 @@ Los servicios `ScopeService`, `ScheduleService` y `BudgetService` (escrituras de
 |---|---|---|
 | `current(Project $p, BaselineKind $kind): ?PlanBaseline` | Versión vigente de una línea base. | |
 | `history(Project $p, BaselineKind $kind): Collection` | Todas las versiones, de la más reciente a la más antigua. | |
-| `freezeWith(Project $p, Closure $approve): Project` | Protocolo de [ADR-006](../../../docs/decisions/ADR-006-congelacion-de-lineas-base.md): bloquea el plan, ejecuta la aprobación del motor y finaliza la versión 1. Lo llama `PhaseApprovalService` en la aprobación favorable de Planificación. | `PlanFreezing`, `StalePlan`, las del motor |
+| `freezeWith(Project $p, User $by, Closure $approve): Project` | Protocolo de [ADR-006](../../../docs/decisions/ADR-006-congelacion-de-lineas-base.md): bloquea el plan, ejecuta la aprobación del motor y finaliza la versión 1. Lo llama `PhaseApprovalService` en la aprobación favorable de Planificación. | `PlanFreezing`, `StalePlan`, las del motor |
 | `reconcile(Project $p): void` | Corrige un bloqueo a medias. | |
 | `applyApprovedChange(Project $p, BaselineKind $kind, array $changes, string $changeRequestId, User $by): PlanBaseline` | **Para la spec 008 (a implementar por ella):** crea la versión `n + 1` del tipo afectado, con origen `change_request`, y aplica el cambio al plan vivo con escritura condicional por `version`. Esta spec deja la firma documentada y el modelo preparado, pero no la implementa. | |
 

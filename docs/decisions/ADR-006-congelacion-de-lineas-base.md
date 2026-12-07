@@ -1,6 +1,6 @@
 # ADR-006: Plan embebido y congelación de líneas base sin transacciones
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-12-07
 - **Spec relacionada:** 006-fase-planificacion (insumo directo para la spec 008-seguimiento-control)
 - **Autor/a:** mpguallo

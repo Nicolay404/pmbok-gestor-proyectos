@@ -58,4 +58,23 @@ trait CleansMongoCollections
             $database->selectCollection($collection)->deleteMany([]);
         }
     }
+
+    /**
+     * Limpia las colecciones de las specs 002 a 006 (planificación, líneas base y registros) y simula el disco de evidencias.
+     */
+    protected function cleanSpec006Collections(): void
+    {
+        $this->cleanSpec004Collections();
+
+        /** @var Connection $connection */
+        $connection = DB::connection('mongodb');
+        $database = $connection->getDatabase();
+
+        foreach ([
+            'project_plans', 'plan_baselines', 'team_members', 'raci_assignments',
+            'risks', 'risk_categories', 'communications', 'quality_criteria',
+        ] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    }
 }

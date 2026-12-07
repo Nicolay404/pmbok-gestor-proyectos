@@ -13,7 +13,7 @@ use Tests\Concerns\CleansMongoCollections;
 uses(CleansMongoCollections::class);
 
 beforeEach(function (): void {
-    $this->cleanSpec004Collections();
+    $this->cleanSpec006Collections();
     (new UserSeeder)->run();
     seedProjectCatalogs();
 });

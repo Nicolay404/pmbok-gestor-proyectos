@@ -13,5 +13,9 @@ return [
         'project_charter' => ['artifact' => 'el acta de constitución', 'route' => 'charter.show', 'link' => 'Ir al acta'],
         'stakeholder_register' => ['artifact' => 'el registro de interesados', 'route' => 'stakeholders.index', 'link' => 'Ir al registro'],
         'sponsor_approval' => ['artifact' => 'el acta de constitución', 'route' => 'charter.show', 'link' => 'Ir al acta'],
+        'development_approach' => ['artifact' => 'el enfoque de la planificación', 'route' => 'planning.show', 'link' => 'Elegir el enfoque'],
+        'scope_wbs' => ['artifact' => 'el alcance de la planificación', 'route' => 'scope.index', 'link' => 'Ir al alcance'],
+        'schedule' => ['artifact' => 'el cronograma de la planificación', 'route' => 'schedule.index', 'link' => 'Ir al cronograma'],
+        'cost_baseline' => ['artifact' => 'el presupuesto de la planificación', 'route' => 'budget.index', 'link' => 'Ir al presupuesto'],
     ],
 ];

@@ -25,9 +25,9 @@
 
 **Propósito**: soporte de pruebas.
 
-- [ ] T001 Verificar que la suite actual (specs 001 a 005) pasa con `composer test` antes de empezar
-- [ ] T002 [P] Añadir `cleanSpec006Collections()` al trait de limpieza: llama a `cleanSpec004Collections()` y vacía `project_plans`, `plan_baselines`, `team_members`, `raci_assignments`, `risks`, `risk_categories`, `communications` y `quality_criteria`, en `src/tests/Concerns/CleansMongoCollections.php`
-- [ ] T003 [P] Añadir las ayudas de Pest en `src/tests/Pest.php`, con nombres que no choquen con los existentes (`initiationProject`, `initiationStatuses`, `createStakeholderFor`, `approvedCharterFor`, ...):
+- [X] T001 Verificar que la suite actual (specs 001 a 005) pasa con `composer test` antes de empezar
+- [X] T002 [P] Añadir `cleanSpec006Collections()` al trait de limpieza: llama a `cleanSpec004Collections()` y vacía `project_plans`, `plan_baselines`, `team_members`, `raci_assignments`, `risks`, `risk_categories`, `communications` y `quality_criteria`, en `src/tests/Concerns/CleansMongoCollections.php`
+- [X] T003 [P] Añadir las ayudas de Pest en `src/tests/Pest.php`, con nombres que no choquen con los existentes (`initiationProject`, `initiationStatuses`, `createStakeholderFor`, `approvedCharterFor`, ...):
   - `planningProject(User $manager, array $statuses = [], ProjectStatus $status = ProjectStatus::Active): Project`, un proyecto en Planificación con los 8 entregables de la plantilla con sus claves, pendientes salvo los indicados;
   - `planningStatuses(Project $project): array`, el estado de cada entregable por clave;
   - `createPlanFor(Project $project, array $overrides = []): ProjectPlan`;
@@ -43,7 +43,7 @@
 
 ### Tests de la base
 
-- [ ] T004 [P] Test unitario de `ScopeTree`:
+- [X] T004 [P] Test unitario de `ScopeTree`:
   - códigos jerárquicos 1, 1.1 y 1.2.1 según `ScopeItem.position` y `ScopeItem.parent_id`;
   - los elementos `wbs` sin hijos son paquetes de trabajo;
   - la profundidad máxima de 6 (`config('planning.max_wbs_depth')`) se rechaza;
@@ -52,7 +52,7 @@
   - el backlog se ordena por `ScopeItem.position`.
 
   Archivo: `src/tests/Unit/ScopeTreeTest.php`
-- [ ] T005 [P] Test unitario de `ScheduleRules`:
+- [X] T005 [P] Test unitario de `ScheduleRules`:
   - `Activity.end` anterior a `Activity.start` se rechaza y un hito (`Activity.is_milestone`) tiene una sola fecha;
   - el mismo día entre el fin de la predecesora y el inicio de la sucesora se permite;
   - un inicio anterior al fin de una predecesora se rechaza y nombra la dependencia;
@@ -62,9 +62,9 @@
   - los avisos de fechas fuera del proyecto y de actividades sin `Activity.scope_item_id`.
 
   Archivo: `src/tests/Unit/ScheduleRulesTest.php`
-- [ ] T006 [P] Test unitario de `BudgetSummary`: total, subtotales por `BudgetLine.category` y por `BudgetLine.activity_id`, diferencia en valor y en porcentaje frente a `ProjectCharter.preliminary_budget_cents`, sin acta (sin diferencia) y centavos exactos. Archivo: `src/tests/Unit/BudgetSummaryTest.php`
-- [ ] T007 [P] Test unitario de `GanttBuilder`: rango de fechas con margen, marcas del eje por semanas o por meses según la duración, posición y ancho en porcentaje de cada fila, hito como marca de una sola fecha, conexiones de dependencia y orden por `Activity.order`. Archivo: `src/tests/Unit/GanttBuilderTest.php`
-- [ ] T008 [P] Test del acceso atómico al plan (`PlanningService`):
+- [X] T006 [P] Test unitario de `BudgetSummary`: total, subtotales por `BudgetLine.category` y por `BudgetLine.activity_id`, diferencia en valor y en porcentaje frente a `ProjectCharter.preliminary_budget_cents`, sin acta (sin diferencia) y centavos exactos. Archivo: `src/tests/Unit/BudgetSummaryTest.php`
+- [X] T007 [P] Test unitario de `GanttBuilder`: rango de fechas con margen, marcas del eje por semanas o por meses según la duración, posición y ancho en porcentaje de cada fila, hito como marca de una sola fecha, conexiones de dependencia y orden por `Activity.order`. Archivo: `src/tests/Unit/GanttBuilderTest.php`
+- [X] T008 [P] Test del acceso atómico al plan (`PlanningService`):
   - el primer guardado crea el plan con `ProjectPlan.version` 1 y `ProjectPlan.status` `open`;
   - una escritura con una versión desactualizada lanza `StalePlan` y no cambia nada;
   - una escritura con `ProjectPlan.status` `freezing` o `frozen` lanza `PlanFrozen`;
@@ -72,7 +72,7 @@
   - un proyecto no Activo lanza `ProjectNotActive`.
 
   Archivo: `src/tests/Feature/Planning/PlanningServiceTest.php`
-- [ ] T009 [P] Test del protocolo de congelación (`BaselineService`), según [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md):
+- [X] T009 [P] Test del protocolo de congelación (`BaselineService`), según [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md):
   - la congelación favorable pasa el plan por `open`, `freezing` y `frozen`, y crea las 3 versiones 1 con su `PlanBaseline.source`;
   - deja `ProjectPlan.baseline_version` en 1, `ProjectPlan.frozen_by_transition_id` y la auditoría `baseline.frozen`;
   - si el motor lanza una excepción, el plan vuelve a `open` y se relanza la excepción;
@@ -83,31 +83,31 @@
   - `current()` e `history()` devuelven las versiones.
 
   Archivo: `src/tests/Feature/Planning/BaselineFreezeTest.php`
-- [ ] T010 [P] Test unitario de `PlanningDeliverableSync::sync()` para las 4 claves del PR 1: completa y reabre `development_approach`, `scope_wbs`, `schedule` y `cost_baseline` según sus condiciones (research R5); la evidencia es un enlace que termina en `/proyectos/{id}/planificacion/...`; es idempotente (sin auditoría nueva ni cambio de `updated_at`); no hace nada fuera de Planificación ni con el proyecto no Activo. Archivo: `src/tests/Unit/PlanningDeliverableSyncTest.php`
-- [ ] T011 [P] Tests de `ProjectPlanPolicy`: `editBaselines` (gerente asignado, Activo y en Planificación; SA solo ve; gerente ajeno nada; En pausa, Cerrado y Cancelado; fuera de Planificación) y `manageRegisters` (gerente asignado y Activo en cualquier fase; SA solo ve; gerente ajeno nada; gerente desactivado nada). Archivo: `src/tests/Feature/Policies/ProjectPlanPolicyTest.php`
+- [X] T010 [P] Test unitario de `PlanningDeliverableSync::sync()` para las 4 claves del PR 1: completa y reabre `development_approach`, `scope_wbs`, `schedule` y `cost_baseline` según sus condiciones (research R5); la evidencia es un enlace que termina en `/proyectos/{id}/planificacion/...`; es idempotente (sin auditoría nueva ni cambio de `updated_at`); no hace nada fuera de Planificación ni con el proyecto no Activo. Archivo: `src/tests/Unit/PlanningDeliverableSyncTest.php`
+- [X] T011 [P] Tests de `ProjectPlanPolicy`: `editBaselines` (gerente asignado, Activo y en Planificación; SA solo ve; gerente ajeno nada; En pausa, Cerrado y Cancelado; fuera de Planificación) y `manageRegisters` (gerente asignado y Activo en cualquier fase; SA solo ve; gerente ajeno nada; gerente desactivado nada). Archivo: `src/tests/Feature/Policies/ProjectPlanPolicyTest.php`
 
 ### Implementación de la base
 
-- [ ] T012 [P] Crear los enums `DevelopmentApproach` (con `label()`), `ScopeItemKind`, `BudgetCategory` (con `label()`), `PlanStatus` y `BaselineKind`, en `src/app/Enums/`
-- [ ] T013 [P] Crear `src/config/planning.php` con `max_wbs_depth` (6), `limits` (`scope_items` 300, `activities` 500, `budget_lines` 1000) y `freeze_lock_seconds` (120)
-- [ ] T014 [P] Crear la migración de índices `project_plans_project_unique` y `plan_baselines_project_kind_version_unique` (secciones "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_09_000001_create_spec006_mongodb_indexes.php`
-- [ ] T015 [P] Crear el modelo `ProjectPlan`:
+- [X] T012 [P] Crear los enums `DevelopmentApproach` (con `label()`), `ScopeItemKind`, `BudgetCategory` (con `label()`), `PlanStatus` y `BaselineKind`, en `src/app/Enums/`
+- [X] T013 [P] Crear `src/config/planning.php` con `max_wbs_depth` (6), `limits` (`scope_items` 300, `activities` 500, `budget_lines` 1000) y `freeze_lock_seconds` (120)
+- [X] T014 [P] Crear la migración de índices `project_plans_project_unique` y `plan_baselines_project_kind_version_unique` (secciones "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_09_000001_create_spec006_mongodb_indexes.php`
+- [X] T015 [P] Crear el modelo `ProjectPlan`:
   - implementa `ProjectScoped`, usa `AppliesAtomicUpdates` y tiene la relación `project()`;
   - campos `ProjectPlan.project_id`, `ProjectPlan.approach`, `ProjectPlan.approach_rationale`, `ProjectPlan.scope_statement`, `ProjectPlan.scope_items`, `ProjectPlan.activities`, `ProjectPlan.budget_lines`, `ProjectPlan.status`, `ProjectPlan.version`, `ProjectPlan.baseline_version`, `ProjectPlan.freezing_at`, `ProjectPlan.frozen_at`, `ProjectPlan.frozen_by_transition_id`, `ProjectPlan.created_by` y `ProjectPlan.updated_by` de `data-model.md`;
   - `isOpen()` e `isFrozen()`.
 
   Archivos: `src/app/Models/ProjectPlan.php` y su fábrica en `src/database/factories/ProjectPlanFactory.php`
-- [ ] T016 [P] Crear el modelo `PlanBaseline` (implementa `ProjectScoped`) con los campos `PlanBaseline.project_id`, `PlanBaseline.kind`, `PlanBaseline.version`, `PlanBaseline.snapshot`, `PlanBaseline.source`, `PlanBaseline.frozen_by` y `PlanBaseline.frozen_at` de `data-model.md`. Archivos: `src/app/Models/PlanBaseline.php` y `src/database/factories/PlanBaselineFactory.php`
-- [ ] T017 [P] Crear las excepciones de dominio `PlanningException` (base), `PlanFrozen`, `PlanFreezing`, `StalePlan`, `PlanLimitReached`, `ScopeItemInUse`, `InvalidScopeMove`, `ScopeKindNotAllowed`, `ActivityInUse` e `InvalidSchedule` (esta con el motivo y la actividad que lo impide), en `src/app/Exceptions/Planning/`. Mensajes en español, los de `contracts/rutas.md`
-- [ ] T018 [P] Crear `ScopeTree`: código jerárquico calculado, `is_work_package`, validación de `ScopeItem.parent_id` (existencia, ciclos y profundidad) y renumeración de `ScopeItem.position`. Archivo: `src/app/Services/Planning/ScopeTree.php`
-- [ ] T019 [P] Crear `ScheduleRules` según research R7 (fechas, hitos, dependencias de fin a inicio, ciclos por búsqueda en profundidad y avisos). Archivo: `src/app/Services/Planning/ScheduleRules.php`
-- [ ] T020 [P] Crear `BudgetSummary`, que reutiliza `CharterData::formatBudget()` para mostrar importes. Archivo: `src/app/Services/Planning/BudgetSummary.php`
-- [ ] T021 [P] Crear `GanttBuilder` según research R8. Archivo: `src/app/Services/Planning/GanttBuilder.php`
-- [ ] T022 Crear `PlanningService` junto con T023 (se hacen juntas porque `forProject()` llama a `BaselineService::reconcile()`): `forProject()` (reconcilia antes de devolver), creación del plan en el primer guardado y el método privado de escritura atómica de research R2 (filtro por `_id`, `version` y `status = open`; si no modifica, relee y lanza `StalePlan` o `PlanFrozen`), con los topes de `config('planning.limits')`. Archivo: `src/app/Services/PlanningService.php`
-- [ ] T023 Crear, junto con T022, `BaselineService` con `current`, `history`, `freezeWith`, `reconcile` y la firma documentada de `applyApprovedChange` (sin implementar, para la spec 008), según el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md). Archivo: `src/app/Services/BaselineService.php`
-- [ ] T024 Crear `PlanningDeliverableSync` con las 4 claves del PR 1, usando `completeByKey()` con `Evidence::link()` hacia `scope.index`, `schedule.index` y `budget.index` (y `planning.show` para el enfoque), y `reopenByKey()`. Archivo: `src/app/Services/PlanningDeliverableSync.php`
-- [ ] T025 Crear `ProjectPlanPolicy` (`editBaselines` y `manageRegisters` sobre `ProjectPolicy::work`; la primera, además, en la fase `planning`), según la matriz de `contracts/rutas.md`. Archivo: `src/app/Policies/ProjectPlanPolicy.php`
-- [ ] T026 Crear el componente `planning-nav` (Resumen, Alcance, Cronograma, Presupuesto y Líneas base, con `aria-current` en la activa) en `src/resources/views/components/planning-nav.blade.php`. Cada enlace se muestra solo si su ruta existe (`Route::has()`), porque las rutas llegan con cada historia y así la suite sigue en verde entre una tarea y otra. Añadir también los iconos de flecha arriba y abajo que falten en `src/resources/views/components/icon.blade.php` (archivo de la 003: cambio mínimo)
+- [X] T016 [P] Crear el modelo `PlanBaseline` (implementa `ProjectScoped`) con los campos `PlanBaseline.project_id`, `PlanBaseline.kind`, `PlanBaseline.version`, `PlanBaseline.snapshot`, `PlanBaseline.source`, `PlanBaseline.frozen_by` y `PlanBaseline.frozen_at` de `data-model.md`. Archivos: `src/app/Models/PlanBaseline.php` y `src/database/factories/PlanBaselineFactory.php`
+- [X] T017 [P] Crear las excepciones de dominio `PlanningException` (base), `PlanFrozen`, `PlanFreezing`, `StalePlan`, `PlanLimitReached`, `ScopeItemInUse`, `InvalidScopeMove`, `ScopeKindNotAllowed`, `ActivityInUse` e `InvalidSchedule` (esta con el motivo y la actividad que lo impide), en `src/app/Exceptions/Planning/`. Mensajes en español, los de `contracts/rutas.md`
+- [X] T018 [P] Crear `ScopeTree`: código jerárquico calculado, `is_work_package`, validación de `ScopeItem.parent_id` (existencia, ciclos y profundidad) y renumeración de `ScopeItem.position`. Archivo: `src/app/Services/Planning/ScopeTree.php`
+- [X] T019 [P] Crear `ScheduleRules` según research R7 (fechas, hitos, dependencias de fin a inicio, ciclos por búsqueda en profundidad y avisos). Archivo: `src/app/Services/Planning/ScheduleRules.php`
+- [X] T020 [P] Crear `BudgetSummary`, que reutiliza `CharterData::formatBudget()` para mostrar importes. Archivo: `src/app/Services/Planning/BudgetSummary.php`
+- [X] T021 [P] Crear `GanttBuilder` según research R8. Archivo: `src/app/Services/Planning/GanttBuilder.php`
+- [X] T022 Crear `PlanningService` junto con T023 (se hacen juntas porque `forProject()` llama a `BaselineService::reconcile()`): `forProject()` (reconcilia antes de devolver), creación del plan en el primer guardado y el método privado de escritura atómica de research R2 (filtro por `_id`, `version` y `status = open`; si no modifica, relee y lanza `StalePlan` o `PlanFrozen`), con los topes de `config('planning.limits')`. Archivo: `src/app/Services/PlanningService.php`
+- [X] T023 Crear, junto con T022, `BaselineService` con `current`, `history`, `freezeWith`, `reconcile` y la firma documentada de `applyApprovedChange` (sin implementar, para la spec 008), según el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md). Archivo: `src/app/Services/BaselineService.php`
+- [X] T024 Crear `PlanningDeliverableSync` con las 4 claves del PR 1, usando `completeByKey()` con `Evidence::link()` hacia `scope.index`, `schedule.index` y `budget.index` (y `planning.show` para el enfoque), y `reopenByKey()`. Archivo: `src/app/Services/PlanningDeliverableSync.php`
+- [X] T025 Crear `ProjectPlanPolicy` (`editBaselines` y `manageRegisters` sobre `ProjectPolicy::work`; la primera, además, en la fase `planning`), según la matriz de `contracts/rutas.md`. Archivo: `src/app/Policies/ProjectPlanPolicy.php`
+- [X] T026 Crear el componente `planning-nav` (Resumen, Alcance, Cronograma, Presupuesto y Líneas base, con `aria-current` en la activa) en `src/resources/views/components/planning-nav.blade.php`. Cada enlace se muestra solo si su ruta existe (`Route::has()`), porque las rutas llegan con cada historia y así la suite sigue en verde entre una tarea y otra. Añadir también los iconos de flecha arriba y abajo que falten en `src/resources/views/components/icon.blade.php` (archivo de la 003: cambio mínimo)
 
 **Checkpoint**: T004 a T011 en verde y la suite anterior sigue en verde.
 
@@ -121,7 +121,7 @@
 
 ### Tests de la historia 1
 
-- [ ] T027 [P] [US1] Test del enfoque:
+- [X] T027 [P] [US1] Test del enfoque:
   - elegir cada enfoque con su `ProjectPlan.approach_rationale` completa el entregable `development_approach`;
   - la justificación vacía o de más de 2000 caracteres se rechaza junto al campo;
   - cambiar el enfoque con datos del otro modelo conserva los datos y deja la auditoría con el valor anterior y el nuevo;
@@ -133,9 +133,9 @@
 
 ### Implementación de la historia 1
 
-- [ ] T028 [P] [US1] Crear `SetApproachRequest` con las reglas de `ProjectPlan.approach` (uno de `DevelopmentApproach`) y `ProjectPlan.approach_rationale` (obligatoria, hasta 2000 caracteres) y la `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/SetApproachRequest.php`
-- [ ] T029 [US1] Añadir `setApproach()` a `PlanningService` (escribe, audita y llama a `PlanningDeliverableSync`), crear `PlanningController` (`show` y `approach`, que traduce `PlanningException` en mensajes de formulario) y registrar las rutas `planning.show` y `planning.approach` según `contracts/rutas.md`. Archivos: `src/app/Services/PlanningService.php`, `src/app/Http/Controllers/PlanningController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T030 [US1] Crear la vista del resumen y el diálogo del enfoque:
+- [X] T028 [P] [US1] Crear `SetApproachRequest` con las reglas de `ProjectPlan.approach` (uno de `DevelopmentApproach`) y `ProjectPlan.approach_rationale` (obligatoria, hasta 2000 caracteres) y la `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/SetApproachRequest.php`
+- [X] T029 [US1] Añadir `setApproach()` a `PlanningService` (escribe, audita y llama a `PlanningDeliverableSync`), crear `PlanningController` (`show` y `approach`, que traduce `PlanningException` en mensajes de formulario) y registrar las rutas `planning.show` y `planning.approach` según `contracts/rutas.md`. Archivos: `src/app/Services/PlanningService.php`, `src/app/Http/Controllers/PlanningController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T030 [US1] Crear la vista del resumen y el diálogo del enfoque:
   - enfoque elegido y su justificación;
   - los 8 entregables con estado y enlace a su artefacto, y una nota de cuáles se completan desde su artefacto y cuáles, por ahora, a mano;
   - estado de las líneas base;
@@ -157,7 +157,7 @@
 
 ### Tests de la historia 2
 
-- [ ] T031 [P] [US2] Test del alcance:
+- [X] T031 [P] [US2] Test del alcance:
   - crear elementos y subelementos de la EDT con código y marca de paquete de trabajo;
   - cada error de validación de `ScopeItem.name`, `ScopeItem.description`, `ScopeItem.acceptance_criterion` y `ScopeItem.estimate`, mostrado junto al campo;
   - la declaración de alcance (`ProjectPlan.scope_statement`);
@@ -175,15 +175,15 @@
 
 ### Implementación de la historia 2
 
-- [ ] T032 [US2] Crear `ScopeService` (crear, editar, mover, reordenar y eliminar elementos, y guardar la declaración), que usa `ScopeTree`, audita cada cambio y llama a `PlanningDeliverableSync`; al eliminar un elemento comprueba que no tenga actividades, y rechaza con `ScopeKindNotAllowed` el `ScopeItem.kind` que el enfoque no admite. Archivo: `src/app/Services/ScopeService.php`
-- [ ] T033 [P] [US2] Crear los Form Requests:
+- [X] T032 [US2] Crear `ScopeService` (crear, editar, mover, reordenar y eliminar elementos, y guardar la declaración), que usa `ScopeTree`, audita cada cambio y llama a `PlanningDeliverableSync`; al eliminar un elemento comprueba que no tenga actividades, y rechaza con `ScopeKindNotAllowed` el `ScopeItem.kind` que el enfoque no admite. Archivo: `src/app/Services/ScopeService.php`
+- [X] T033 [P] [US2] Crear los Form Requests:
   - `SaveScopeStatementRequest`, con `ProjectPlan.scope_statement` (incluido y excluido, hasta 4000 caracteres cada uno);
   - `StoreScopeItemRequest` (alta y edición), con `ScopeItem.kind` (admitido por `ProjectPlan.approach`), `ScopeItem.parent_id`, `ScopeItem.name` (de 1 a 160), `ScopeItem.description` (hasta 1000), `ScopeItem.acceptance_criterion` (hasta 500) y `ScopeItem.estimate` (de 1 a 999);
   - `MoveScopeItemRequest`, con la dirección o el nuevo `ScopeItem.parent_id`.
 
   Todos con `ProjectPlan.version`. Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T034 [US2] Crear `ScopeController` (`index`, `statement`, `store`, `update`, `move` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScopeController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T035 [US2] Crear la vista del alcance:
+- [X] T034 [US2] Crear `ScopeController` (`index`, `statement`, `store`, `update`, `move` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScopeController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T035 [US2] Crear la vista del alcance:
   - declaración de alcance;
   - EDT como árbol anidado con códigos y la marca de paquete de trabajo;
   - backlog en orden de prioridad;
@@ -206,7 +206,7 @@
 
 ### Tests de la historia 3
 
-- [ ] T036 [P] [US3] Test de las actividades:
+- [X] T036 [P] [US3] Test de las actividades:
   - crear con `Activity.name`, `Activity.start`, `Activity.end` y `Activity.scope_item_id` opcional, y editar;
   - cada error de validación junto al campo (fin anterior al inicio, nombre vacío, alcance de otro proyecto);
   - un hito se guarda con una sola fecha;
@@ -219,7 +219,7 @@
   - versión desactualizada conserva el texto; aislamiento (403, 404, SA en lectura).
 
   Archivo: `src/tests/Feature/Planning/ScheduleTest.php`
-- [ ] T037 [P] [US3] Test de la vista del cronograma:
+- [X] T037 [P] [US3] Test de la vista del cronograma:
   - el Gantt (`vista=gantt`) y la tabla (`vista=tabla`) muestran los mismos nombres, fechas, hitos y avisos;
   - la tabla trae "Predecesoras";
   - el hito se presenta como hito y no como barra;
@@ -231,10 +231,10 @@
 
 ### Implementación de la historia 3
 
-- [ ] T038 [US3] Crear `ScheduleService` (crear, editar y eliminar actividades e hitos), que usa `ScheduleRules`, calcula `Activity.order`, audita y llama a `PlanningDeliverableSync`; al eliminar comprueba las partidas y las sucesoras. Archivo: `src/app/Services/ScheduleService.php`
-- [ ] T039 [P] [US3] Crear `StoreActivityRequest` (alta y edición) con las reglas de `Activity.name` (de 1 a 160), `Activity.is_milestone`, `Activity.start`, `Activity.end` (no anterior al inicio; omitido en un hito), `Activity.scope_item_id` (opcional, del mismo proyecto), `Activity.predecessor_ids` y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreActivityRequest.php`
-- [ ] T040 [US3] Crear `ScheduleController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScheduleController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T041 [US3] Crear la vista del cronograma:
+- [X] T038 [US3] Crear `ScheduleService` (crear, editar y eliminar actividades e hitos), que usa `ScheduleRules`, calcula `Activity.order`, audita y llama a `PlanningDeliverableSync`; al eliminar comprueba las partidas y las sucesoras. Archivo: `src/app/Services/ScheduleService.php`
+- [X] T039 [P] [US3] Crear `StoreActivityRequest` (alta y edición) con las reglas de `Activity.name` (de 1 a 160), `Activity.is_milestone`, `Activity.start`, `Activity.end` (no anterior al inicio; omitido en un hito), `Activity.scope_item_id` (opcional, del mismo proyecto), `Activity.predecessor_ids` y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreActivityRequest.php`
+- [X] T040 [US3] Crear `ScheduleController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScheduleController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T041 [US3] Crear la vista del cronograma:
   - el componente `gantt-chart` como lista de filas con CSS grid, con el SVG decorativo de dependencias oculto para tecnologías de apoyo (`aria-hidden`);
   - la tabla alternativa con "Predecesoras";
   - cambio entre Gantt y Tabla (enlaces con `aria-current`);
@@ -256,7 +256,7 @@
 
 ### Tests de la historia 4
 
-- [ ] T042 [P] [US4] Test del presupuesto:
+- [X] T042 [P] [US4] Test del presupuesto:
   - crear y editar partidas con `BudgetLine.activity_id`, `BudgetLine.category`, `BudgetLine.description` y `BudgetLine.amount_cents`;
   - el importe se convierte a centavos y se rechazan 0, un valor negativo y 3 decimales;
   - cada error junto al campo;
@@ -272,10 +272,10 @@
 
 ### Implementación de la historia 4
 
-- [ ] T043 [US4] Crear `BudgetService` (crear, editar y eliminar partidas), que reutiliza `CharterData::budgetToCents()`, audita y llama a `PlanningDeliverableSync`. Archivo: `src/app/Services/BudgetService.php`
-- [ ] T044 [P] [US4] Crear `StoreBudgetLineRequest` (alta y edición) con las reglas de `BudgetLine.activity_id` (del mismo proyecto), `BudgetLine.category` (uno de `BudgetCategory`), `BudgetLine.description` (de 1 a 200), `BudgetLine.amount_cents` (el importe `amount` con hasta 2 decimales, mayor que 0 y hasta 999 999 999,99) y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreBudgetLineRequest.php`
-- [ ] T045 [US4] Crear `BudgetController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/BudgetController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T046 [US4] Crear la vista del presupuesto:
+- [X] T043 [US4] Crear `BudgetService` (crear, editar y eliminar partidas), que reutiliza `CharterData::budgetToCents()`, audita y llama a `PlanningDeliverableSync`. Archivo: `src/app/Services/BudgetService.php`
+- [X] T044 [P] [US4] Crear `StoreBudgetLineRequest` (alta y edición) con las reglas de `BudgetLine.activity_id` (del mismo proyecto), `BudgetLine.category` (uno de `BudgetCategory`), `BudgetLine.description` (de 1 a 200), `BudgetLine.amount_cents` (el importe `amount` con hasta 2 decimales, mayor que 0 y hasta 999 999 999,99) y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreBudgetLineRequest.php`
+- [X] T045 [US4] Crear `BudgetController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/BudgetController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T046 [US4] Crear la vista del presupuesto:
   - tabla de partidas con actividad, categoría, descripción y monto (`US$ 12.500,00`);
   - total, subtotales por categoría y por actividad;
   - diferencia frente al acta con texto e icono;
@@ -296,7 +296,7 @@
 
 ### Tests de la historia 5
 
-- [ ] T047 [P] [US5] Test de la aprobación con congelación:
+- [X] T047 [P] [US5] Test de la aprobación con congelación:
   - con obligatorios pendientes se rechaza y se lista lo que falta, sin dejar el plan bloqueado;
   - la aprobación favorable con un interesado activo avanza a Ejecución y congela las tres líneas base como versión 1, con fecha y aprobación de origen (`PlanBaseline.source`);
   - la aprobación rechazada no congela nada;
@@ -305,7 +305,7 @@
   - un proyecto sin plan en Planificación sigue el flujo de la spec 004 sin congelar.
 
   Archivo: `src/tests/Feature/Planning/FreezeApprovalTest.php`
-- [ ] T048 [P] [US5] Test del plan congelado:
+- [X] T048 [P] [US5] Test del plan congelado:
   - toda ruta de escritura de enfoque, alcance, cronograma y presupuesto se rechaza con "La planificación está congelada..." sin cambiar datos, también con una petición forzada;
   - el retroceso del Superadmin a Planificación no descongela;
   - la nueva aprobación favorable tras el retroceso no crea otra versión;
@@ -313,13 +313,13 @@
   - un proyecto que pasó de Planificación antes de esta spec muestra "Sin línea base registrada" y no admite ediciones.
 
   Archivo: `src/tests/Feature/Planning/FrozenPlanTest.php`
-- [ ] T049 [P] [US5] Test de la vista de líneas base: versión vigente de las tres, fecha, persona que aprobó, detalle congelado (alcance, cronograma y costo) y el estado "Sin línea base registrada". Archivo: `src/tests/Feature/Planning/BaselinesViewTest.php`
+- [X] T049 [P] [US5] Test de la vista de líneas base: versión vigente de las tres, fecha, persona que aprobó, detalle congelado (alcance, cronograma y costo) y el estado "Sin línea base registrada". Archivo: `src/tests/Feature/Planning/BaselinesViewTest.php`
 
 ### Implementación de la historia 5
 
-- [ ] T050 [US5] Cambiar `PhaseApprovalService::record()` para que, en Planificación y con decisión favorable, delegue en `BaselineService::freezeWith()` con el cierre que llama a `PhaseEngine::recordApproval()` (misma firma; archivo de la 004: cambio mínimo), y hacer que `PhaseApprovalController` también traduzca `PlanningException` en mensaje de formulario. Archivos: `src/app/Services/PhaseApprovalService.php` y `src/app/Http/Controllers/PhaseApprovalController.php`
-- [ ] T051 [US5] Crear `BaselineController` (`index`) y registrar `baselines.index`. Archivos: `src/app/Http/Controllers/BaselineController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T052 [US5] Crear la vista de líneas base (versión, fecha, aprobación de origen y detalle congelado) y mostrar en el resumen, en Alcance, Cronograma y Presupuesto el estado `frozen` o `freezing`, con el botón de edición oculto y un aviso con texto e icono que explica que los cambios se tramitan como solicitud de cambio. Archivos: `src/resources/views/projects/planning/baselines/index.blade.php` y las vistas de T030, T035, T041 y T046
+- [X] T050 [US5] Cambiar `PhaseApprovalService::record()` para que, en Planificación y con decisión favorable, delegue en `BaselineService::freezeWith()` con el cierre que llama a `PhaseEngine::recordApproval()` (misma firma; archivo de la 004: cambio mínimo), y hacer que `PhaseApprovalController` también traduzca `PlanningException` en mensaje de formulario. Archivos: `src/app/Services/PhaseApprovalService.php` y `src/app/Http/Controllers/PhaseApprovalController.php`
+- [X] T051 [US5] Crear `BaselineController` (`index`) y registrar `baselines.index`. Archivos: `src/app/Http/Controllers/BaselineController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T052 [US5] Crear la vista de líneas base (versión, fecha, aprobación de origen y detalle congelado) y mostrar en el resumen, en Alcance, Cronograma y Presupuesto el estado `frozen` o `freezing`, con el botón de edición oculto y un aviso con texto e icono que explica que los cambios se tramitan como solicitud de cambio. Archivos: `src/resources/views/projects/planning/baselines/index.blade.php` y las vistas de T030, T035, T041 y T046
 
 **Checkpoint**: escenarios 11 a 13 de `quickstart.md`.
 
@@ -331,14 +331,14 @@
 
 ### Tests
 
-- [ ] T053 [P] Test de entregables gestionados:
+- [X] T053 [P] Test de entregables gestionados:
   - `complete()` y `reopen()` lanzan `DeliverableManagedByArtifact` en las 4 claves;
   - las rutas `deliverables.complete` y `deliverables.reopen` vuelven con el mensaje "Este entregable se completa desde ...";
   - la tabla de la pestaña Planificación muestra el enlace al artefacto en esas filas y los botones normales en las 4 claves aún manuales.
 
   Archivo: `src/tests/Feature/Planning/ManagedDeliverablesTest.php`
-- [ ] T054 [P] Test de la migración de FR-024a: un proyecto Activo en Planificación con las 4 claves completadas a mano queda con las 4 pendientes y 4 entradas de auditoría con actor nulo; un proyecto en otra fase no cambia; ejecutarla dos veces no duplica nada. Archivo: `src/tests/Feature/Planning/ReopenManualMigrationTest.php`
-- [ ] T055 [P] Test de los datos de demostración:
+- [X] T054 [P] Test de la migración de FR-024a: un proyecto Activo en Planificación con las 4 claves completadas a mano queda con las 4 pendientes y 4 entradas de auditoría con actor nulo; un proyecto en otra fase no cambia; ejecutarla dos veces no duplica nada. Archivo: `src/tests/Feature/Planning/ReopenManualMigrationTest.php`
+- [X] T055 [P] Test de los datos de demostración:
   - los 3 proyectos que pasaron de Planificación tienen plan congelado con las líneas base versión 1, aprobación con `approver.stakeholder_id` y entregables completos;
   - el proyecto en Planificación tiene un plan parcial abierto (enfoque, alcance y actividades) y sin líneas base;
   - `PlanningDemoSeeder` completa proyectos ya sembrados sin duplicar.
@@ -347,10 +347,10 @@
 
 ### Implementación
 
-- [ ] T056 Añadir `development_approach`, `scope_wbs`, `schedule` y `cost_baseline` a `managed_keys` en `src/config/deliverables.php`, con su artefacto, ruta y texto del enlace (research R5; archivo de la 004)
-- [ ] T057 Crear la migración de FR-024a según research R5 en `src/database/migrations/2026_12_09_000002_reopen_spec006_planning_deliverables.php`
-- [ ] T058 Ajustar `src/database/seeders/DemoProjectSeeder.php` para que, en Planificación, construya el plan con los servicios de la 006 (enfoque, alcance, actividades con un hito y partidas) antes de aprobar el paso con `PhaseApprovalService`, y deje un plan parcial en el proyecto que se queda en Planificación (archivo de la 003). Las 4 claves restantes se siguen completando a mano
-- [ ] T059 Crear `src/database/seeders/PlanningDemoSeeder.php` (research R13, idempotente por proyecto, escribe con los modelos para los proyectos En pausa o Cerrados y reconcilia las líneas base) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
+- [X] T056 Añadir `development_approach`, `scope_wbs`, `schedule` y `cost_baseline` a `managed_keys` en `src/config/deliverables.php`, con su artefacto, ruta y texto del enlace (research R5; archivo de la 004)
+- [X] T057 Crear la migración de FR-024a según research R5 en `src/database/migrations/2026_12_09_000002_reopen_spec006_planning_deliverables.php`
+- [X] T058 Ajustar `src/database/seeders/DemoProjectSeeder.php` para que, en Planificación, construya el plan con los servicios de la 006 (enfoque, alcance, actividades con un hito y partidas) antes de aprobar el paso con `PhaseApprovalService`, y deje un plan parcial en el proyecto que se queda en Planificación (archivo de la 003). Las 4 claves restantes se siguen completando a mano
+- [X] T059 Crear `src/database/seeders/PlanningDemoSeeder.php` (research R13, idempotente por proyecto, escribe con los modelos para los proyectos En pausa o Cerrados y reconcilia las líneas base) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
 
 **Checkpoint**: escenarios 10 y 12 de `quickstart.md`; la suite completa en verde.
 
@@ -358,12 +358,12 @@
 
 ## Fase 9: Cierre del PR 1
 
-- [ ] T060 [P] Actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` y `specs/004-fase-inicio/contracts/interesados-y-motor.md` con las claves gestionadas de la 006 y el nuevo comportamiento de `PhaseApprovalService` (constitución XIV)
-- [ ] T061 [P] Revisar la accesibilidad de las vistas nuevas de `src/resources/views/projects/planning/` y `src/resources/views/components/` (teclado, foco visible, contraste, estados con texto e icono) y los hallazgos típicos de SonarCloud que tumbaron el PR #16: ids únicos en los bucles Blade, sin `tabindex` en contenedores no interactivos, sin `autofocus` y `output` o `aria-live` en lugar de `role="status"` cuando proceda
-- [ ] T062 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `PlanningService`, `ScopeService`, `ScheduleService`, `BudgetService`, `BaselineService`, `PlanningDeliverableSync` y `ProjectPlanPolicy`
+- [X] T060 [P] Actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` y `specs/004-fase-inicio/contracts/interesados-y-motor.md` con las claves gestionadas de la 006 y el nuevo comportamiento de `PhaseApprovalService` (constitución XIV)
+- [X] T061 [P] Revisar la accesibilidad de las vistas nuevas de `src/resources/views/projects/planning/` y `src/resources/views/components/` (teclado, foco visible, contraste, estados con texto e icono) y los hallazgos típicos de SonarCloud que tumbaron el PR #16: ids únicos en los bucles Blade, sin `tabindex` en contenedores no interactivos, sin `autofocus` y `output` o `aria-live` en lugar de `role="status"` cuando proceda
+- [X] T062 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `PlanningService`, `ScopeService`, `ScheduleService`, `BudgetService`, `BaselineService`, `PlanningDeliverableSync` y `ProjectPlanPolicy`
 - [ ] T063 Recorrer los escenarios 1 a 13 de `specs/006-fase-planificacion/quickstart.md` sobre una base recién sembrada (`migrate:fresh --seed`) y sobre una base ya sembrada (`migrate --seed`)
-- [ ] T064 Anotar en `specs/006-fase-planificacion/plan.md`, sección "Desviaciones durante la implementación", todo lo que se haya apartado del plan
-- [ ] T065 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos y de las specs 003 y 004 que se tocan, y a rafapalacios5 por el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md), que condiciona la spec 008. Pasar el ADR-006 de "Propuesta" a "Aceptada" en el mismo PR, una vez aprobado por el equipo
+- [X] T064 Anotar en `specs/006-fase-planificacion/plan.md`, sección "Desviaciones durante la implementación", todo lo que se haya apartado del plan
+- [X] T065 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos y de las specs 003 y 004 que se tocan, y a rafapalacios5 por el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md), que condiciona la spec 008. Pasar el ADR-006 de "Propuesta" a "Aceptada" en el mismo PR, una vez aprobado por el equipo
 
 ---
 

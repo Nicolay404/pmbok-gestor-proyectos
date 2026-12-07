@@ -24,7 +24,7 @@ Las escrituras (`saveDraft`, `recordDecision`, `reopen`) son de uso interno de l
 
 | Operación | Efecto | Errores |
 |---|---|---|
-| `record(Project $p, int $version, Stakeholder $approver, bool $approved, Carbon $on, string $comment, ?UploadedFile $attachment, User $by): Project` | Copia el nombre y el rol del interesado, llama a `PhaseEngine::recordApproval()` y marca al interesado como usado. Es la vía para registrar aprobaciones de paso desde la 004. | Las del motor, más `StakeholderInactive` |
+| `record(Project $p, int $version, Stakeholder $approver, bool $approved, Carbon $on, string $comment, ?UploadedFile $attachment, User $by): Project` | Copia el nombre y el rol del interesado, llama a `PhaseEngine::recordApproval()` y marca al interesado como usado. Es la vía para registrar aprobaciones de paso desde la 004. Desde la spec 006, en una aprobación **favorable de Planificación** ejecuta el motor dentro de `BaselineService::freezeWith()`, que congela las líneas base de alcance, cronograma y costo en el mismo acto ([ADR-006](../../../docs/decisions/ADR-006-congelacion-de-lineas-base.md)). La firma no cambia. | Las del motor, más `StakeholderInactive`, `PlanFreezing` y `StalePlan` |
 
 ## Cambios en el motor de fases (spec 003)
 
