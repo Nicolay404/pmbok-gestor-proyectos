@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Services;
+
+use App\Data\ApprovalData;
+use App\Exceptions\Initiation\StakeholderInactive;
+use App\Models\Project;
+use App\Models\Stakeholder;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+
+/**
+ * Aprobación de un paso de fase ligada a un interesado activo del proyecto (FR-017, research R5).
+ * Copia su nombre y rol, delega en el motor de la spec 003 y marca al interesado como usado (research R10).
+ */
+class PhaseApprovalService
+{
+    public function __construct(
+        private readonly PhaseEngine $engine,
+        private readonly StakeholderService $stakeholders,
+    ) {}
+
+    public function record(
+        Project $project,
+        int $version,
+        Stakeholder $approver,
+        bool $approved,
+        Carbon $on,
+        string $comment,
+        ?UploadedFile $attachment,
+        User $by,
+    ): Project {
+        if ($approver->getProjectId() !== $project->getProjectId() || ! $approver->isActive()) {
+            throw new StakeholderInactive;
+        }
+
+        $result = $this->engine->recordApproval($project, $version, new ApprovalData(
+            approved: $approved,
+            approverName: $approver->name,
+            approverRole: $approver->role,
+            approvedOn: $on,
+            comment: $comment,
+            attachment: $attachment,
+            stakeholderId: (string) $approver->getKey(),
+        ), $by);
+
+        $this->stakeholders->markUsed($approver);
+
+        return $result;
+    }
+}

@@ -215,6 +215,7 @@ src/
 - **`InitiationDeliverableSync::sync(Project, User)`** con actor obligatorio (research R3 decía `?User`): `completeByKey()` exige un usuario y la sincronización siempre la dispara un gerente.
 - **`reopenByKey()` devuelve `false`** también si el proyecto no está Activo, en lugar de lanzar `ProjectNotActive`: es una operación de sincronización y no debe interrumpir a quien la llama.
 - **Evidencia de los entregables sincronizados** con `url('/proyectos/{id}/interesados')` y `url('/proyectos/{id}/acta')`, sin depender de que las rutas con nombre estén registradas.
+- **T040 solo cambia `ApprovalTest`:** `ConcurrentAdvanceTest` llama al motor con `ApprovalData`, cuyo parámetro nuevo es opcional, y `RetreatTest` no usa persona que aprueba; ambos siguen válidos sin cambios. `ApprovalTest` pasa `approvalPayload()` a recibir el proyecto para elegir un interesado.
 
 ## Riesgos
 

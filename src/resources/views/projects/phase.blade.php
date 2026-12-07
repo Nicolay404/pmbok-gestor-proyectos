@@ -215,7 +215,7 @@
     </div>
 
     @if($editable)
-        @include('projects.partials.approval-dialog', ['project' => $project])
+        @include('projects.partials.approval-dialog', ['project' => $project, 'activeStakeholders' => $activeStakeholders])
         @include('projects.partials.optional-dialog', ['project' => $project, 'phase' => $phase, 'domains' => $domains])
     @endif
     @can('retreat', $project)

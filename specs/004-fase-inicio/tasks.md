@@ -242,7 +242,7 @@
 
 ### Tests de la historia 4
 
-- [ ] T038 [P] [US4] Test de la aprobación con interesado:
+- [X] T038 [P] [US4] Test de la aprobación con interesado:
   - `stakeholder_id` es obligatorio;
   - un interesado inactivo o de otro proyecto da error;
   - el registro guarda la referencia y la copia, que se conserva tras editar al interesado;
@@ -250,18 +250,18 @@
   - un registro antiguo sin `stakeholder_id` se muestra con nombre y rol.
 
   Archivo: `src/tests/Feature/Phases/ApprovalWithStakeholderTest.php`
-- [ ] T039 [P] [US4] Test de avance desde Inicio:
+- [X] T039 [P] [US4] Test de avance desde Inicio:
   - sin acta aprobada o sin interesados activos, la aprobación favorable se rechaza con la lista de faltantes;
   - con todo completo, el proyecto pasa a Planificación.
 
   Cubre SC-001. Archivo: `src/tests/Feature/Initiation/InitiationAdvanceTest.php`
-- [ ] T040 [US4] Ajustar los tests de la 003 que envían `approver_name` y `approver_role` para que creen un interesado y envíen `stakeholder_id`. Archivos: `src/tests/Feature/Phases/ApprovalTest.php`, `src/tests/Feature/Phases/ConcurrentAdvanceTest.php` y `src/tests/Feature/Phases/RetreatTest.php`
+- [X] T040 [US4] Ajustar los tests de la 003 que envían `approver_name` y `approver_role` para que creen un interesado y envíen `stakeholder_id`. Archivos: `src/tests/Feature/Phases/ApprovalTest.php`, `src/tests/Feature/Phases/ConcurrentAdvanceTest.php` y `src/tests/Feature/Phases/RetreatTest.php`
 
 ### Implementación de la historia 4
 
-- [ ] T041 [US4] Crear `PhaseApprovalService::record()` según `contracts/interesados-y-motor.md`. Archivo: `src/app/Services/PhaseApprovalService.php`
-- [ ] T042 [US4] Cambiar `approver_name` y `approver_role` por `stakeholder_id` (interesado activo del proyecto) en `src/app/Http/Requests/RecordApprovalRequest.php`, y delegar en `PhaseApprovalService` desde `src/app/Http/Controllers/PhaseApprovalController.php` (archivos de la 003)
-- [ ] T043 [US4] Cambiar el diálogo de aprobación:
+- [X] T041 [US4] Crear `PhaseApprovalService::record()` según `contracts/interesados-y-motor.md`. Archivo: `src/app/Services/PhaseApprovalService.php`
+- [X] T042 [US4] Cambiar `approver_name` y `approver_role` por `stakeholder_id` (interesado activo del proyecto) en `src/app/Http/Requests/RecordApprovalRequest.php`, y delegar en `PhaseApprovalService` desde `src/app/Http/Controllers/PhaseApprovalController.php` (archivos de la 003)
+- [X] T043 [US4] Cambiar el diálogo de aprobación:
   - selector de interesados activos con su rol;
   - si no hay ninguno, un mensaje con enlace al registro;
   - el historial de la fase muestra el interesado.
