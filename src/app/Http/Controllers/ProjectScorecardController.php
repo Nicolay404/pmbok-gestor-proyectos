@@ -17,7 +17,7 @@ class ProjectScorecardController extends Controller
 
     public function show(Project $project): View
     {
-        Gate::authorize('view', $project);
+        Gate::authorize('cmi.view-project', $project);
 
         return view('scorecards.project', [
             'scorecard' => $this->scorecardService->forProject($project),
