@@ -1,8 +1,8 @@
 {{-- Diálogo modal accesible con cierre ligero (closedby="any"). Se reabre solo si su formulario volvió con errores (_dialog). --}}
-@props(['id', 'title'])
+@props(['id', 'title', 'open' => false])
 
 <dialog id="{{ $id }}" closedby="any" aria-labelledby="{{ $id }}-titulo"
-        @if(old('_dialog') === $id && $errors->any()) data-open-on-load @endif
+        @if($open || (old('_dialog') === $id && $errors->any())) data-open-on-load @endif
         class="w-[min(36rem,calc(100vw-2rem))] rounded-contenedor border border-borde bg-superficie p-0 text-texto shadow-xl">
     <div class="p-6">
         <div class="flex items-start justify-between gap-4">

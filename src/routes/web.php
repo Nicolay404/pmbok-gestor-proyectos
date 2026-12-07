@@ -18,6 +18,7 @@ use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
@@ -142,4 +143,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::put('/proyectos/{project}/planificacion/alcance/elementos/{item}', [ScopeController::class, 'update'])->name('scope.items.update');
     Route::post('/proyectos/{project}/planificacion/alcance/elementos/{item}/mover', [ScopeController::class, 'move'])->name('scope.items.move');
     Route::delete('/proyectos/{project}/planificacion/alcance/elementos/{item}', [ScopeController::class, 'destroy'])->name('scope.items.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/cronograma', [ScheduleController::class, 'index'])->name('schedule.index');
+    Route::post('/proyectos/{project}/planificacion/cronograma/actividades', [ScheduleController::class, 'store'])->name('schedule.activities.store');
+    Route::put('/proyectos/{project}/planificacion/cronograma/actividades/{activity}', [ScheduleController::class, 'update'])->name('schedule.activities.update');
+    Route::delete('/proyectos/{project}/planificacion/cronograma/actividades/{activity}', [ScheduleController::class, 'destroy'])->name('schedule.activities.destroy');
 });

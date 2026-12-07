@@ -206,7 +206,7 @@
 
 ### Tests de la historia 3
 
-- [ ] T036 [P] [US3] Test de las actividades:
+- [X] T036 [P] [US3] Test de las actividades:
   - crear con `Activity.name`, `Activity.start`, `Activity.end` y `Activity.scope_item_id` opcional, y editar;
   - cada error de validación junto al campo (fin anterior al inicio, nombre vacío, alcance de otro proyecto);
   - un hito se guarda con una sola fecha;
@@ -219,7 +219,7 @@
   - versión desactualizada conserva el texto; aislamiento (403, 404, SA en lectura).
 
   Archivo: `src/tests/Feature/Planning/ScheduleTest.php`
-- [ ] T037 [P] [US3] Test de la vista del cronograma:
+- [X] T037 [P] [US3] Test de la vista del cronograma:
   - el Gantt (`vista=gantt`) y la tabla (`vista=tabla`) muestran los mismos nombres, fechas, hitos y avisos;
   - la tabla trae "Predecesoras";
   - el hito se presenta como hito y no como barra;
@@ -231,10 +231,10 @@
 
 ### Implementación de la historia 3
 
-- [ ] T038 [US3] Crear `ScheduleService` (crear, editar y eliminar actividades e hitos), que usa `ScheduleRules`, calcula `Activity.order`, audita y llama a `PlanningDeliverableSync`; al eliminar comprueba las partidas y las sucesoras. Archivo: `src/app/Services/ScheduleService.php`
-- [ ] T039 [P] [US3] Crear `StoreActivityRequest` (alta y edición) con las reglas de `Activity.name` (de 1 a 160), `Activity.is_milestone`, `Activity.start`, `Activity.end` (no anterior al inicio; omitido en un hito), `Activity.scope_item_id` (opcional, del mismo proyecto), `Activity.predecessor_ids` y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreActivityRequest.php`
-- [ ] T040 [US3] Crear `ScheduleController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScheduleController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T041 [US3] Crear la vista del cronograma:
+- [X] T038 [US3] Crear `ScheduleService` (crear, editar y eliminar actividades e hitos), que usa `ScheduleRules`, calcula `Activity.order`, audita y llama a `PlanningDeliverableSync`; al eliminar comprueba las partidas y las sucesoras. Archivo: `src/app/Services/ScheduleService.php`
+- [X] T039 [P] [US3] Crear `StoreActivityRequest` (alta y edición) con las reglas de `Activity.name` (de 1 a 160), `Activity.is_milestone`, `Activity.start`, `Activity.end` (no anterior al inicio; omitido en un hito), `Activity.scope_item_id` (opcional, del mismo proyecto), `Activity.predecessor_ids` y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreActivityRequest.php`
+- [X] T040 [US3] Crear `ScheduleController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScheduleController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T041 [US3] Crear la vista del cronograma:
   - el componente `gantt-chart` como lista de filas con CSS grid, con el SVG decorativo de dependencias oculto para tecnologías de apoyo (`aria-hidden`);
   - la tabla alternativa con "Predecesoras";
   - cambio entre Gantt y Tabla (enlaces con `aria-current`);
