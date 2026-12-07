@@ -68,14 +68,14 @@
 
 ### Tests de la Historia 3 (escribir primero y comprobar que fallan)
 
-- [ ] T017 [P] [US3] Escribir tests unitarios de `ScorecardPolicy` (Superadmin activo, gerente propio, gerente ajeno, usuarios inactivos) en `src/tests/Unit/ScorecardPolicyTest.php`
-- [ ] T018 [P] [US3] Escribir tests de integración HTTP de autorización y aislamiento (403 a Administrador en `/cmi/portafolio` y en `/proyectos/{ajeno}/cmi`, 200 en proyecto propio, 200 al Superadmin y redirección de invitados/inactivos) en `src/tests/Feature/Scorecards/ScorecardAuthorizationTest.php`
-- [ ] T019 [P] [US3] Escribir tests de integración HTTP de la vista de cuadros de mando del gerente (`GET /cmi` muestra solo sus proyectos y estado vacío si no tiene proyectos asignados) en `src/tests/Feature/Scorecards/ManagerScorecardsTest.php`
+- [X] T017 [P] [US3] Escribir tests unitarios de `ScorecardPolicy` (Superadmin activo, gerente propio, gerente ajeno, usuarios inactivos) en `src/tests/Unit/ScorecardPolicyTest.php`
+- [X] T018 [P] [US3] Escribir tests de integración HTTP de autorización y aislamiento (403 a Administrador en `/cmi/portafolio` y en `/proyectos/{ajeno}/cmi`, 200 en proyecto propio, 200 al Superadmin y redirección de invitados/inactivos) en `src/tests/Feature/Scorecards/ScorecardAuthorizationTest.php`
+- [X] T019 [P] [US3] Escribir tests de integración HTTP de la vista de cuadros de mando del gerente (`GET /cmi` muestra solo sus proyectos y estado vacío si no tiene proyectos asignados) en `src/tests/Feature/Scorecards/ManagerScorecardsTest.php`
 
 ### Implementación de la Historia 3
 
-- [ ] T020 [US3] Implementar `ScorecardPolicy` delegando `viewProject` en `ProjectPolicy::view` en `src/app/Policies/ScorecardPolicy.php` y registrar sus habilidades explícitas en `src/app/Providers/AppServiceProvider.php`
-- [ ] T021 [US3] Implementar `ScorecardController` en `src/app/Http/Controllers/ScorecardController.php` y la vista `src/resources/views/scorecards/manager.blade.php`
+- [X] T020 [US3] Implementar `ScorecardPolicy` delegando `viewProject` en `ProjectPolicy::view` en `src/app/Policies/ScorecardPolicy.php` y registrar sus habilidades explícitas en `src/app/Providers/AppServiceProvider.php`
+- [X] T021 [US3] Implementar `ScorecardController` en `src/app/Http/Controllers/ScorecardController.php` y la vista `src/resources/views/scorecards/manager.blade.php`
 
 **Checkpoint**: Aislamiento y control por rol en todos los CMI verificados al 100 %.
 
@@ -89,15 +89,15 @@
 
 ### Tests de la Historia 2 (escribir primero y comprobar que fallan)
 
-- [ ] T022 [P] [US2] Escribir tests unitarios de `PortfolioScorecardService` (totales de salud, distribución por las 5 fases, distribución por gerente incluyendo desactivados, priorización de alertas rojo -> ámbar, filtros por salud y fase, portafolio vacío y `forManager`) en `src/tests/Unit/PortfolioScorecardServiceTest.php`
-- [ ] T023 [P] [US2] Escribir tests de integración HTTP del CMI del portafolio (datos sembrados de 5 proyectos, distribución por fase y gerente, alertas, filtros válidos e inválidos, estado vacío sin proyectos y enlace al CMI de cada proyecto) en `src/tests/Feature/Scorecards/PortfolioScorecardTest.php`
+- [X] T022 [P] [US2] Escribir tests unitarios de `PortfolioScorecardService` (totales de salud, distribución por las 5 fases, distribución por gerente incluyendo desactivados, priorización de alertas rojo -> ámbar, filtros por salud y fase, portafolio vacío y `forManager`) en `src/tests/Unit/PortfolioScorecardServiceTest.php`
+- [X] T023 [P] [US2] Escribir tests de integración HTTP del CMI del portafolio (datos sembrados de 5 proyectos, distribución por fase y gerente, alertas, filtros válidos e inválidos, estado vacío sin proyectos y enlace al CMI de cada proyecto) en `src/tests/Feature/Scorecards/PortfolioScorecardTest.php`
 
 ### Implementación de la Historia 2
 
-- [ ] T024 [US2] Implementar `PortfolioScorecardService` sin consultas N+1 reutilizando `ProjectScorecardService` en `src/app/Services/PortfolioScorecardService.php`
-- [ ] T025 [P] [US2] Crear `PortfolioScorecardFilterRequest` validando `salud` y `fase` según `contracts/rutas-y-politicas.md` en `src/app/Http/Requests/PortfolioScorecardFilterRequest.php`
-- [ ] T026 [P] [US2] Crear los 5 widgets independientes de portafolio (`portfolio-summary-kpis`, `portfolio-alerts`, `portfolio-by-phase`, `portfolio-by-manager`, `portfolio-projects-table`) en `src/resources/views/components/cmi/widgets/`
-- [ ] T027 [US2] Implementar `PortfolioScorecardController` en `src/app/Http/Controllers/PortfolioScorecardController.php`, la vista `src/resources/views/scorecards/portfolio.blade.php`, registrar las rutas de la spec 005 en `src/routes/web.php` y añadir "Cuadro de mando" en `src/resources/views/layouts/app.blade.php`
+- [X] T024 [US2] Implementar `PortfolioScorecardService` sin consultas N+1 reutilizando `ProjectScorecardService` en `src/app/Services/PortfolioScorecardService.php`
+- [X] T025 [P] [US2] Crear `PortfolioScorecardFilterRequest` validando `salud` y `fase` según `contracts/rutas-y-politicas.md` en `src/app/Http/Requests/PortfolioScorecardFilterRequest.php`
+- [X] T026 [P] [US2] Crear los 5 widgets independientes de portafolio (`portfolio-summary-kpis`, `portfolio-alerts`, `portfolio-by-phase`, `portfolio-by-manager`, `portfolio-projects-table`) en `src/resources/views/components/cmi/widgets/`
+- [X] T027 [US2] Implementar `PortfolioScorecardController` en `src/app/Http/Controllers/PortfolioScorecardController.php`, la vista `src/resources/views/scorecards/portfolio.blade.php`, registrar las rutas de la spec 005 en `src/routes/web.php` y añadir "Cuadro de mando" en `src/resources/views/layouts/app.blade.php`
 
 **Checkpoint**: CMI de proyecto, CMI de portafolio y vista de cuadros de mando del gerente completos y en verde.
 

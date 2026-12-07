@@ -56,10 +56,19 @@
 
                 @if(Route::has('projects.index'))
                     <a href="{{ route('projects.index') }}"
-                       @if(request()->routeIs('projects.*')) aria-current="page" @endif
-                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('projects.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                       @if(request()->routeIs('projects.*') && ! request()->routeIs('projects.scorecard')) aria-current="page" @endif
+                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('projects.*') && ! request()->routeIs('projects.scorecard') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
                         <x-icon name="folder" size="size-4" />
                         <span>{{ $usuario && $usuario->isSuperadmin() ? 'Portafolio' : 'Mis proyectos' }}</span>
+                    </a>
+                @endif
+
+                @if(Route::has('scorecards.index'))
+                    <a href="{{ route('scorecards.index') }}"
+                       @if(request()->routeIs('scorecards.*') || request()->routeIs('projects.scorecard')) aria-current="page" @endif
+                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('scorecards.*') || request()->routeIs('projects.scorecard') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                        <x-icon name="bar-chart" size="size-4" />
+                        <span>Cuadro de mando</span>
                     </a>
                 @endif
 

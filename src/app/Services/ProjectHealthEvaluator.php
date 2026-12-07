@@ -125,23 +125,24 @@ class ProjectHealthEvaluator
             );
         }
 
-        if ($project->planned_end !== null) {
+        $plannedEnd = Project::toCarbon($project->getAttribute('planned_end'));
+        if ($plannedEnd !== null) {
             $today = $now->copy()->startOfDay();
-            $plannedEnd = $project->planned_end->copy()->startOfDay();
+            $plannedEndDay = $plannedEnd->copy()->startOfDay();
 
-            if ($plannedEnd->lessThan($today)) {
+            if ($plannedEndDay->lessThan($today)) {
                 $alerts[] = new HealthAlert(
                     code: 'overdue_schedule',
                     severity: HealthStatus::Red,
-                    message: 'La fecha fin planificada venció el '.$plannedEnd->format('d/m/Y').'.',
+                    message: 'La fecha fin planificada venció el '.$plannedEndDay->format('d/m/Y').'.',
                 );
-            } elseif ($today->diffInDays($plannedEnd) <= $this->scheduleWarningDays) {
-                $remaining = (int) $today->diffInDays($plannedEnd);
+            } elseif ($today->diffInDays($plannedEndDay) <= $this->scheduleWarningDays) {
+                $remaining = (int) $today->diffInDays($plannedEndDay);
                 $label = $remaining === 0 ? 'vence hoy' : "vence en {$remaining} día(s)";
                 $alerts[] = new HealthAlert(
                     code: 'schedule_near_end',
                     severity: HealthStatus::Amber,
-                    message: "La fecha fin planificada {$label} ({$plannedEnd->format('d/m/Y')}).",
+                    message: "La fecha fin planificada {$label} ({$plannedEndDay->format('d/m/Y')}).",
                 );
             }
         }
@@ -202,11 +203,9 @@ class ProjectHealthEvaluator
             return $project->created_at->copy();
         }
 
-        if ($project->planned_start !== null) {
-            return $project->planned_start->copy();
-        }
+        $plannedStart = Project::toCarbon($project->getAttribute('planned_start'));
 
-        return $fallback->copy();
+        return $plannedStart !== null ? $plannedStart->copy() : $fallback->copy();
     }
 
     private function resolveReferenceDate(Project $project, Carbon $now): Carbon
