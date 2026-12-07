@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\BaselineController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\DashboardController;
@@ -154,4 +155,6 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/proyectos/{project}/planificacion/presupuesto/partidas', [BudgetController::class, 'store'])->name('budget.lines.store');
     Route::put('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'update'])->name('budget.lines.update');
     Route::delete('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'destroy'])->name('budget.lines.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/lineas-base', [BaselineController::class, 'index'])->name('baselines.index');
 });

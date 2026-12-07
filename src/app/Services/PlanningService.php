@@ -155,6 +155,11 @@ class PlanningService
             return [$created, $created->version];
         }
 
+        // Un plan bloqueándose o congelado no admite cambios, antes de cualquier otra regla (FR-015).
+        if (! $existing->isOpen()) {
+            throw new PlanFrozen;
+        }
+
         return [$existing, $version];
     }
 

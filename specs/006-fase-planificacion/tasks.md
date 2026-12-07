@@ -296,7 +296,7 @@
 
 ### Tests de la historia 5
 
-- [ ] T047 [P] [US5] Test de la aprobación con congelación:
+- [X] T047 [P] [US5] Test de la aprobación con congelación:
   - con obligatorios pendientes se rechaza y se lista lo que falta, sin dejar el plan bloqueado;
   - la aprobación favorable con un interesado activo avanza a Ejecución y congela las tres líneas base como versión 1, con fecha y aprobación de origen (`PlanBaseline.source`);
   - la aprobación rechazada no congela nada;
@@ -305,7 +305,7 @@
   - un proyecto sin plan en Planificación sigue el flujo de la spec 004 sin congelar.
 
   Archivo: `src/tests/Feature/Planning/FreezeApprovalTest.php`
-- [ ] T048 [P] [US5] Test del plan congelado:
+- [X] T048 [P] [US5] Test del plan congelado:
   - toda ruta de escritura de enfoque, alcance, cronograma y presupuesto se rechaza con "La planificación está congelada..." sin cambiar datos, también con una petición forzada;
   - el retroceso del Superadmin a Planificación no descongela;
   - la nueva aprobación favorable tras el retroceso no crea otra versión;
@@ -313,13 +313,13 @@
   - un proyecto que pasó de Planificación antes de esta spec muestra "Sin línea base registrada" y no admite ediciones.
 
   Archivo: `src/tests/Feature/Planning/FrozenPlanTest.php`
-- [ ] T049 [P] [US5] Test de la vista de líneas base: versión vigente de las tres, fecha, persona que aprobó, detalle congelado (alcance, cronograma y costo) y el estado "Sin línea base registrada". Archivo: `src/tests/Feature/Planning/BaselinesViewTest.php`
+- [X] T049 [P] [US5] Test de la vista de líneas base: versión vigente de las tres, fecha, persona que aprobó, detalle congelado (alcance, cronograma y costo) y el estado "Sin línea base registrada". Archivo: `src/tests/Feature/Planning/BaselinesViewTest.php`
 
 ### Implementación de la historia 5
 
-- [ ] T050 [US5] Cambiar `PhaseApprovalService::record()` para que, en Planificación y con decisión favorable, delegue en `BaselineService::freezeWith()` con el cierre que llama a `PhaseEngine::recordApproval()` (misma firma; archivo de la 004: cambio mínimo), y hacer que `PhaseApprovalController` también traduzca `PlanningException` en mensaje de formulario. Archivos: `src/app/Services/PhaseApprovalService.php` y `src/app/Http/Controllers/PhaseApprovalController.php`
-- [ ] T051 [US5] Crear `BaselineController` (`index`) y registrar `baselines.index`. Archivos: `src/app/Http/Controllers/BaselineController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T052 [US5] Crear la vista de líneas base (versión, fecha, aprobación de origen y detalle congelado) y mostrar en el resumen, en Alcance, Cronograma y Presupuesto el estado `frozen` o `freezing`, con el botón de edición oculto y un aviso con texto e icono que explica que los cambios se tramitan como solicitud de cambio. Archivos: `src/resources/views/projects/planning/baselines/index.blade.php` y las vistas de T030, T035, T041 y T046
+- [X] T050 [US5] Cambiar `PhaseApprovalService::record()` para que, en Planificación y con decisión favorable, delegue en `BaselineService::freezeWith()` con el cierre que llama a `PhaseEngine::recordApproval()` (misma firma; archivo de la 004: cambio mínimo), y hacer que `PhaseApprovalController` también traduzca `PlanningException` en mensaje de formulario. Archivos: `src/app/Services/PhaseApprovalService.php` y `src/app/Http/Controllers/PhaseApprovalController.php`
+- [X] T051 [US5] Crear `BaselineController` (`index`) y registrar `baselines.index`. Archivos: `src/app/Http/Controllers/BaselineController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T052 [US5] Crear la vista de líneas base (versión, fecha, aprobación de origen y detalle congelado) y mostrar en el resumen, en Alcance, Cronograma y Presupuesto el estado `frozen` o `freezing`, con el botón de edición oculto y un aviso con texto e icono que explica que los cambios se tramitan como solicitud de cambio. Archivos: `src/resources/views/projects/planning/baselines/index.blade.php` y las vistas de T030, T035, T041 y T046
 
 **Checkpoint**: escenarios 11 a 13 de `quickstart.md`.
 
