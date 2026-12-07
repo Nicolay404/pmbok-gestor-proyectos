@@ -1,14 +1,21 @@
-{{-- Diálogo modal accesible. Se reabre solo si su formulario volvió con errores (campo oculto _dialog). --}}
+{{-- Diálogo modal accesible con cierre ligero (closedby="any"). Se reabre solo si su formulario volvió con errores (_dialog). --}}
 @props(['id', 'title'])
 
-<dialog id="{{ $id }}" aria-labelledby="{{ $id }}-titulo"
+<dialog id="{{ $id }}" closedby="any" aria-labelledby="{{ $id }}-titulo"
         @if(old('_dialog') === $id && $errors->any()) data-open-on-load @endif
-        class="w-[min(36rem,calc(100vw-2rem))] rounded-contenedor border border-borde bg-superficie p-0 text-texto shadow-lg">
+        class="w-[min(36rem,calc(100vw-2rem))] rounded-contenedor border border-borde bg-superficie p-0 text-texto shadow-xl">
     <div class="p-6">
-        <h1 id="{{ $id }}-titulo" class="text-lg font-bold">{{ $title }}</h1>
+        <div class="flex items-start justify-between gap-4">
+            <h1 id="{{ $id }}-titulo" class="text-lg font-bold leading-snug text-texto">{{ $title }}</h1>
+            <button type="button" data-close-dialog="{{ $id }}"
+                    aria-label="Cerrar diálogo"
+                    class="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-borde bg-superficie text-texto-secundario transition hover:bg-fondo hover:text-texto">
+                <x-icon name="x" size="size-4" />
+            </button>
+        </div>
 
         @if(old('_dialog') === $id && $errors->any())
-            <div role="alert" class="mt-3 rounded-tarjeta border border-salud-rojo bg-salud-rojo-fondo px-4 py-3 text-sm text-salud-rojo">
+            <div role="alert" class="mt-4 rounded-tarjeta border border-salud-rojo bg-salud-rojo-fondo px-4 py-3 text-sm text-salud-rojo">
                 <p class="font-semibold">Revisa los datos:</p>
                 <ul class="mt-1 list-disc pl-5">
                     @foreach ($errors->all() as $error)
