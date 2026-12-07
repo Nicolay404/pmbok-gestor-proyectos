@@ -236,7 +236,7 @@ it('audita cada cambio con el valor anterior y el nuevo (FR-026)', function (): 
     $this->actingAs($this->manager)->put(route('scope.items.update', [$this->project, $item['id']]), itemPayload(['version' => 4, 'name' => 'Renombrado']));
     $this->actingAs($this->manager)->delete(route('scope.items.destroy', [$this->project, $item['id']]), ['version' => 5]);
 
-    $statement = AuditLog::query()->where('action', 'plan.scope_statement_saved')->orderBy('created_at')->get();
+    $statement = AuditLog::query()->where('action', 'plan.scope_statement_saved')->orderBy('occurred_at')->get();
     expect($statement)->toHaveCount(2)
         ->and($statement[1]->before['included'])->toBe('Primero')
         ->and($statement[1]->after['included'])->toBe('Segundo');
