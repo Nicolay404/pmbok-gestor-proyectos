@@ -42,4 +42,20 @@ trait CleansMongoCollections
 
         Storage::fake('local');
     }
+
+    /**
+     * Limpia las colecciones de las specs 002 a 004 (interesados y actas) y simula el disco de evidencias.
+     */
+    protected function cleanSpec004Collections(): void
+    {
+        $this->cleanSpec003Collections();
+
+        /** @var Connection $connection */
+        $connection = DB::connection('mongodb');
+        $database = $connection->getDatabase();
+
+        foreach (['stakeholders', 'project_charters'] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    }
 }

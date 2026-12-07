@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Project;
+use App\Models\ProjectCharter;
+use App\Models\Stakeholder;
 use App\Models\User;
 use App\Services\ProjectService;
 use Database\Seeders\DeliverableTemplateSeeder;
@@ -33,4 +35,24 @@ function createProjectFor(User $manager, array $overrides = [], ?User $superadmi
         'planned_end' => now()->addMonths(3)->toDateString(),
         'manager_id' => (string) $manager->getKey(),
     ], $overrides), $superadmin);
+}
+
+/*
+| Ayudas de la spec 004: interesados y actas creados directamente con sus fábricas.
+*/
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function createStakeholderFor(Project $project, array $overrides = []): Stakeholder
+{
+    return Stakeholder::factory()->forProject($project)->create($overrides);
+}
+
+/**
+ * Acta completa y aprobada por el sponsor indicado, con su decisión en el historial.
+ */
+function approvedCharterFor(Project $project, Stakeholder $sponsor): ProjectCharter
+{
+    return ProjectCharter::factory()->forProject($project)->approvedBy($sponsor)->create();
 }
