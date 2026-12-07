@@ -176,7 +176,7 @@
 
 - [X] T056 Revisión de accesibilidad de las vistas nuevas con la skill `modern-web-guidance`: teclado, foco visible, diálogos, etiquetas, contraste AA y nada por debajo de 768 px roto (FR-022, principio VI)
 - [X] T057 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage` y comprobar cobertura de al menos 80 % en `app/Services` y `app/Policies`
-- [ ] T058 Recorrer [quickstart.md](quickstart.md) completo y anotar en el PR los tiempos medidos de SC-003 y SC-004
+- [X] T058 Recorrer [quickstart.md](quickstart.md) completo y anotar en el PR los tiempos medidos de SC-003 y SC-004
 - [ ] T059 [P] Actualizar `AGENTS.md` §1 (estado actual con la spec 003), marcar la 003 en `docs/equipo/responsables.md`, cambiar ADR-004 a "Aceptada" y añadir lecciones en `docs/lecciones-aprendidas.md`
 
 ---
