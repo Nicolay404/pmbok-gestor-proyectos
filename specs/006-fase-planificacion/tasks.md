@@ -475,7 +475,7 @@
 
 ### Tests de la historia 8
 
-- [ ] T090 [P] [US8] Test de las comunicaciones:
+- [X] T090 [P] [US8] Test de las comunicaciones:
   - alta y edición con `Communication.information`, `Communication.stakeholder_ids` (al menos uno, del proyecto y activos), `Communication.frequency`, `Communication.medium` y `Communication.owner`;
   - cada error junto al campo;
   - destinatarios inactivos marcados y no ofrecidos;
@@ -483,14 +483,14 @@
   - auditoría, permitido con las líneas base congeladas y aislamiento.
 
   Archivo: `src/tests/Feature/Planning/CommunicationTest.php`
-- [ ] T091 [P] [US8] Test de los criterios de calidad: alta y edición con `QualityCriterion.scope_item_id` (opcional, del mismo proyecto), `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`; cada error junto al campo; `quality_criteria` completo con un criterio y vuelve a pendiente al borrar el último; auditoría, permitido con las líneas base congeladas y aislamiento. Archivo: `src/tests/Feature/Planning/QualityTest.php`
+- [X] T091 [P] [US8] Test de los criterios de calidad: alta y edición con `QualityCriterion.scope_item_id` (opcional, del mismo proyecto), `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`; cada error junto al campo; `quality_criteria` completo con un criterio y vuelve a pendiente al borrar el último; auditoría, permitido con las líneas base congeladas y aislamiento. Archivo: `src/tests/Feature/Planning/QualityTest.php`
 
 ### Implementación de la historia 8
 
-- [ ] T092 [US8] Crear `CommunicationService` y `QualityService` (`forProject`, alta, edición y eliminación), que auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/CommunicationService.php` y `src/app/Services/QualityService.php`
-- [ ] T093 [P] [US8] Crear los Form Requests `StoreCommunicationRequest` (con las reglas de `Communication.information`, `Communication.stakeholder_ids`, `Communication.frequency`, `Communication.medium` y `Communication.owner`) y `StoreQualityCriterionRequest` (con las de `QualityCriterion.scope_item_id`, `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`). Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T094 [US8] Crear `CommunicationController` y `QualityController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T095 [US8] Crear las vistas del plan de comunicaciones (destinatarios como lista, frecuencia, medio y responsable) y de los criterios de calidad, con diálogos de alta, edición y eliminación con confirmación y estados vacíos. Archivos: `src/resources/views/projects/planning/communications/index.blade.php`, `src/resources/views/projects/planning/quality/index.blade.php` y sus parciales
+- [X] T092 [US8] Crear `CommunicationService` y `QualityService` (`forProject`, alta, edición y eliminación), que auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/CommunicationService.php` y `src/app/Services/QualityService.php`
+- [X] T093 [P] [US8] Crear los Form Requests `StoreCommunicationRequest` (con las reglas de `Communication.information`, `Communication.stakeholder_ids`, `Communication.frequency`, `Communication.medium` y `Communication.owner`) y `StoreQualityCriterionRequest` (con las de `QualityCriterion.scope_item_id`, `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`). Mensajes en español. Carpeta: `src/app/Http/Requests/`
+- [X] T094 [US8] Crear `CommunicationController` y `QualityController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T095 [US8] Crear las vistas del plan de comunicaciones (destinatarios como lista, frecuencia, medio y responsable) y de los criterios de calidad, con diálogos de alta, edición y eliminación con confirmación y estados vacíos. Archivos: `src/resources/views/projects/planning/communications/index.blade.php`, `src/resources/views/projects/planning/quality/index.blade.php` y sus parciales
 
 **Checkpoint**: escenario 17 de `quickstart.md`.
 

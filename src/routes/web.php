@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BaselineController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CharterAttachmentController;
+use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
+use App\Http\Controllers\QualityController;
 use App\Http\Controllers\RaciController;
 use App\Http\Controllers\RiskCategoryController;
 use App\Http\Controllers\RiskController;
@@ -192,6 +194,16 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/proyectos/{project}/planificacion/riesgos', [RiskController::class, 'store'])->name('risks.store');
     Route::put('/proyectos/{project}/planificacion/riesgos/{risk}', [RiskController::class, 'update'])->name('risks.update');
     Route::delete('/proyectos/{project}/planificacion/riesgos/{risk}', [RiskController::class, 'destroy'])->name('risks.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/comunicaciones', [CommunicationController::class, 'index'])->name('communications.index');
+    Route::post('/proyectos/{project}/planificacion/comunicaciones', [CommunicationController::class, 'store'])->name('communications.store');
+    Route::put('/proyectos/{project}/planificacion/comunicaciones/{communication}', [CommunicationController::class, 'update'])->name('communications.update');
+    Route::delete('/proyectos/{project}/planificacion/comunicaciones/{communication}', [CommunicationController::class, 'destroy'])->name('communications.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/calidad', [QualityController::class, 'index'])->name('quality.index');
+    Route::post('/proyectos/{project}/planificacion/calidad', [QualityController::class, 'store'])->name('quality.store');
+    Route::put('/proyectos/{project}/planificacion/calidad/{criterion}', [QualityController::class, 'update'])->name('quality.update');
+    Route::delete('/proyectos/{project}/planificacion/calidad/{criterion}', [QualityController::class, 'destroy'])->name('quality.destroy');
 
     Route::get('/configuracion/categorias-riesgo', [RiskCategoryController::class, 'index'])->name('risk-categories.index');
     Route::post('/configuracion/categorias-riesgo', [RiskCategoryController::class, 'store'])->name('risk-categories.store');
