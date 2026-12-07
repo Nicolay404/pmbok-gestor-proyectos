@@ -515,11 +515,11 @@
 
 ## Fase 15: Cierre del PR 2
 
-- [ ] T101 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 006 en `docs/equipo/responsables.md` y, si hubo aprendizajes, añadir entradas a `docs/lecciones-aprendidas.md`
-- [ ] T102 [P] Revisar la accesibilidad de las vistas del PR 2 en `src/resources/views/projects/planning/` y `src/resources/views/settings/risk-categories/` (matriz RACI con teclado, niveles de riesgo con texto e icono, diálogos) y los hallazgos típicos de SonarCloud (ids únicos en bucles, sin `tabindex`, sin `autofocus`, sin `role="status"` donde `output` sirva)
+- [X] T101 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 006 en `docs/equipo/responsables.md` y, si hubo aprendizajes, añadir entradas a `docs/lecciones-aprendidas.md`
+- [X] T102 [P] Revisar la accesibilidad de las vistas del PR 2 en `src/resources/views/projects/planning/` y `src/resources/views/settings/risk-categories/` (matriz RACI con teclado, niveles de riesgo con texto e icono, diálogos) y los hallazgos típicos de SonarCloud (ids únicos en bucles, sin `tabindex`, sin `autofocus`, sin `role="status"` donde `output` sirva)
 - [ ] T103 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `TeamService`, `RaciService`, `RiskService`, `RiskCategoryService`, `CommunicationService`, `QualityService`, `RiskCategoryPolicy` y los servicios del PR 1
 - [ ] T104 Recorrer los escenarios 14 a 17 de `specs/006-fase-planificacion/quickstart.md` y la prueba "Base ya sembrada" sobre una base recién sembrada y sobre una ya sembrada
-- [ ] T105 Anotar en `specs/006-fase-planificacion/plan.md` las desviaciones del PR 2
+- [X] T105 Anotar en `specs/006-fase-planificacion/plan.md` las desviaciones del PR 2
 - [ ] T106 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 2 avisando de los archivos compartidos y de la 003 y la 004 que se tocan
 
 ---

@@ -12,7 +12,7 @@ Reparto propuesto en [ADR-002 D7](../decisions/ADR-002-decisiones-iniciales.md) 
 | 003 | `003-portafolio-fases` | 1 | 002 | Nicolay | rafapalacios5 | Integrada | #13 |
 | 004 | `004-fase-inicio` | 1 | 003 | mpguallo | Nicolay | Integrada | #15, #16 |
 | 005 | `005-cmi-basico` | 1 | 004 | rafapalacios5 | mpguallo | En revisión | |
-| 006 | `006-fase-planificacion` | 2 | 004 | mpguallo | Nicolay | En implementación | #19, #21 |
+| 006 | `006-fase-planificacion` | 2 | 004 | mpguallo | Nicolay | En revisión | #19, #21, #22 |
 | 007 | `007-fase-ejecucion` | 2 | 006 | mpguallo | Nicolay | Pendiente | |
 | 008 | `008-seguimiento-control` | 3 | 007 | rafapalacios5 | mpguallo | Pendiente | |
 | 009 | `009-fase-cierre` | 3 | 008 | mpguallo | Nicolay | Pendiente | |
