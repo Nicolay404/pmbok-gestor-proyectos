@@ -13,6 +13,7 @@ use App\Http\Controllers\PhaseRetreatController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectPhaseController;
+use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
 use App\Http\Controllers\StakeholderController;
@@ -117,4 +118,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/proyectos/{project}/acta/decision', [ProjectCharterController::class, 'decide'])->name('charter.decide');
     Route::post('/proyectos/{project}/acta/reabrir', [ProjectCharterController::class, 'reopen'])->name('charter.reopen');
     Route::get('/proyectos/{project}/acta/eventos/{event}/adjunto', CharterAttachmentController::class)->name('charter.attachment');
+});
+
+// Spec 005: CMI básico de proyecto y de portafolio (contracts/rutas-y-politicas.md).
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/proyectos/{project}/cmi', [ProjectScorecardController::class, 'show'])->name('projects.scorecard');
 });

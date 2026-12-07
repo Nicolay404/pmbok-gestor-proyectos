@@ -43,18 +43,18 @@
 
 ### Tests de la Historia 1 (escribir primero y comprobar que fallan)
 
-- [ ] T008 [P] [US1] Escribir tests unitarios de `ProjectHealthEvaluator` cubriendo días en fase (inicio, avance, retroceso, rechazo, cierre, fecha futura) y umbrales de salud (14/15/29/30 días, fecha fin vencida/próxima, pausa, cancelado, cerrado, gerente desactivado) en `src/tests/Unit/ProjectHealthEvaluatorTest.php`
-- [ ] T009 [P] [US1] Escribir tests unitarios de `ProjectScorecardService` (entregables obligatorios/opcionales, división por cero con 0 obligatorios, `canAdvance`, resumen del acta cuando existe o no existe) en `src/tests/Unit/ProjectScorecardServiceTest.php`
-- [ ] T010 [P] [US4] Escribir tests unitarios de `CmiWidgetCatalog` (widgets únicos y ordenados para `project` y `portfolio`, anchos válidos 1/2/4) en `src/tests/Unit/CmiWidgetCatalogTest.php`
-- [ ] T011 [P] [US1] Escribir tests de integración HTTP del CMI de proyecto (fase, días, entregables, semáforo, reflejo inmediato tras completar un entregable y vista de proyecto cerrado) en `src/tests/Feature/Scorecards/ProjectScorecardTest.php`
+- [X] T008 [P] [US1] Escribir tests unitarios de `ProjectHealthEvaluator` cubriendo días en fase (inicio, avance, retroceso, rechazo, cierre, fecha futura) y umbrales de salud (14/15/29/30 días, fecha fin vencida/próxima, pausa, cancelado, cerrado, gerente desactivado) en `src/tests/Unit/ProjectHealthEvaluatorTest.php`
+- [X] T009 [P] [US1] Escribir tests unitarios de `ProjectScorecardService` (entregables obligatorios/opcionales, división por cero con 0 obligatorios, `canAdvance`, resumen del acta cuando existe o no existe) en `src/tests/Unit/ProjectScorecardServiceTest.php`
+- [X] T010 [P] [US4] Escribir tests unitarios de `CmiWidgetCatalog` (widgets únicos y ordenados para `project` y `portfolio`, anchos válidos 1/2/4) en `src/tests/Unit/CmiWidgetCatalogTest.php`
+- [X] T011 [P] [US1] Escribir tests de integración HTTP del CMI de proyecto (fase, días, entregables, semáforo, reflejo inmediato tras completar un entregable y vista de proyecto cerrado) en `src/tests/Feature/Scorecards/ProjectScorecardTest.php`
 
 ### Implementación de la Historia 1
 
-- [ ] T012 [P] [US1] Implementar `ProjectHealthEvaluator` leyendo `config/cmi.php` según `contracts/servicios-y-widgets.md` en `src/app/Services/ProjectHealthEvaluator.php`
-- [ ] T013 [P] [US4] Implementar `CmiWidgetCatalog` declarando los bloques de `project` y `portfolio` según `contracts/servicios-y-widgets.md` en `src/app/Services/CmiWidgetCatalog.php`
-- [ ] T014 [US1] Implementar `ProjectScorecardService` reutilizando `Project::deliverablesFor()`, `Project::mandatoryFor()`, `Project::missingMandatory()`, `PhaseEngine::canAdvance()` y `ProjectCharterService::forProject()` en `src/app/Services/ProjectScorecardService.php`
-- [ ] T015 [P] [US1] Crear los 6 widgets independientes de proyecto (`project-health`, `project-phase`, `project-phase-days`, `project-deliverables-summary`, `project-deliverables-chart`, `project-pending-deliverables`) en `src/resources/views/components/cmi/widgets/`
-- [ ] T016 [US1] Implementar `ProjectScorecardController` en `src/app/Http/Controllers/ProjectScorecardController.php`, la vista `src/resources/views/scorecards/project.blade.php` y el enlace en `src/resources/views/components/project-nav.blade.php`
+- [X] T012 [P] [US1] Implementar `ProjectHealthEvaluator` leyendo `config/cmi.php` según `contracts/servicios-y-widgets.md` en `src/app/Services/ProjectHealthEvaluator.php`
+- [X] T013 [P] [US4] Implementar `CmiWidgetCatalog` declarando los bloques de `project` y `portfolio` según `contracts/servicios-y-widgets.md` en `src/app/Services/CmiWidgetCatalog.php`
+- [X] T014 [US1] Implementar `ProjectScorecardService` reutilizando `Project::deliverablesFor()`, `Project::mandatoryFor()`, `Project::missingMandatory()`, `PhaseEngine::canAdvance()` y `ProjectCharterService::forProject()` en `src/app/Services/ProjectScorecardService.php`
+- [X] T015 [P] [US1] Crear los 6 widgets independientes de proyecto (`project-health`, `project-phase`, `project-phase-days`, `project-deliverables-summary`, `project-deliverables-chart`, `project-pending-deliverables`) en `src/resources/views/components/cmi/widgets/`
+- [X] T016 [US1] Implementar `ProjectScorecardController` en `src/app/Http/Controllers/ProjectScorecardController.php`, la vista `src/resources/views/scorecards/project.blade.php` y el enlace en `src/resources/views/components/project-nav.blade.php`
 
 **Checkpoint**: CMI de proyecto completo y validado en verde con Pest.
 
