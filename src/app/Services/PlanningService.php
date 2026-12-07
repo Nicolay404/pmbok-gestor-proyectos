@@ -100,6 +100,15 @@ class PlanningService
      */
     public function commit(ProjectPlan $plan, int $version, array $set, User $actor): ProjectPlan
     {
+        // Antes de mirar los topes: un plan que ya no está abierto o una versión vieja tienen prioridad sobre ellos.
+        if (! $plan->isOpen()) {
+            throw new PlanFrozen;
+        }
+
+        if ($plan->version !== $version) {
+            throw new StalePlan;
+        }
+
         foreach (self::LIST_LABELS as $list => $label) {
             $limit = (int) config("planning.limits.{$list}");
 

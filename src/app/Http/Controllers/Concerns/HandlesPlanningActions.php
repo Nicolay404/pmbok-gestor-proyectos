@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Exceptions\Phases\PhaseException;
+use App\Exceptions\Planning\PlanItemNotFound;
 use App\Exceptions\Planning\PlanningException;
 use App\Models\Project;
 use App\Models\User;
@@ -26,6 +27,8 @@ trait HandlesPlanningActions
 
         try {
             $message = $action($actor);
+        } catch (PlanItemNotFound) {
+            abort(404);
         } catch (PlanningException|PhaseException $exception) {
             return back()->withInput($request->except('attachment'))->with('error', $exception->getMessage());
         }

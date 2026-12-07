@@ -157,7 +157,7 @@
 
 ### Tests de la historia 2
 
-- [ ] T031 [P] [US2] Test del alcance:
+- [X] T031 [P] [US2] Test del alcance:
   - crear elementos y subelementos de la EDT con código y marca de paquete de trabajo;
   - cada error de validación de `ScopeItem.name`, `ScopeItem.description`, `ScopeItem.acceptance_criterion` y `ScopeItem.estimate`, mostrado junto al campo;
   - la declaración de alcance (`ProjectPlan.scope_statement`);
@@ -175,15 +175,15 @@
 
 ### Implementación de la historia 2
 
-- [ ] T032 [US2] Crear `ScopeService` (crear, editar, mover, reordenar y eliminar elementos, y guardar la declaración), que usa `ScopeTree`, audita cada cambio y llama a `PlanningDeliverableSync`; al eliminar un elemento comprueba que no tenga actividades, y rechaza con `ScopeKindNotAllowed` el `ScopeItem.kind` que el enfoque no admite. Archivo: `src/app/Services/ScopeService.php`
-- [ ] T033 [P] [US2] Crear los Form Requests:
+- [X] T032 [US2] Crear `ScopeService` (crear, editar, mover, reordenar y eliminar elementos, y guardar la declaración), que usa `ScopeTree`, audita cada cambio y llama a `PlanningDeliverableSync`; al eliminar un elemento comprueba que no tenga actividades, y rechaza con `ScopeKindNotAllowed` el `ScopeItem.kind` que el enfoque no admite. Archivo: `src/app/Services/ScopeService.php`
+- [X] T033 [P] [US2] Crear los Form Requests:
   - `SaveScopeStatementRequest`, con `ProjectPlan.scope_statement` (incluido y excluido, hasta 4000 caracteres cada uno);
   - `StoreScopeItemRequest` (alta y edición), con `ScopeItem.kind` (admitido por `ProjectPlan.approach`), `ScopeItem.parent_id`, `ScopeItem.name` (de 1 a 160), `ScopeItem.description` (hasta 1000), `ScopeItem.acceptance_criterion` (hasta 500) y `ScopeItem.estimate` (de 1 a 999);
   - `MoveScopeItemRequest`, con la dirección o el nuevo `ScopeItem.parent_id`.
 
   Todos con `ProjectPlan.version`. Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T034 [US2] Crear `ScopeController` (`index`, `statement`, `store`, `update`, `move` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScopeController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T035 [US2] Crear la vista del alcance:
+- [X] T034 [US2] Crear `ScopeController` (`index`, `statement`, `store`, `update`, `move` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/ScopeController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T035 [US2] Crear la vista del alcance:
   - declaración de alcance;
   - EDT como árbol anidado con códigos y la marca de paquete de trabajo;
   - backlog en orden de prioridad;

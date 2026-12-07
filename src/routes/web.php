@@ -18,6 +18,7 @@ use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
+use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
@@ -134,4 +135,11 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/proyectos/{project}/planificacion', [PlanningController::class, 'show'])->name('planning.show');
     Route::put('/proyectos/{project}/planificacion/enfoque', [PlanningController::class, 'approach'])->name('planning.approach');
+
+    Route::get('/proyectos/{project}/planificacion/alcance', [ScopeController::class, 'index'])->name('scope.index');
+    Route::put('/proyectos/{project}/planificacion/alcance/declaracion', [ScopeController::class, 'statement'])->name('scope.statement');
+    Route::post('/proyectos/{project}/planificacion/alcance/elementos', [ScopeController::class, 'store'])->name('scope.items.store');
+    Route::put('/proyectos/{project}/planificacion/alcance/elementos/{item}', [ScopeController::class, 'update'])->name('scope.items.update');
+    Route::post('/proyectos/{project}/planificacion/alcance/elementos/{item}/mover', [ScopeController::class, 'move'])->name('scope.items.move');
+    Route::delete('/proyectos/{project}/planificacion/alcance/elementos/{item}', [ScopeController::class, 'destroy'])->name('scope.items.destroy');
 });
