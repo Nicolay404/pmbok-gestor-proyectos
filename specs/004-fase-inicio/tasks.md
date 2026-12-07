@@ -319,7 +319,7 @@
 - [X] T053 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en los 4 servicios y las 2 Policies nuevas
 - [ ] T054 Recorrer los 14 escenarios de `quickstart.md` sobre una base recién sembrada (`migrate:fresh --seed`) y sobre una base ya sembrada (`migrate --seed`)
 - [X] T055 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 004 en `docs/equipo/responsables.md` y, si hubo aprendizajes, añadir una entrada a `docs/lecciones-aprendidas.md`
-- [ ] T056 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR de implementación avisando de los archivos compartidos y de la 003 que se tocan (sección "Cambios en archivos compartidos" del plan)
+- [X] T056 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR de implementación avisando de los archivos compartidos y de la 003 que se tocan (sección "Cambios en archivos compartidos" del plan)
 
 ---
 
