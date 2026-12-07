@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BaselineController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CharterAttachmentController;
+use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
@@ -20,14 +21,24 @@ use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectScorecardController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
+use App\Http\Controllers\QualityController;
+use App\Http\Controllers\RaciController;
+use App\Http\Controllers\RiskCategoryController;
+use App\Http\Controllers\RiskController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
+use App\Models\Communication;
 use App\Models\Project;
+use App\Models\QualityCriterion;
+use App\Models\Risk;
+use App\Models\RiskCategory;
 use App\Models\Stakeholder;
+use App\Models\TeamMember;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Route as RouteDefinition;
 use Illuminate\Support\Facades\Auth;
@@ -105,6 +116,17 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
 // Spec 004: fase de Inicio, interesados y acta de constitución (contracts/rutas.md).
 // Un interesado de otro proyecto en la URL responde 404.
+// Spec 006 (parte P2): los recursos hijo se limitan a su proyecto; uno de otro proyecto responde 404.
+foreach (['member' => TeamMember::class, 'risk' => Risk::class, 'communication' => Communication::class, 'criterion' => QualityCriterion::class] as $parameter => $model) {
+    Route::bind($parameter, static function (string $value, RouteDefinition $route) use ($model): object {
+        $project = $route->parameter('project');
+        $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
+
+        return $model::query()->where('project_id', $projectId)->findOrFail($value);
+    });
+}
+Route::bind('category', static fn (string $value): RiskCategory => RiskCategory::query()->findOrFail($value));
+
 Route::bind('stakeholder', static function (string $value, RouteDefinition $route): Stakeholder {
     $project = $route->parameter('project');
     $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
@@ -157,4 +179,35 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::delete('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'destroy'])->name('budget.lines.destroy');
 
     Route::get('/proyectos/{project}/planificacion/lineas-base', [BaselineController::class, 'index'])->name('baselines.index');
+
+    // Parte P2: equipo, RACI, riesgos, comunicaciones y calidad (en cualquier fase con el proyecto Activo).
+    Route::get('/proyectos/{project}/planificacion/equipo', [TeamController::class, 'index'])->name('team.index');
+    Route::post('/proyectos/{project}/planificacion/equipo', [TeamController::class, 'store'])->name('team.store');
+    Route::put('/proyectos/{project}/planificacion/equipo/{member}', [TeamController::class, 'update'])->name('team.update');
+    Route::patch('/proyectos/{project}/planificacion/equipo/{member}/baja', [TeamController::class, 'leave'])->name('team.leave');
+    Route::delete('/proyectos/{project}/planificacion/equipo/{member}', [TeamController::class, 'destroy'])->name('team.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/raci', [RaciController::class, 'index'])->name('raci.index');
+    Route::put('/proyectos/{project}/planificacion/raci', [RaciController::class, 'update'])->name('raci.update');
+
+    Route::get('/proyectos/{project}/planificacion/riesgos', [RiskController::class, 'index'])->name('risks.index');
+    Route::post('/proyectos/{project}/planificacion/riesgos', [RiskController::class, 'store'])->name('risks.store');
+    Route::put('/proyectos/{project}/planificacion/riesgos/{risk}', [RiskController::class, 'update'])->name('risks.update');
+    Route::delete('/proyectos/{project}/planificacion/riesgos/{risk}', [RiskController::class, 'destroy'])->name('risks.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/comunicaciones', [CommunicationController::class, 'index'])->name('communications.index');
+    Route::post('/proyectos/{project}/planificacion/comunicaciones', [CommunicationController::class, 'store'])->name('communications.store');
+    Route::put('/proyectos/{project}/planificacion/comunicaciones/{communication}', [CommunicationController::class, 'update'])->name('communications.update');
+    Route::delete('/proyectos/{project}/planificacion/comunicaciones/{communication}', [CommunicationController::class, 'destroy'])->name('communications.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/calidad', [QualityController::class, 'index'])->name('quality.index');
+    Route::post('/proyectos/{project}/planificacion/calidad', [QualityController::class, 'store'])->name('quality.store');
+    Route::put('/proyectos/{project}/planificacion/calidad/{criterion}', [QualityController::class, 'update'])->name('quality.update');
+    Route::delete('/proyectos/{project}/planificacion/calidad/{criterion}', [QualityController::class, 'destroy'])->name('quality.destroy');
+
+    Route::get('/configuracion/categorias-riesgo', [RiskCategoryController::class, 'index'])->name('risk-categories.index');
+    Route::post('/configuracion/categorias-riesgo', [RiskCategoryController::class, 'store'])->name('risk-categories.store');
+    Route::put('/configuracion/categorias-riesgo/{category}', [RiskCategoryController::class, 'update'])->name('risk-categories.update');
+    Route::patch('/configuracion/categorias-riesgo/{category}/desactivar', [RiskCategoryController::class, 'deactivate'])->name('risk-categories.deactivate');
+    Route::patch('/configuracion/categorias-riesgo/{category}/reactivar', [RiskCategoryController::class, 'reactivate'])->name('risk-categories.reactivate');
 });

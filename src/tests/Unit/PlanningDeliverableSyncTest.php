@@ -3,8 +3,13 @@
 use App\Enums\Phase;
 use App\Enums\ProjectStatus;
 use App\Models\AuditLog;
+use App\Models\Communication;
 use App\Models\Project;
 use App\Models\ProjectPlan;
+use App\Models\QualityCriterion;
+use App\Models\RaciAssignment;
+use App\Models\Risk;
+use App\Models\TeamMember;
 use App\Models\User;
 use App\Services\PlanningDeliverableSync;
 use Tests\Concerns\CleansMongoCollections;
@@ -135,3 +140,57 @@ it('no toca los entregables si el proyecto no está en Planificación o no está
     'en Ejecución' => [Phase::Execution, ProjectStatus::Active],
     'en pausa' => [Phase::Planning, ProjectStatus::Paused],
 ]);
+
+it('completa raci_matrix con al menos un miembro, una fila y ninguna fila incompleta (FR-024)', function (): void {
+    $project = planningProject($this->manager);
+    createPlanFor($project, ['approach' => 'predictive', 'approach_rationale' => 'x', 'scope_items' => [planScopeItem(['id' => 'e1'])]]);
+    $ana = TeamMember::factory()->forProject($project)->create(['name' => 'Ana']);
+    $luis = TeamMember::factory()->forProject($project)->create(['name' => 'Luis']);
+
+    $this->sync->sync($project, $this->manager);
+    expect(planningStatuses($project)['raci_matrix'])->toBe('pending');
+
+    RaciAssignment::factory()->forProject($project)->create(['scope_item_id' => 'e1', 'member_id' => (string) $ana->getKey(), 'role' => 'A']);
+    $this->sync->sync($project->fresh(), $this->manager);
+    expect(planningStatuses($project)['raci_matrix'])->toBe('pending');
+
+    RaciAssignment::factory()->forProject($project)->create(['scope_item_id' => 'e1', 'member_id' => (string) $luis->getKey(), 'role' => 'R']);
+    $this->sync->sync($project->fresh(), $this->manager);
+    expect(planningStatuses($project)['raci_matrix'])->toBe('completed');
+
+    $id = $project->getKey();
+    expect(collect($project->fresh()->deliverables)->firstWhere('key', 'raci_matrix')['evidence']['url'])->toEndWith("/proyectos/{$id}/planificacion/raci");
+});
+
+it('completa risk_register, communications_plan y quality_criteria con al menos un registro y los reabre al quedar vacíos', function (string $key, string $model, string $path): void {
+    $project = planningProject($this->manager);
+    createPlanFor($project);
+
+    $this->sync->sync($project, $this->manager);
+    expect(planningStatuses($project)[$key])->toBe('pending');
+
+    $record = $model::factory()->forProject($project)->create();
+    $this->sync->sync($project->fresh(), $this->manager);
+    expect(planningStatuses($project)[$key])->toBe('completed');
+
+    $id = $project->getKey();
+    expect(collect($project->fresh()->deliverables)->firstWhere('key', $key)['evidence']['url'])->toEndWith("/proyectos/{$id}/planificacion/{$path}");
+
+    $record->delete();
+    $this->sync->sync($project->fresh(), $this->manager);
+    expect(planningStatuses($project)[$key])->toBe('pending');
+})->with([
+    'riesgos' => ['risk_register', Risk::class, 'riesgos'],
+    'comunicaciones' => ['communications_plan', Communication::class, 'comunicaciones'],
+    'calidad' => ['quality_criteria', QualityCriterion::class, 'calidad'],
+]);
+
+it('los registros de otro proyecto no completan los entregables de este', function (): void {
+    $project = planningProject($this->manager);
+    createPlanFor($project);
+    Risk::factory()->forProject(planningProject($this->manager))->create();
+
+    $this->sync->sync($project, $this->manager);
+
+    expect(planningStatuses($project)['risk_register'])->toBe('pending');
+});

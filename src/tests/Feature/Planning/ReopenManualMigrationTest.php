@@ -64,3 +64,44 @@ it('es idempotente', function (): void {
 
     expect(AuditLog::query()->where('action', 'deliverable.reopened')->count())->toBe(4);
 });
+
+function runRegisterReopenMigration(): void
+{
+    $migration = require database_path('migrations/2026_12_09_000004_reopen_spec006_register_deliverables.php');
+    $migration->up();
+}
+
+it('la migración de la parte P2 reabre raci_matrix, risk_register, communications_plan y quality_criteria (FR-024a)', function (): void {
+    $project = planningProject($this->manager, $this->allCompleted);
+
+    runRegisterReopenMigration();
+
+    expect(planningStatuses($project))->toBe([
+        'development_approach' => 'completed',
+        'scope_wbs' => 'completed',
+        'schedule' => 'completed',
+        'cost_baseline' => 'completed',
+        'raci_matrix' => 'pending',
+        'risk_register' => 'pending',
+        'communications_plan' => 'pending',
+        'quality_criteria' => 'pending',
+    ]);
+
+    $entries = AuditLog::query()->where('action', 'deliverable.reopened')->get();
+    expect($entries)->toHaveCount(4)
+        ->and($entries->pluck('actor_id')->unique()->all())->toBe([null]);
+});
+
+it('la migración de P2 no toca otras fases ni proyectos no Activos y es idempotente', function (): void {
+    $execution = planningProject($this->manager, $this->allCompleted);
+    $execution->update(['current_phase' => Phase::Execution->value]);
+    $paused = planningProject($this->manager, $this->allCompleted, ProjectStatus::Paused);
+    planningProject($this->manager, $this->allCompleted);
+
+    runRegisterReopenMigration();
+    runRegisterReopenMigration();
+
+    expect(collect($execution->fresh()->deliverables)->pluck('status')->unique()->all())->toBe(['completed'])
+        ->and(planningStatuses($paused))->each->toBe('completed')
+        ->and(AuditLog::query()->where('action', 'deliverable.reopened')->count())->toBe(4);
+});

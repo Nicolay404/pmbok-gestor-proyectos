@@ -375,16 +375,16 @@
 
 ### Tests de la base
 
-- [ ] T066 [P] Test unitario de `RiskLevel::fromSeverity()` y de la severidad: `Risk.probability` por `Risk.impact` para los 25 pares, niveles bajo (1 a 4), medio (5 a 12) y alto (15 a 25), y etiquetas con texto e icono. Archivo: `src/tests/Unit/RiskLevelTest.php`
-- [ ] T067 [P] Test unitario de `RaciService::matrix()`: una fila con exactamente una `RaciAssignment.role` A y al menos una R está completa; sin A, con dos A y sin R, incompleta con su motivo; las celdas de un miembro con baja se marcan; una matriz sin filas o sin miembros no está completa. Archivo: `src/tests/Unit/RaciMatrixTest.php`
-- [ ] T068 [P] Test de `RiskCategoryPolicy`: el Superadmin activo puede ver y gestionar el catálogo; el gerente y el Superadmin desactivado, no. Archivo: `src/tests/Feature/Policies/RiskCategoryPolicyTest.php`
-- [ ] T069 [P] Ampliar `src/tests/Unit/PlanningDeliverableSyncTest.php` con las 4 claves del PR 2 (`raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria`) y sus condiciones
+- [X] T066 [P] Test unitario de `RiskLevel::fromSeverity()` y de la severidad: `Risk.probability` por `Risk.impact` para los 25 pares, niveles bajo (1 a 4), medio (5 a 12) y alto (15 a 25), y etiquetas con texto e icono. Archivo: `src/tests/Unit/RiskLevelTest.php`
+- [X] T067 [P] Test unitario de `RaciService::matrix()`: una fila con exactamente una `RaciAssignment.role` A y al menos una R está completa; sin A, con dos A y sin R, incompleta con su motivo; las celdas de un miembro con baja se marcan; una matriz sin filas o sin miembros no está completa. Archivo: `src/tests/Unit/RaciMatrixTest.php`
+- [X] T068 [P] Test de `RiskCategoryPolicy`: el Superadmin activo puede ver y gestionar el catálogo; el gerente y el Superadmin desactivado, no. Archivo: `src/tests/Feature/Policies/RiskCategoryPolicyTest.php`
+- [X] T069 [P] Ampliar `src/tests/Unit/PlanningDeliverableSyncTest.php` con las 4 claves del PR 2 (`raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria`) y sus condiciones
 
 ### Implementación de la base
 
-- [ ] T070 [P] Crear los enums `RaciRole`, `RiskResponseStrategy`, `RiskLevel` (con `fromSeverity()`, `label()` e `icon()`), `CommunicationFrequency`, `CommunicationMedium` y `OwnerType`, en `src/app/Enums/`
-- [ ] T071 [P] Crear la migración de índices de `team_members`, `raci_assignments`, `risks`, `risk_categories`, `communications` y `quality_criteria` (secciones "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_09_000003_create_spec006_register_indexes.php`
-- [ ] T072 [P] Crear los modelos y sus fábricas, todos con `ProjectScoped` salvo `RiskCategory`:
+- [X] T070 [P] Crear los enums `RaciRole`, `RiskResponseStrategy`, `RiskLevel` (con `fromSeverity()`, `label()` e `icon()`), `CommunicationFrequency`, `CommunicationMedium` y `OwnerType`, en `src/app/Enums/`
+- [X] T071 [P] Crear la migración de índices de `team_members`, `raci_assignments`, `risks`, `risk_categories`, `communications` y `quality_criteria` (secciones "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_09_000003_create_spec006_register_indexes.php`
+- [X] T072 [P] Crear los modelos y sus fábricas, todos con `ProjectScoped` salvo `RiskCategory`:
   - `TeamMember` con `TeamMember.project_id`, `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation`, `TeamMember.joined_on`, `TeamMember.left_on` y `TeamMember.created_by`;
   - `RaciAssignment` con `RaciAssignment.project_id`, `RaciAssignment.scope_item_id`, `RaciAssignment.member_id` y `RaciAssignment.role`;
   - `Risk` con `Risk.project_id`, `Risk.description`, `Risk.category_id`, `Risk.category_name`, `Risk.probability`, `Risk.impact`, `Risk.severity`, `Risk.response_strategy`, `Risk.response_plan`, `Risk.owner`, `Risk.created_by` y `Risk.updated_by`;
@@ -393,10 +393,10 @@
   - `QualityCriterion` con `QualityCriterion.project_id`, `QualityCriterion.scope_item_id`, `QualityCriterion.description`, `QualityCriterion.metric`, `QualityCriterion.verification_method`, `QualityCriterion.created_by` y `QualityCriterion.updated_by`.
 
   Archivos: `src/app/Models/` y `src/database/factories/`
-- [ ] T073 [P] Crear las excepciones `MemberInUse` y `MemberHasLeft` en `src/app/Exceptions/Planning/`, con los mensajes de `contracts/rutas.md`
-- [ ] T074 [P] Crear `RiskCategoryPolicy` (solo Superadmin activo) en `src/app/Policies/RiskCategoryPolicy.php`
-- [ ] T075 Ampliar `PlanningDeliverableSync` con las 4 claves del PR 2, con enlaces hacia `raci.index`, `risks.index`, `communications.index` y `quality.index`. Archivo: `src/app/Services/PlanningDeliverableSync.php`
-- [ ] T076 Añadir a `src/routes/web.php` (archivo compartido) los enlaces de ruta `member`, `risk`, `communication`, `criterion` y `category`, que limitan cada modelo a su proyecto y responden 404 para otro proyecto (como `stakeholder` en la spec 004), y ampliar `planning-nav` con Equipo, RACI, Riesgos, Comunicaciones y Calidad
+- [X] T073 [P] Crear las excepciones `MemberInUse` y `MemberHasLeft` en `src/app/Exceptions/Planning/`, con los mensajes de `contracts/rutas.md`
+- [X] T074 [P] Crear `RiskCategoryPolicy` (solo Superadmin activo) en `src/app/Policies/RiskCategoryPolicy.php`
+- [X] T075 Ampliar `PlanningDeliverableSync` con las 4 claves del PR 2, con enlaces hacia `raci.index`, `risks.index`, `communications.index` y `quality.index`. Archivo: `src/app/Services/PlanningDeliverableSync.php`
+- [X] T076 Añadir a `src/routes/web.php` (archivo compartido) los enlaces de ruta `member`, `risk`, `communication`, `criterion` y `category`, que limitan cada modelo a su proyecto y responden 404 para otro proyecto (como `stakeholder` en la spec 004), y ampliar `planning-nav` con Equipo, RACI, Riesgos, Comunicaciones y Calidad
 
 **Checkpoint**: T066 a T069 en verde y la suite del PR 1 sigue en verde.
 
@@ -410,7 +410,7 @@
 
 ### Tests de la historia 6
 
-- [ ] T077 [P] [US6] Test del equipo:
+- [X] T077 [P] [US6] Test del equipo:
   - alta y edición con `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation` (de 1 a 100) y `TeamMember.joined_on`;
   - cada error junto al campo;
   - la baja con `TeamMember.left_on` (no anterior al alta ni futura) conserva las asignaciones y las marca;
@@ -421,14 +421,14 @@
   - aislamiento: gerente ajeno 403, miembro de otro proyecto 404, SA solo lectura.
 
   Archivo: `src/tests/Feature/Planning/TeamTest.php`
-- [ ] T078 [P] [US6] Test de la matriz RACI: guardar celdas `RaciAssignment.role` por paquete de trabajo y elemento de backlog, guardar solo las celdas que cambiaron, quitar una celda, filas incompletas marcadas con el motivo, `raci_matrix` completo con todas las filas completas y vuelve a pendiente si se rompe, borrar un elemento de alcance elimina sus celdas, cada guardado deja su entrada de auditoría con las celdas anteriores y las nuevas (FR-026), la vista usa encabezados de fila y de columna y los fija al desplazarse, y permitido con las líneas base congeladas. Archivo: `src/tests/Feature/Planning/RaciTest.php`
+- [X] T078 [P] [US6] Test de la matriz RACI: guardar celdas `RaciAssignment.role` por paquete de trabajo y elemento de backlog, guardar solo las celdas que cambiaron, quitar una celda, filas incompletas marcadas con el motivo, `raci_matrix` completo con todas las filas completas y vuelve a pendiente si se rompe, borrar un elemento de alcance elimina sus celdas, cada guardado deja su entrada de auditoría con las celdas anteriores y las nuevas (FR-026), la vista usa encabezados de fila y de columna y los fija al desplazarse, y permitido con las líneas base congeladas. Archivo: `src/tests/Feature/Planning/RaciTest.php`
 
 ### Implementación de la historia 6
 
-- [ ] T079 [US6] Crear `TeamService` (`activeFor`, alta, edición, baja y eliminación condicionada a no tener referencias) y `RaciService` (`matrix()` y guardado en lote de las celdas que cambian), que auditan y llaman a `PlanningDeliverableSync`; `ScopeService` elimina las celdas RACI de un elemento borrado. Archivos: `src/app/Services/TeamService.php`, `src/app/Services/RaciService.php` y `src/app/Services/ScopeService.php`
-- [ ] T080 [P] [US6] Crear los Form Requests `StoreTeamMemberRequest` (alta y edición, con las reglas de `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation` y `TeamMember.joined_on`), `LeaveTeamRequest` (`TeamMember.left_on`) y `UpdateRaciRequest` (`RaciAssignment.role`, `RaciAssignment.scope_item_id` y `RaciAssignment.member_id` del mismo proyecto). Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T081 [US6] Crear `TeamController` y `RaciController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T082 [US6] Crear las vistas del equipo (tabla con alta, baja y estado con texto e icono, filtro de bajas y diálogos) y de la matriz RACI (tabla con encabezados de fila y de columna fijos al desplazarse, desplazamiento horizontal sin `tabindex` en contenedores no interactivos, filas incompletas con su motivo y un selector accesible por celda). Archivos: `src/resources/views/projects/planning/team/index.blade.php`, `src/resources/views/projects/planning/raci/index.blade.php` y sus parciales
+- [X] T079 [US6] Crear `TeamService` (`activeFor`, alta, edición, baja y eliminación condicionada a no tener referencias) y `RaciService` (`matrix()` y guardado en lote de las celdas que cambian), que auditan y llaman a `PlanningDeliverableSync`; `ScopeService` elimina las celdas RACI de un elemento borrado. Archivos: `src/app/Services/TeamService.php`, `src/app/Services/RaciService.php` y `src/app/Services/ScopeService.php`
+- [X] T080 [P] [US6] Crear los Form Requests `StoreTeamMemberRequest` (alta y edición, con las reglas de `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation` y `TeamMember.joined_on`), `LeaveTeamRequest` (`TeamMember.left_on`) y `UpdateRaciRequest` (`RaciAssignment.role`, `RaciAssignment.scope_item_id` y `RaciAssignment.member_id` del mismo proyecto). Mensajes en español. Carpeta: `src/app/Http/Requests/`
+- [X] T081 [US6] Crear `TeamController` y `RaciController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T082 [US6] Crear las vistas del equipo (tabla con alta, baja y estado con texto e icono, filtro de bajas y diálogos) y de la matriz RACI (tabla con encabezados de fila y de columna fijos al desplazarse, desplazamiento horizontal sin `tabindex` en contenedores no interactivos, filas incompletas con su motivo y un selector accesible por celda). Archivos: `src/resources/views/projects/planning/team/index.blade.php`, `src/resources/views/projects/planning/raci/index.blade.php` y sus parciales
 
 **Checkpoint**: escenario 14 de `quickstart.md`.
 
@@ -442,7 +442,7 @@
 
 ### Tests de la historia 7
 
-- [ ] T083 [P] [US7] Test de los riesgos:
+- [X] T083 [P] [US7] Test de los riesgos:
   - alta y edición con `Risk.description`, `Risk.category_id`, `Risk.probability`, `Risk.impact`, `Risk.response_strategy`, `Risk.response_plan` y `Risk.owner` (miembro o interesado del proyecto);
   - cada error junto al campo;
   - `Risk.severity` es el producto, se recalcula al cambiar y la auditoría guarda el valor anterior y el nuevo;
@@ -453,15 +453,15 @@
   - permitido con las líneas base congeladas; aislamiento (403, 404, SA en lectura).
 
   Archivo: `src/tests/Feature/Planning/RiskTest.php`
-- [ ] T084 [P] [US7] Test del catálogo de categorías: el Superadmin añade, renombra, desactiva y reactiva; `RiskCategory.name` único sin distinguir mayúsculas ni tildes (`RiskCategory.name_key`); el renombrado no cambia la copia en los riesgos existentes; el gerente recibe 403; cada cambio del catálogo deja su entrada de auditoría con el valor anterior y el nuevo (FR-026); el catálogo inicial tiene 7 categorías y `RiskCategorySeeder` es idempotente. Archivo: `src/tests/Feature/Settings/RiskCategoryTest.php`
+- [X] T084 [P] [US7] Test del catálogo de categorías: el Superadmin añade, renombra, desactiva y reactiva; `RiskCategory.name` único sin distinguir mayúsculas ni tildes (`RiskCategory.name_key`); el renombrado no cambia la copia en los riesgos existentes; el gerente recibe 403; cada cambio del catálogo deja su entrada de auditoría con el valor anterior y el nuevo (FR-026); el catálogo inicial tiene 7 categorías y `RiskCategorySeeder` es idempotente. Archivo: `src/tests/Feature/Settings/RiskCategoryTest.php`
 
 ### Implementación de la historia 7
 
-- [ ] T085 [US7] Crear `RiskCategoryService` (alta, renombrado, desactivación y reactivación) y `RiskService` (`forProject()` ordenado por severidad, alta, edición y eliminación), que calculan `Risk.severity`, copian `Risk.category_name` y `Risk.owner`, auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/RiskCategoryService.php` y `src/app/Services/RiskService.php`
-- [ ] T086 [P] [US7] Crear los Form Requests `StoreRiskRequest` (con las reglas de `Risk.description`, `Risk.category_id`, `Risk.probability`, `Risk.impact`, `Risk.response_strategy`, `Risk.response_plan` y `Risk.owner`) y `StoreRiskCategoryRequest` (`RiskCategory.name`, de 1 a 80). Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T087 [P] [US7] Crear `src/database/seeders/RiskCategorySeeder.php` (7 categorías, idempotente por `RiskCategory.name_key`) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
-- [ ] T088 [US7] Crear `RiskController` y `RiskCategoryController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T089 [US7] Crear las vistas del registro de riesgos (ordenado por severidad, nivel con texto e icono, diálogos de alta, edición y eliminación) y del catálogo de categorías del Superadmin, y añadir el enlace "Categorías de riesgo" a Configuración en `src/resources/views/layouts/app.blade.php` (archivo compartido). Archivos: `src/resources/views/projects/planning/risks/index.blade.php`, `src/resources/views/settings/risk-categories/index.blade.php` y sus parciales
+- [X] T085 [US7] Crear `RiskCategoryService` (alta, renombrado, desactivación y reactivación) y `RiskService` (`forProject()` ordenado por severidad, alta, edición y eliminación), que calculan `Risk.severity`, copian `Risk.category_name` y `Risk.owner`, auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/RiskCategoryService.php` y `src/app/Services/RiskService.php`
+- [X] T086 [P] [US7] Crear los Form Requests `StoreRiskRequest` (con las reglas de `Risk.description`, `Risk.category_id`, `Risk.probability`, `Risk.impact`, `Risk.response_strategy`, `Risk.response_plan` y `Risk.owner`) y `StoreRiskCategoryRequest` (`RiskCategory.name`, de 1 a 80). Mensajes en español. Carpeta: `src/app/Http/Requests/`
+- [X] T087 [P] [US7] Crear `src/database/seeders/RiskCategorySeeder.php` (7 categorías, idempotente por `RiskCategory.name_key`) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
+- [X] T088 [US7] Crear `RiskController` y `RiskCategoryController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T089 [US7] Crear las vistas del registro de riesgos (ordenado por severidad, nivel con texto e icono, diálogos de alta, edición y eliminación) y del catálogo de categorías del Superadmin, y añadir el enlace "Categorías de riesgo" a Configuración en `src/resources/views/layouts/app.blade.php` (archivo compartido). Archivos: `src/resources/views/projects/planning/risks/index.blade.php`, `src/resources/views/settings/risk-categories/index.blade.php` y sus parciales
 
 **Checkpoint**: escenarios 15 y 16 de `quickstart.md`.
 
@@ -475,7 +475,7 @@
 
 ### Tests de la historia 8
 
-- [ ] T090 [P] [US8] Test de las comunicaciones:
+- [X] T090 [P] [US8] Test de las comunicaciones:
   - alta y edición con `Communication.information`, `Communication.stakeholder_ids` (al menos uno, del proyecto y activos), `Communication.frequency`, `Communication.medium` y `Communication.owner`;
   - cada error junto al campo;
   - destinatarios inactivos marcados y no ofrecidos;
@@ -483,14 +483,14 @@
   - auditoría, permitido con las líneas base congeladas y aislamiento.
 
   Archivo: `src/tests/Feature/Planning/CommunicationTest.php`
-- [ ] T091 [P] [US8] Test de los criterios de calidad: alta y edición con `QualityCriterion.scope_item_id` (opcional, del mismo proyecto), `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`; cada error junto al campo; `quality_criteria` completo con un criterio y vuelve a pendiente al borrar el último; auditoría, permitido con las líneas base congeladas y aislamiento. Archivo: `src/tests/Feature/Planning/QualityTest.php`
+- [X] T091 [P] [US8] Test de los criterios de calidad: alta y edición con `QualityCriterion.scope_item_id` (opcional, del mismo proyecto), `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`; cada error junto al campo; `quality_criteria` completo con un criterio y vuelve a pendiente al borrar el último; auditoría, permitido con las líneas base congeladas y aislamiento. Archivo: `src/tests/Feature/Planning/QualityTest.php`
 
 ### Implementación de la historia 8
 
-- [ ] T092 [US8] Crear `CommunicationService` y `QualityService` (`forProject`, alta, edición y eliminación), que auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/CommunicationService.php` y `src/app/Services/QualityService.php`
-- [ ] T093 [P] [US8] Crear los Form Requests `StoreCommunicationRequest` (con las reglas de `Communication.information`, `Communication.stakeholder_ids`, `Communication.frequency`, `Communication.medium` y `Communication.owner`) y `StoreQualityCriterionRequest` (con las de `QualityCriterion.scope_item_id`, `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`). Mensajes en español. Carpeta: `src/app/Http/Requests/`
-- [ ] T094 [US8] Crear `CommunicationController` y `QualityController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T095 [US8] Crear las vistas del plan de comunicaciones (destinatarios como lista, frecuencia, medio y responsable) y de los criterios de calidad, con diálogos de alta, edición y eliminación con confirmación y estados vacíos. Archivos: `src/resources/views/projects/planning/communications/index.blade.php`, `src/resources/views/projects/planning/quality/index.blade.php` y sus parciales
+- [X] T092 [US8] Crear `CommunicationService` y `QualityService` (`forProject`, alta, edición y eliminación), que auditan y llaman a `PlanningDeliverableSync`. Archivos: `src/app/Services/CommunicationService.php` y `src/app/Services/QualityService.php`
+- [X] T093 [P] [US8] Crear los Form Requests `StoreCommunicationRequest` (con las reglas de `Communication.information`, `Communication.stakeholder_ids`, `Communication.frequency`, `Communication.medium` y `Communication.owner`) y `StoreQualityCriterionRequest` (con las de `QualityCriterion.scope_item_id`, `QualityCriterion.description`, `QualityCriterion.metric` y `QualityCriterion.verification_method`). Mensajes en español. Carpeta: `src/app/Http/Requests/`
+- [X] T094 [US8] Crear `CommunicationController` y `QualityController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
+- [X] T095 [US8] Crear las vistas del plan de comunicaciones (destinatarios como lista, frecuencia, medio y responsable) y de los criterios de calidad, con diálogos de alta, edición y eliminación con confirmación y estados vacíos. Archivos: `src/resources/views/projects/planning/communications/index.blade.php`, `src/resources/views/projects/planning/quality/index.blade.php` y sus parciales
 
 **Checkpoint**: escenario 17 de `quickstart.md`.
 
@@ -500,14 +500,14 @@
 
 ### Tests
 
-- [ ] T096 [P] Ampliar `src/tests/Feature/Planning/ManagedDeliverablesTest.php` con las 4 claves del PR 2, y `src/tests/Feature/Planning/ReopenManualMigrationTest.php` con la migración de P2 (4 claves, 4 auditorías con actor nulo, idempotente)
-- [ ] T097 [P] Ampliar `src/tests/Feature/Seeders/PlanningDemoSeederTest.php` y `src/tests/Feature/Seeders/DemoProjectSeederTest.php`: cada proyecto de demostración tiene miembros, una RACI completa en los que pasaron de Planificación, riesgos con varios niveles, comunicaciones y criterios, y el proyecto en Planificación tiene registros parciales
+- [X] T096 [P] Ampliar `src/tests/Feature/Planning/ManagedDeliverablesTest.php` con las 4 claves del PR 2, y `src/tests/Feature/Planning/ReopenManualMigrationTest.php` con la migración de P2 (4 claves, 4 auditorías con actor nulo, idempotente)
+- [X] T097 [P] Ampliar `src/tests/Feature/Seeders/PlanningDemoSeederTest.php` y `src/tests/Feature/Seeders/DemoProjectSeederTest.php`: cada proyecto de demostración tiene miembros, una RACI completa en los que pasaron de Planificación, riesgos con varios niveles, comunicaciones y criterios, y el proyecto en Planificación tiene registros parciales
 
 ### Implementación
 
-- [ ] T098 Añadir `raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria` a `managed_keys` en `src/config/deliverables.php`
-- [ ] T099 Crear la migración de FR-024a para P2 en `src/database/migrations/2026_12_09_000004_reopen_spec006_register_deliverables.php`
-- [ ] T100 Ajustar `src/database/seeders/DemoProjectSeeder.php` y `src/database/seeders/PlanningDemoSeeder.php` para que carguen el equipo, la RACI, los riesgos, las comunicaciones y los criterios con los servicios (o con los modelos en los proyectos En pausa o Cerrados), de modo que ya no haya claves completadas a mano en Planificación
+- [X] T098 Añadir `raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria` a `managed_keys` en `src/config/deliverables.php`
+- [X] T099 Crear la migración de FR-024a para P2 en `src/database/migrations/2026_12_09_000004_reopen_spec006_register_deliverables.php`
+- [X] T100 Ajustar `src/database/seeders/DemoProjectSeeder.php` y `src/database/seeders/PlanningDemoSeeder.php` para que carguen el equipo, la RACI, los riesgos, las comunicaciones y los criterios con los servicios (o con los modelos en los proyectos En pausa o Cerrados), de modo que ya no haya claves completadas a mano en Planificación
 
 **Checkpoint**: la suite completa en verde y los 8 entregables de Planificación gestionados por sus artefactos.
 
@@ -515,11 +515,11 @@
 
 ## Fase 15: Cierre del PR 2
 
-- [ ] T101 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 006 en `docs/equipo/responsables.md` y, si hubo aprendizajes, añadir entradas a `docs/lecciones-aprendidas.md`
-- [ ] T102 [P] Revisar la accesibilidad de las vistas del PR 2 en `src/resources/views/projects/planning/` y `src/resources/views/settings/risk-categories/` (matriz RACI con teclado, niveles de riesgo con texto e icono, diálogos) y los hallazgos típicos de SonarCloud (ids únicos en bucles, sin `tabindex`, sin `autofocus`, sin `role="status"` donde `output` sirva)
-- [ ] T103 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `TeamService`, `RaciService`, `RiskService`, `RiskCategoryService`, `CommunicationService`, `QualityService`, `RiskCategoryPolicy` y los servicios del PR 1
-- [ ] T104 Recorrer los escenarios 14 a 17 de `specs/006-fase-planificacion/quickstart.md` y la prueba "Base ya sembrada" sobre una base recién sembrada y sobre una ya sembrada
-- [ ] T105 Anotar en `specs/006-fase-planificacion/plan.md` las desviaciones del PR 2
+- [X] T101 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 006 en `docs/equipo/responsables.md` y, si hubo aprendizajes, añadir entradas a `docs/lecciones-aprendidas.md`
+- [X] T102 [P] Revisar la accesibilidad de las vistas del PR 2 en `src/resources/views/projects/planning/` y `src/resources/views/settings/risk-categories/` (matriz RACI con teclado, niveles de riesgo con texto e icono, diálogos) y los hallazgos típicos de SonarCloud (ids únicos en bucles, sin `tabindex`, sin `autofocus`, sin `role="status"` donde `output` sirva)
+- [X] T103 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `TeamService`, `RaciService`, `RiskService`, `RiskCategoryService`, `CommunicationService`, `QualityService`, `RiskCategoryPolicy` y los servicios del PR 1
+- [X] T104 Recorrer los escenarios 14 a 17 de `specs/006-fase-planificacion/quickstart.md` y la prueba "Base ya sembrada" sobre una base recién sembrada y sobre una ya sembrada
+- [X] T105 Anotar en `specs/006-fase-planificacion/plan.md` las desviaciones del PR 2
 - [ ] T106 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 2 avisando de los archivos compartidos y de la 003 y la 004 que se tocan
 
 ---

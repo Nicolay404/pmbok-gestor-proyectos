@@ -8,6 +8,8 @@ use App\Exceptions\Planning\ScopeItemInUse;
 use App\Exceptions\Planning\ScopeKindNotAllowed;
 use App\Models\Project;
 use App\Models\ProjectPlan;
+use App\Models\QualityCriterion;
+use App\Models\RaciAssignment;
 use App\Models\User;
 use App\Services\Planning\ScopeTree;
 use MongoDB\BSON\ObjectId;
@@ -132,6 +134,8 @@ class ScopeService
         $updated = $this->planning->commit($plan, $expected, ['scope_items' => $items], $actor);
 
         $this->audit->record('scope_item.deleted', 'project_plan', (string) $updated->getKey(), $before, null, $actor);
+        RaciAssignment::query()->where('project_id', $project->getProjectId())->where('scope_item_id', $itemId)->delete();
+        QualityCriterion::query()->where('project_id', $project->getProjectId())->where('scope_item_id', $itemId)->update(['scope_item_id' => null]);
         $this->sync->sync($project, $actor);
 
         return $updated;

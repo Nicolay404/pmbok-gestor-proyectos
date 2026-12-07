@@ -2,10 +2,16 @@
 
 use App\Enums\Phase;
 use App\Enums\ProjectStatus;
+use App\Models\Communication;
 use App\Models\PlanBaseline;
 use App\Models\Project;
 use App\Models\ProjectPlan;
+use App\Models\QualityCriterion;
+use App\Models\RaciAssignment;
+use App\Models\Risk;
 use App\Models\Stakeholder;
+use App\Models\TeamMember;
+use App\Services\RaciService;
 use Database\Seeders\DemoProjectSeeder;
 use Database\Seeders\PlanningDemoSeeder;
 use Database\Seeders\UserSeeder;
@@ -71,6 +77,50 @@ it('el proyecto que está en Planificación queda con un plan parcial y sin lín
 
 it('el proyecto en Inicio no tiene plan todavía', function (): void {
     expect(ProjectPlan::query()->where('project_id', (string) demoProject('Portal de matrículas en línea')->getKey())->exists())->toBeFalse();
+});
+
+it('los proyectos que pasaron de Planificación quedan con equipo, RACI completa, riesgos de varios niveles, comunicaciones y criterios (FR-028)', function (): void {
+    foreach (['Sistema de tutorías académicas', 'Migración del ERP financiero', 'Repositorio de tesis digitales'] as $name) {
+        $project = demoProject($name);
+        $id = (string) $project->getKey();
+
+        expect(TeamMember::query()->where('project_id', $id)->count())->toBeGreaterThanOrEqual(3)
+            ->and(app(RaciService::class)->matrix($project)['complete'])->toBeTrue()
+            ->and(Risk::query()->where('project_id', $id)->get()->pluck('level.value')->unique()->count())->toBeGreaterThanOrEqual(3)
+            ->and(Communication::query()->where('project_id', $id)->count())->toBeGreaterThanOrEqual(2)
+            ->and(QualityCriterion::query()->where('project_id', $id)->count())->toBeGreaterThanOrEqual(2);
+
+        foreach ($project->deliverablesFor(Phase::Planning) as $deliverable) {
+            expect($deliverable['status'])->toBe('completed');
+        }
+    }
+});
+
+it('el proyecto en Planificación queda con registros parciales: equipo y un riesgo, sin RACI completa ni comunicaciones', function (): void {
+    $project = demoProject('App móvil de biblioteca');
+    $id = (string) $project->getKey();
+
+    expect(TeamMember::query()->where('project_id', $id)->count())->toBeGreaterThanOrEqual(2)
+        ->and(Risk::query()->where('project_id', $id)->count())->toBeGreaterThanOrEqual(1)
+        ->and(Communication::query()->where('project_id', $id)->count())->toBe(0)
+        ->and(app(RaciService::class)->matrix($project)['complete'])->toBeFalse()
+        ->and(planningStatuses($project)['risk_register'])->toBe('completed')
+        ->and(planningStatuses($project)['raci_matrix'])->toBe('pending')
+        ->and(planningStatuses($project)['communications_plan'])->toBe('pending');
+});
+
+it('PlanningDemoSeeder añade los registros a una base sembrada con la parte P1 y no duplica nada', function (): void {
+    $before = [TeamMember::query()->count(), RaciAssignment::query()->count(), Risk::query()->count(), Communication::query()->count(), QualityCriterion::query()->count()];
+
+    // Simula una base sembrada con la parte P1: hay planes pero ningún registro.
+    foreach ([TeamMember::class, RaciAssignment::class, Risk::class, Communication::class, QualityCriterion::class] as $model) {
+        $model::query()->delete();
+    }
+
+    (new PlanningDemoSeeder)->run();
+    (new PlanningDemoSeeder)->run();
+
+    expect([TeamMember::query()->count(), RaciAssignment::query()->count(), Risk::query()->count(), Communication::query()->count(), QualityCriterion::query()->count()])->toBe($before);
 });
 
 it('PlanningDemoSeeder completa proyectos ya sembrados sin duplicar nada (R13)', function (): void {

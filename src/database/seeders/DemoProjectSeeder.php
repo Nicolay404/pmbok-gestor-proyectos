@@ -105,8 +105,9 @@ class DemoProjectSeeder extends Seeder
             }
 
             if ($phase === Phase::Planning) {
-                // Spec 006: enfoque, alcance, cronograma y presupuesto se completan desde la planificación.
+                // Spec 006: los ocho entregables de Planificación se completan desde sus artefactos.
                 PlanningDemoSeeder::planFor($project, $passes);
+                PlanningDemoSeeder::registersFor($project, $passes);
                 app(PlanningDeliverableSync::class)->sync($project, $manager);
                 $project = $project->fresh() ?? $project;
             }

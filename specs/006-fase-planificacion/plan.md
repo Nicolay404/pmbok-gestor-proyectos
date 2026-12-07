@@ -276,6 +276,15 @@ Se anotan aquí los cambios respecto de este plan, con su motivo. **PR 1:**
 - **Trait `HandlesPlanningActions`** (`app/Http/Controllers/Concerns/`) para ejecutar la acción, traducir las excepciones de dominio y volver con el texto del formulario, compartido por los controladores de la planificación.
 - **Cambio en un test de la spec 003:** `CompleteDeliverableTest` completaba a mano un entregable con la clave `schedule`, que ahora gestiona la planificación. Su fixture usa la clave `manual_schedule`, que ninguna spec gestionará.
 
+**PR 2:**
+
+- **Registros P2 de última escritura.** Equipo, RACI, riesgos, comunicaciones y criterios no usan control de versión: cada escritura queda en la bitácora con el valor anterior y el nuevo (FR-023). Solo el plan de P1 usa `version`.
+- **`RaciMatrix`, `OwnerResolver` y `ScopeTree::labels()`** son clases de apoyo no previstas: las filas del RACI, la resolución del responsable (miembro o interesado) y las etiquetas del alcance se comparten entre servicios y vistas. `ScheduleController` se refactorizó para usar `ScopeTree::labels()`.
+- **Excepciones añadidas:** `MemberInUse`, `MemberHasLeft`, `DuplicateRiskCategory` e `InvalidOwner`.
+- **Eliminar un elemento de alcance** también borra sus asignaciones RACI y desvincula los criterios de calidad (`ScopeService::deleteItem`).
+- **Edición con un solo diálogo** (`?miembro=`, `?riesgo=`, `?comunicacion=`, `?criterio=`), igual que en el PR 1.
+- **Datos de demostración:** `PlanningDemoSeeder::registersFor()` crea los registros completos o parciales, y `run()` los añade a bases con plan pero sin equipo. La migración `2026_12_09_000004` reabre las cuatro claves completadas a mano.
+
 ## Plan de entrega
 
 Dos PR de implementación, después de este PR de especificación:

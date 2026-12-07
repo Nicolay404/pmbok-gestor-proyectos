@@ -17,5 +17,9 @@ return [
         'scope_wbs' => ['artifact' => 'el alcance de la planificación', 'route' => 'scope.index', 'link' => 'Ir al alcance'],
         'schedule' => ['artifact' => 'el cronograma de la planificación', 'route' => 'schedule.index', 'link' => 'Ir al cronograma'],
         'cost_baseline' => ['artifact' => 'el presupuesto de la planificación', 'route' => 'budget.index', 'link' => 'Ir al presupuesto'],
+        'raci_matrix' => ['artifact' => 'la matriz RACI de la planificación', 'route' => 'raci.index', 'link' => 'Ir a la matriz'],
+        'risk_register' => ['artifact' => 'el registro de riesgos de la planificación', 'route' => 'risks.index', 'link' => 'Ir a los riesgos'],
+        'communications_plan' => ['artifact' => 'el plan de comunicaciones de la planificación', 'route' => 'communications.index', 'link' => 'Ir al plan'],
+        'quality_criteria' => ['artifact' => 'los criterios de calidad de la planificación', 'route' => 'quality.index', 'link' => 'Ir a los criterios'],
     ],
 ];

@@ -46,8 +46,8 @@ class ScheduleController extends Controller
             'view' => $view,
             'gantt' => $view === 'gantt' ? GanttBuilder::build($rows) : null,
             'warnings' => $this->warningsByActivity($project, $rows),
-            'scopeLabels' => $this->scopeLabels($items),
-            'scopeOptions' => $this->scopeLabels($items),
+            'scopeLabels' => ScopeTree::labels($items),
+            'scopeOptions' => ScopeTree::labels($items),
             'editing' => collect($rows)->firstWhere('id', $editingId),
             'statuses' => ProjectStatusSetting::catalog(),
         ]);
@@ -97,26 +97,5 @@ class ScheduleController extends Controller
         }
 
         return $grouped;
-    }
-
-    /**
-     * Etiqueta de cada elemento de alcance: código de la EDT o posición en el backlog, y nombre.
-     *
-     * @param  list<array<string, mixed>>  $items
-     * @return array<string, string>
-     */
-    private function scopeLabels(array $items): array
-    {
-        $labels = [];
-
-        foreach (ScopeTree::outline($items) as $row) {
-            $labels[$row['id']] = $row['code'].' '.$row['item']['name'];
-        }
-
-        foreach (ScopeTree::backlog($items) as $index => $item) {
-            $labels[(string) $item['id']] = '#'.($index + 1).' '.$item['name'];
-        }
-
-        return $labels;
     }
 }

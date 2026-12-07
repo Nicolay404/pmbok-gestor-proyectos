@@ -111,6 +111,27 @@ final class ScopeTree
     }
 
     /**
+     * Etiqueta legible de cada elemento: código de la EDT o posición en el backlog, y nombre.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return array<string, string>
+     */
+    public static function labels(array $items): array
+    {
+        $labels = [];
+
+        foreach (self::outline($items) as $row) {
+            $labels[$row['id']] = $row['code'].' '.$row['item']['name'];
+        }
+
+        foreach (self::backlog($items) as $index => $item) {
+            $labels[(string) $item['id']] = '#'.($index + 1).' '.$item['name'];
+        }
+
+        return $labels;
+    }
+
+    /**
      * Un paquete de trabajo es un elemento de la EDT sin hijos.
      *
      * @param  list<array<string, mixed>>  $items
