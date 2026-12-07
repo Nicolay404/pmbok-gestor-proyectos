@@ -11,60 +11,34 @@ use App\Data\CmiWidgetDefinition;
 class CmiWidgetCatalog
 {
     /**
+     * @var list<array{string, string, int}>
+     */
+    private const array PROJECT_WIDGETS = [
+        ['project_health', 'Salud general', 1],
+        ['project_phase', 'Fase actual', 1],
+        ['project_phase_days', 'Tiempo en fase actual', 1],
+        ['project_deliverables_summary', 'Entregables de la fase', 1],
+        ['project_deliverables_chart', 'Avance de entregables', 2],
+        ['project_pending_deliverables', 'Entregables pendientes', 2],
+    ];
+
+    /**
+     * @var list<array{string, string, int}>
+     */
+    private const array PORTFOLIO_WIDGETS = [
+        ['portfolio_summary_kpis', 'Resumen de salud del portafolio', 4],
+        ['portfolio_alerts', 'Proyectos con alertas', 4],
+        ['portfolio_by_phase', 'Distribución por fase', 2],
+        ['portfolio_by_manager', 'Distribución por gerente', 2],
+        ['portfolio_projects_table', 'Detalle de proyectos del portafolio', 4],
+    ];
+
+    /**
      * @return list<CmiWidgetDefinition>
      */
     public function forProject(): array
     {
-        return [
-            new CmiWidgetDefinition(
-                id: 'project_health',
-                title: 'Salud general',
-                scope: 'project',
-                span: 1,
-                order: 1,
-                component: 'cmi.widgets.project-health',
-            ),
-            new CmiWidgetDefinition(
-                id: 'project_phase',
-                title: 'Fase actual',
-                scope: 'project',
-                span: 1,
-                order: 2,
-                component: 'cmi.widgets.project-phase',
-            ),
-            new CmiWidgetDefinition(
-                id: 'project_phase_days',
-                title: 'Tiempo en fase actual',
-                scope: 'project',
-                span: 1,
-                order: 3,
-                component: 'cmi.widgets.project-phase-days',
-            ),
-            new CmiWidgetDefinition(
-                id: 'project_deliverables_summary',
-                title: 'Entregables de la fase',
-                scope: 'project',
-                span: 1,
-                order: 4,
-                component: 'cmi.widgets.project-deliverables-summary',
-            ),
-            new CmiWidgetDefinition(
-                id: 'project_deliverables_chart',
-                title: 'Avance de entregables',
-                scope: 'project',
-                span: 2,
-                order: 5,
-                component: 'cmi.widgets.project-deliverables-chart',
-            ),
-            new CmiWidgetDefinition(
-                id: 'project_pending_deliverables',
-                title: 'Entregables pendientes',
-                scope: 'project',
-                span: 2,
-                order: 6,
-                component: 'cmi.widgets.project-pending-deliverables',
-            ),
-        ];
+        return $this->buildScope('project', self::PROJECT_WIDGETS);
     }
 
     /**
@@ -72,47 +46,28 @@ class CmiWidgetCatalog
      */
     public function forPortfolio(): array
     {
-        return [
-            new CmiWidgetDefinition(
-                id: 'portfolio_summary_kpis',
-                title: 'Resumen de salud del portafolio',
-                scope: 'portfolio',
-                span: 4,
-                order: 1,
-                component: 'cmi.widgets.portfolio-summary-kpis',
-            ),
-            new CmiWidgetDefinition(
-                id: 'portfolio_alerts',
-                title: 'Proyectos con alertas',
-                scope: 'portfolio',
-                span: 4,
-                order: 2,
-                component: 'cmi.widgets.portfolio-alerts',
-            ),
-            new CmiWidgetDefinition(
-                id: 'portfolio_by_phase',
-                title: 'Distribución por fase',
-                scope: 'portfolio',
-                span: 2,
-                order: 3,
-                component: 'cmi.widgets.portfolio-by-phase',
-            ),
-            new CmiWidgetDefinition(
-                id: 'portfolio_by_manager',
-                title: 'Distribución por gerente',
-                scope: 'portfolio',
-                span: 2,
-                order: 4,
-                component: 'cmi.widgets.portfolio-by-manager',
-            ),
-            new CmiWidgetDefinition(
-                id: 'portfolio_projects_table',
-                title: 'Detalle de proyectos del portafolio',
-                scope: 'portfolio',
-                span: 4,
-                order: 5,
-                component: 'cmi.widgets.portfolio-projects-table',
-            ),
-        ];
+        return $this->buildScope('portfolio', self::PORTFOLIO_WIDGETS);
+    }
+
+    /**
+     * @param  list<array{string, string, int}>  $definitions
+     * @return list<CmiWidgetDefinition>
+     */
+    private function buildScope(string $scope, array $definitions): array
+    {
+        $widgets = [];
+
+        foreach ($definitions as $index => [$id, $title, $span]) {
+            $widgets[] = new CmiWidgetDefinition(
+                id: $id,
+                title: $title,
+                scope: $scope,
+                span: $span,
+                order: $index + 1,
+                component: 'cmi.widgets.'.str_replace('_', '-', $id),
+            );
+        }
+
+        return $widgets;
     }
 }

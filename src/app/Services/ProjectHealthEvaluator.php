@@ -211,19 +211,9 @@ class ProjectHealthEvaluator
     private function resolveReferenceDate(Project $project, Carbon $now): Carbon
     {
         if ($project->status === ProjectStatus::Closed) {
-            foreach (array_reverse($project->phase_transitions ?? []) as $transition) {
-                if (
-                    ($transition['type'] ?? null) === TransitionType::Advance->value
-                    && ($transition['from_phase'] ?? null) === Phase::Closing->value
-                ) {
-                    $closedAt = Project::toCarbon($transition['recorded_at'] ?? null);
-                    if ($closedAt !== null) {
-                        return $closedAt;
-                    }
-                }
-            }
-
-            return $project->updated_at?->copy() ?? $now;
+            return $this->findClosingTransitionDate($project)
+                ?? $project->updated_at?->copy()
+                ?? $now;
         }
 
         if ($project->status === ProjectStatus::Cancelled) {
@@ -231,6 +221,23 @@ class ProjectHealthEvaluator
         }
 
         return $now;
+    }
+
+    private function findClosingTransitionDate(Project $project): ?Carbon
+    {
+        foreach (array_reverse($project->phase_transitions ?? []) as $transition) {
+            if (
+                ($transition['type'] ?? null) === TransitionType::Advance->value
+                && ($transition['from_phase'] ?? null) === Phase::Closing->value
+            ) {
+                $closedAt = Project::toCarbon($transition['recorded_at'] ?? null);
+                if ($closedAt !== null) {
+                    return $closedAt;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function hasUnresolvedRejectionInCurrentPhase(Project $project): bool

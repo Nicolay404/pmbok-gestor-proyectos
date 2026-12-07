@@ -37,10 +37,7 @@ class PortfolioScorecardService
             HealthStatus::Amber->value => 0,
             HealthStatus::Red->value => 0,
         ];
-        $phaseCounts = [];
-        foreach (Phase::ordered() as $phase) {
-            $phaseCounts[$phase->value] = 0;
-        }
+        $phaseCounts = $this->initializePhaseCounts();
 
         /** @var array<string, array{manager_id: string, name: string, active: bool, count: int, critical: int, warning: int}> $managerStats */
         $managerStats = [];
@@ -61,91 +58,18 @@ class PortfolioScorecardService
             $allScorecards[] = $scorecard;
             $healthCounts[$scorecard->health->value]++;
             $phaseCounts[$scorecard->currentPhase->value]++;
-
-            $bucketKey = $managerId ?? 'unassigned';
-            if (! isset($managerStats[$bucketKey])) {
-                $managerStats[$bucketKey] = [
-                    'manager_id' => $bucketKey,
-                    'name' => $manager !== null ? $manager->name : 'Sin gerente asignado',
-                    'active' => $manager !== null && $manager->isActive(),
-                    'count' => 0,
-                    'critical' => 0,
-                    'warning' => 0,
-                ];
-            }
-
-            $managerStats[$bucketKey]['count']++;
-            if ($scorecard->health === HealthStatus::Red) {
-                $managerStats[$bucketKey]['critical']++;
-            } elseif ($scorecard->health === HealthStatus::Amber) {
-                $managerStats[$bucketKey]['warning']++;
-            }
+            $this->recordManagerStat($managerStats, $managerId, $manager, $scorecard->health);
         }
 
-        $byPhase = array_map(
-            static fn (Phase $phase): array => [
-                'phase' => $phase,
-                'count' => $phaseCounts[$phase->value],
-            ],
-            Phase::ordered(),
-        );
-
-        $byManager = array_values($managerStats);
-        usort(
-            $byManager,
-            static fn (array $a, array $b): int => [$b['count'], $a['name']] <=> [$a['count'], $b['name']],
-        );
-
-        $alertProjects = array_values(array_filter(
-            $allScorecards,
-            static fn (ProjectScorecard $item): bool => $item->health->isAlert(),
-        ));
-        usort(
-            $alertProjects,
-            static fn (ProjectScorecard $a, ProjectScorecard $b): int => [
-                $a->health->severityOrder(),
-                -$a->daysInCurrentPhase,
-                $a->project->name,
-            ] <=> [
-                $b->health->severityOrder(),
-                -$b->daysInCurrentPhase,
-                $b->project->name,
-            ],
-        );
-
         $activeFilters = $this->normalizeFilters($filters);
-        $filteredProjects = array_values(array_filter(
-            $allScorecards,
-            static function (ProjectScorecard $item) use ($activeFilters): bool {
-                if (isset($activeFilters['salud']) && $item->health->value !== $activeFilters['salud']) {
-                    return false;
-                }
-
-                if (isset($activeFilters['fase']) && $item->currentPhase->value !== $activeFilters['fase']) {
-                    return false;
-                }
-
-                return true;
-            },
-        ));
-        usort(
-            $filteredProjects,
-            static fn (ProjectScorecard $a, ProjectScorecard $b): int => [
-                $a->health->severityOrder(),
-                $a->project->name,
-            ] <=> [
-                $b->health->severityOrder(),
-                $b->project->name,
-            ],
-        );
 
         return new PortfolioScorecard(
             totalProjects: count($allScorecards),
             healthCounts: $healthCounts,
-            byPhase: $byPhase,
-            byManager: $byManager,
-            alertProjects: $alertProjects,
-            projects: $filteredProjects,
+            byPhase: $this->buildPhaseDistribution($phaseCounts),
+            byManager: $this->sortManagerStats($managerStats),
+            alertProjects: $this->buildAlertProjects($allScorecards),
+            projects: $this->filterAndSortProjects($allScorecards, $activeFilters),
             filters: $activeFilters,
         );
     }
@@ -176,6 +100,142 @@ class PortfolioScorecardService
             );
         }
 
+        return $this->sortBySeverityAndName($scorecards);
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function initializePhaseCounts(): array
+    {
+        $counts = [];
+        foreach (Phase::ordered() as $phase) {
+            $counts[$phase->value] = 0;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @param  array<string, array{manager_id: string, name: string, active: bool, count: int, critical: int, warning: int}>  $managerStats
+     */
+    private function recordManagerStat(
+        array &$managerStats,
+        ?string $managerId,
+        ?User $manager,
+        HealthStatus $health,
+    ): void {
+        $bucketKey = $managerId ?? 'unassigned';
+
+        if (! isset($managerStats[$bucketKey])) {
+            $managerStats[$bucketKey] = [
+                'manager_id' => $bucketKey,
+                'name' => $manager !== null ? $manager->name : 'Sin gerente asignado',
+                'active' => $manager !== null && $manager->isActive(),
+                'count' => 0,
+                'critical' => 0,
+                'warning' => 0,
+            ];
+        }
+
+        $managerStats[$bucketKey]['count']++;
+
+        if ($health === HealthStatus::Red) {
+            $managerStats[$bucketKey]['critical']++;
+        } elseif ($health === HealthStatus::Amber) {
+            $managerStats[$bucketKey]['warning']++;
+        }
+    }
+
+    /**
+     * @param  array<string, int>  $phaseCounts
+     * @return list<array{phase: Phase, count: int}>
+     */
+    private function buildPhaseDistribution(array $phaseCounts): array
+    {
+        return array_map(
+            static fn (Phase $phase): array => [
+                'phase' => $phase,
+                'count' => $phaseCounts[$phase->value] ?? 0,
+            ],
+            Phase::ordered(),
+        );
+    }
+
+    /**
+     * @param  array<string, array{manager_id: string, name: string, active: bool, count: int, critical: int, warning: int}>  $managerStats
+     * @return list<array{manager_id: string, name: string, active: bool, count: int, critical: int, warning: int}>
+     */
+    private function sortManagerStats(array $managerStats): array
+    {
+        $rows = array_values($managerStats);
+        usort(
+            $rows,
+            static fn (array $a, array $b): int => [$b['count'], $a['name']] <=> [$a['count'], $b['name']],
+        );
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<ProjectScorecard>  $scorecards
+     * @return list<ProjectScorecard>
+     */
+    private function buildAlertProjects(array $scorecards): array
+    {
+        $alerts = array_values(array_filter(
+            $scorecards,
+            static fn (ProjectScorecard $item): bool => $item->health->isAlert(),
+        ));
+
+        usort(
+            $alerts,
+            static fn (ProjectScorecard $a, ProjectScorecard $b): int => [
+                $a->health->severityOrder(),
+                -$a->daysInCurrentPhase,
+                $a->project->name,
+            ] <=> [
+                $b->health->severityOrder(),
+                -$b->daysInCurrentPhase,
+                $b->project->name,
+            ],
+        );
+
+        return $alerts;
+    }
+
+    /**
+     * @param  list<ProjectScorecard>  $scorecards
+     * @param  array{salud?: string, fase?: string}  $activeFilters
+     * @return list<ProjectScorecard>
+     */
+    private function filterAndSortProjects(array $scorecards, array $activeFilters): array
+    {
+        $filtered = array_values(array_filter(
+            $scorecards,
+            fn (ProjectScorecard $item): bool => $this->matchesFilters($item, $activeFilters),
+        ));
+
+        return $this->sortBySeverityAndName($filtered);
+    }
+
+    /**
+     * @param  array{salud?: string, fase?: string}  $activeFilters
+     */
+    private function matchesFilters(ProjectScorecard $item, array $activeFilters): bool
+    {
+        $matchesHealth = ! isset($activeFilters['salud']) || $item->health->value === $activeFilters['salud'];
+        $matchesPhase = ! isset($activeFilters['fase']) || $item->currentPhase->value === $activeFilters['fase'];
+
+        return $matchesHealth && $matchesPhase;
+    }
+
+    /**
+     * @param  list<ProjectScorecard>  $scorecards
+     * @return list<ProjectScorecard>
+     */
+    private function sortBySeverityAndName(array $scorecards): array
+    {
         usort(
             $scorecards,
             static fn (ProjectScorecard $a, ProjectScorecard $b): int => [

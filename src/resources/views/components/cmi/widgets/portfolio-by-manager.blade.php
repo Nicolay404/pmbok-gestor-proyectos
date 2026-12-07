@@ -36,13 +36,12 @@
         <div class="relative h-56 w-full">
             <canvas
                 data-cmi-chart="{{ $chartId }}"
-                role="img"
                 aria-label="Distribución de proyectos por gerente. {{ implode(', ', $summaryParts) }}"
-            ></canvas>
+            >Distribución de proyectos por gerente: {{ implode(', ', $summaryParts) }}</canvas>
             <script id="{{ $chartId }}" type="application/json">@json($chartConfig)</script>
         </div>
 
-        <div tabindex="0" role="region" aria-label="Tabla de distribución por gerente" class="table-region mt-4">
+        <section aria-label="Tabla de distribución por gerente" class="table-region mt-4">
             <table class="w-full border-collapse text-left text-xs">
                 <thead>
                     <tr class="border-b border-borde text-texto-secundario">
@@ -69,6 +68,6 @@
                     @endforeach
                 </tbody>
             </table>
-        </div>
+        </section>
     @endif
 </x-cmi.widget-card>

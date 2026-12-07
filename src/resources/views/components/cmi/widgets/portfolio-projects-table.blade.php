@@ -72,7 +72,7 @@
             </a>
         </div>
     @else
-        <div tabindex="0" role="region" aria-label="Listado gerencial de proyectos y salud" class="table-region">
+        <section aria-label="Listado gerencial de proyectos y salud" class="table-region">
             <table class="w-full border-collapse text-left text-sm">
                 <thead class="border-b border-borde bg-fondo text-xs text-texto-secundario">
                     <tr>
@@ -125,6 +125,6 @@
                     @endforeach
                 </tbody>
             </table>
-        </div>
+        </section>
     @endif
 </x-cmi.widget-card>

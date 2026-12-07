@@ -26,9 +26,8 @@
         <div class="relative mx-auto h-48 w-full max-w-xs">
             <canvas
                 data-cmi-chart="{{ $chartId }}"
-                role="img"
                 aria-label="Gráfico de entregables en {{ $scorecard->currentPhase->label() }}: {{ $phaseCompleted }} completos y {{ $phasePending }} pendientes de {{ $phaseTotal }}"
-            ></canvas>
+            >Avance de entregables en {{ $scorecard->currentPhase->label() }}: {{ $phaseCompleted }} completos y {{ $phasePending }} pendientes de {{ $phaseTotal }}</canvas>
             <script id="{{ $chartId }}" type="application/json">@json($chartConfig)</script>
         </div>
 
