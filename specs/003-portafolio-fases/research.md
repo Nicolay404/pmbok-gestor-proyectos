@@ -63,7 +63,7 @@ El contexto técnico no dejó marcas abiertas: el stack está fijado por la cons
 
 ## R6. Evidencias y adjuntos (FR-010, FR-011)
 
-- **Decisión:** disco `local` privado de Laravel (`storage/app/private/evidence/{project_id}/…`), nunca `public`. La descarga pasa por una ruta con Policy `view` del proyecto. Validación con Form Request: tipos `pdf, png, jpg, jpeg, docx, xlsx`, tamaño máximo 10 MB. Un enlace es una URL `http` o `https` de hasta 2048 caracteres.
+- **Decisión:** disco `local` privado de Laravel (`storage/app/private/evidence/{project_id}/…`), nunca `public`. La descarga pasa por una ruta con Policy `view` del proyecto. Validación con Form Request: tipos `pdf, png, jpg, jpeg, docx, xlsx`, tamaño máximo 8 MB (límite recomendado por la regla S5693 de SonarCloud; con 10 MB el Quality Gate marca una vulnerabilidad). Un enlace es una URL `http` o `https` de hasta 2048 caracteres.
 - **Por qué:** cumple el principio XII (adjuntos validados por tipo y tamaño y sin ruta pública) sin dependencias nuevas.
 - **Alternativas descartadas:** GridFS (más complejidad para archivos pequeños) y almacenamiento en la nube (costo, fuera de alcance).
 

@@ -28,7 +28,7 @@ class CompleteDeliverableRequest extends FormRequest
         return [
             'evidence_type' => [$this->deliverableIsMandatory() ? 'required' : 'nullable', 'in:file,link'],
             'evidence_url' => ['nullable', 'required_if:evidence_type,link', 'url:http,https', 'max:2048'],
-            'evidence_file' => ['nullable', 'required_if:evidence_type,file', 'file', 'mimes:pdf,png,jpg,jpeg,docx,xlsx', 'max:10240'],
+            'evidence_file' => ['nullable', 'required_if:evidence_type,file', 'file', 'mimes:pdf,png,jpg,jpeg,docx,xlsx', 'max:8192'],
             'comment' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -44,7 +44,7 @@ class CompleteDeliverableRequest extends FormRequest
             'evidence_url.url' => 'El enlace debe empezar por http:// o https://.',
             'evidence_file.required_if' => 'Selecciona el archivo de evidencia.',
             'evidence_file.mimes' => 'La evidencia debe ser PDF, PNG, JPG, DOCX o XLSX.',
-            'evidence_file.max' => 'La evidencia no puede superar 10 MB.',
+            'evidence_file.max' => 'La evidencia no puede superar 8 MB.',
         ];
     }
 

@@ -109,7 +109,7 @@ it('rechaza adjuntos de tipo o tamaño no permitidos (research R6)', function ()
         ->assertSessionHasErrors('attachment');
 
     $this->actingAs($this->manager)
-        ->post(route('phases.approve', $project), approvalPayload(['attachment' => UploadedFile::fake()->create('enorme.pdf', 11 * 1024, 'application/pdf')]))
+        ->post(route('phases.approve', $project), approvalPayload(['attachment' => UploadedFile::fake()->create('enorme.pdf', 9 * 1024, 'application/pdf')]))
         ->assertSessionHasErrors('attachment');
 });
 

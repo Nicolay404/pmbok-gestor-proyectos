@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class RecordApprovalRequest extends FormRequest
 {
-    public const ATTACHMENT_RULES = ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,docx,xlsx', 'max:10240'];
+    public const ATTACHMENT_RULES = ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,docx,xlsx', 'max:8192'];
 
     public function authorize(): bool
     {
@@ -51,7 +51,7 @@ class RecordApprovalRequest extends FormRequest
             'approved_on.before_or_equal' => 'La fecha de la decisión no puede ser posterior a hoy.',
             'comment.required' => 'El comentario de la aprobación es obligatorio.',
             'attachment.mimes' => 'El adjunto debe ser PDF, PNG, JPG, DOCX o XLSX.',
-            'attachment.max' => 'El adjunto no puede superar 10 MB.',
+            'attachment.max' => 'El adjunto no puede superar 8 MB.',
         ];
     }
 }

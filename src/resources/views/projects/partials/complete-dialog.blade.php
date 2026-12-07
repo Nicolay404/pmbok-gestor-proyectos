@@ -43,7 +43,7 @@
             <label for="{{ $dialogId }}-file" class="block text-sm font-semibold">Archivo</label>
             <input id="{{ $dialogId }}-file" name="evidence_file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"
                    aria-describedby="{{ $dialogId }}-file-ayuda" class="{{ $field }}">
-            <p id="{{ $dialogId }}-file-ayuda" class="mt-1 text-xs text-texto-secundario">PDF, PNG, JPG, DOCX o XLSX de hasta 10 MB.</p>
+            <p id="{{ $dialogId }}-file-ayuda" class="mt-1 text-xs text-texto-secundario">PDF, PNG, JPG, DOCX o XLSX de hasta 8 MB.</p>
         </div>
 
         <div>
