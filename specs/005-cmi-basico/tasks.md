@@ -107,10 +107,10 @@
 
 **Propósito**: Compilar activos con Chart.js, validar Pint, Larastan, cobertura ≥ 80 %, quickstart, documentación y convergencia.
 
-- [ ] T028 Compilar activos frontend con `npm run build` dentro del contenedor `app` verificando el bundle de Tailwind y Chart.js
-- [ ] T029 Ejecutar Laravel Pint (`composer lint`), Larastan nivel 6 (`composer analyse`), suite completa de Pest (`composer test`) y cobertura (`composer test:coverage`) verificando cobertura ≥ 80 % en Services y Policies nuevos y cero regresiones en specs 001 a 004
-- [ ] T030 Validar el flujo de `specs/005-cmi-basico/quickstart.md` contra los 5 proyectos sembrados (`db:seed`)
-- [ ] T031 Actualizar `docs/equipo/responsables.md` (estado de la fila 005) y añadir una entrada útil en `docs/lecciones-aprendidas.md` si aplica
+- [X] T028 Compilar activos frontend con `npm run build` dentro del contenedor `app` verificando el bundle de Tailwind y Chart.js
+- [X] T029 Ejecutar Laravel Pint (`composer lint`), Larastan nivel 6 (`composer analyse`), suite completa de Pest (`composer test`) y cobertura (`composer test:coverage`) verificando cobertura ≥ 80 % en Services y Policies nuevos y cero regresiones en specs 001 a 004
+- [X] T030 Validar el flujo de `specs/005-cmi-basico/quickstart.md` contra los 5 proyectos sembrados (`db:seed`)
+- [X] T031 Actualizar `docs/equipo/responsables.md` (estado de la fila 005) y añadir una entrada útil en `docs/lecciones-aprendidas.md` si aplica
 
 ---
 
