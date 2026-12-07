@@ -4,7 +4,7 @@
 set -e
 
 [ -f .env ] || cp .env.example .env
-[ -d vendor ] || composer install --no-interaction --prefer-dist
+[ -f vendor/autoload.php ] || composer install --no-interaction --prefer-dist
 grep -q '^APP_KEY=.\+' .env || php artisan key:generate --ansi
 [ -d node_modules ] || npm ci --no-audit --no-fund
 [ -f public/build/manifest.json ] || npm run build

@@ -25,6 +25,10 @@ jobs:
     defaults:
       run:
         working-directory: src
+    # Solo compose.yaml: compose.override.yaml (vendor/ en volumen) es para el entorno local
+    # y aquí impediría usar la caché de src/vendor.
+    env:
+      COMPOSE_FILE: compose.yaml
     steps:
       - uses: actions/checkout@v7
         with:
