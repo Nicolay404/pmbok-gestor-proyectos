@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\ProjectScoped;
 use App\Policies\ProjectScopePolicy;
+use App\Policies\ScorecardPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(ProjectScoped::class, ProjectScopePolicy::class);
+
+        Gate::define('cmi.view-index', [ScorecardPolicy::class, 'viewIndex']);
+        Gate::define('cmi.view-portfolio', [ScorecardPolicy::class, 'viewPortfolio']);
+        Gate::define('cmi.view-project', [ScorecardPolicy::class, 'viewProject']);
 
         Gate::guessPolicyNamesUsing(static function (string $modelClass): array {
             $classDirname = str_replace('/', '\\', dirname(str_replace('\\', '/', $modelClass)));
