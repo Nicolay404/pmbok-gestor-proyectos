@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
@@ -148,4 +149,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/proyectos/{project}/planificacion/cronograma/actividades', [ScheduleController::class, 'store'])->name('schedule.activities.store');
     Route::put('/proyectos/{project}/planificacion/cronograma/actividades/{activity}', [ScheduleController::class, 'update'])->name('schedule.activities.update');
     Route::delete('/proyectos/{project}/planificacion/cronograma/actividades/{activity}', [ScheduleController::class, 'destroy'])->name('schedule.activities.destroy');
+
+    Route::get('/proyectos/{project}/planificacion/presupuesto', [BudgetController::class, 'index'])->name('budget.index');
+    Route::post('/proyectos/{project}/planificacion/presupuesto/partidas', [BudgetController::class, 'store'])->name('budget.lines.store');
+    Route::put('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'update'])->name('budget.lines.update');
+    Route::delete('/proyectos/{project}/planificacion/presupuesto/partidas/{line}', [BudgetController::class, 'destroy'])->name('budget.lines.destroy');
 });

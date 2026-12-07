@@ -256,7 +256,7 @@
 
 ### Tests de la historia 4
 
-- [ ] T042 [P] [US4] Test del presupuesto:
+- [X] T042 [P] [US4] Test del presupuesto:
   - crear y editar partidas con `BudgetLine.activity_id`, `BudgetLine.category`, `BudgetLine.description` y `BudgetLine.amount_cents`;
   - el importe se convierte a centavos y se rechazan 0, un valor negativo y 3 decimales;
   - cada error junto al campo;
@@ -272,10 +272,10 @@
 
 ### Implementación de la historia 4
 
-- [ ] T043 [US4] Crear `BudgetService` (crear, editar y eliminar partidas), que reutiliza `CharterData::budgetToCents()`, audita y llama a `PlanningDeliverableSync`. Archivo: `src/app/Services/BudgetService.php`
-- [ ] T044 [P] [US4] Crear `StoreBudgetLineRequest` (alta y edición) con las reglas de `BudgetLine.activity_id` (del mismo proyecto), `BudgetLine.category` (uno de `BudgetCategory`), `BudgetLine.description` (de 1 a 200), `BudgetLine.amount_cents` (el importe `amount` con hasta 2 decimales, mayor que 0 y hasta 999 999 999,99) y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreBudgetLineRequest.php`
-- [ ] T045 [US4] Crear `BudgetController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/BudgetController.php` y `src/routes/web.php` (archivo compartido)
-- [ ] T046 [US4] Crear la vista del presupuesto:
+- [X] T043 [US4] Crear `BudgetService` (crear, editar y eliminar partidas), que reutiliza `CharterData::budgetToCents()`, audita y llama a `PlanningDeliverableSync`. Archivo: `src/app/Services/BudgetService.php`
+- [X] T044 [P] [US4] Crear `StoreBudgetLineRequest` (alta y edición) con las reglas de `BudgetLine.activity_id` (del mismo proyecto), `BudgetLine.category` (uno de `BudgetCategory`), `BudgetLine.description` (de 1 a 200), `BudgetLine.amount_cents` (el importe `amount` con hasta 2 decimales, mayor que 0 y hasta 999 999 999,99) y `ProjectPlan.version`. Mensajes en español. Archivo: `src/app/Http/Requests/StoreBudgetLineRequest.php`
+- [X] T045 [US4] Crear `BudgetController` (`index`, `store`, `update` y `destroy`) y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/BudgetController.php` y `src/routes/web.php` (archivo compartido)
+- [X] T046 [US4] Crear la vista del presupuesto:
   - tabla de partidas con actividad, categoría, descripción y monto (`US$ 12.500,00`);
   - total, subtotales por categoría y por actividad;
   - diferencia frente al acta con texto e icono;
