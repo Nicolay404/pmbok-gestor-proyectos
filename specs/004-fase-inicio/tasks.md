@@ -216,7 +216,7 @@
 
 ### Tests de la historia 3
 
-- [ ] T035 [P] [US3] Test de la vista de la matriz con `vista=matriz`:
+- [X] T035 [P] [US3] Test de la vista de la matriz con `vista=matriz`:
   - cada interesado aparece bajo el encabezado de su cuadrante con `P{poder} · I{interés}`;
   - orden por poder + interés de mayor a menor;
   - los inactivos solo aparecen con `inactivos=1`;
@@ -227,8 +227,8 @@
 
 ### Implementación de la historia 3
 
-- [ ] T036 [US3] Crear la matriz según research R8: cuadrícula de 2 × 2 con `<section>` y encabezado por cuadrante, sugerencia, lista de interesados (cada uno enlaza con su fila en la vista Tabla, que es la alternativa textual de FR-007) y ejes rotulados en texto, con los tokens de la guía y sin el semáforo. Archivo: `src/resources/views/components/stakeholder-matrix.blade.php`
-- [ ] T037 [US3] Añadir el cambio entre Tabla y Matriz (enlaces con `aria-current`, que conservan el filtro de inactivos) y el agrupado por cuadrante en `StakeholderController::index`. Archivos: `src/resources/views/projects/stakeholders/index.blade.php` y `src/app/Http/Controllers/StakeholderController.php`
+- [X] T036 [US3] Crear la matriz según research R8: cuadrícula de 2 × 2 con `<section>` y encabezado por cuadrante, sugerencia, lista de interesados (cada uno enlaza con su fila en la vista Tabla, que es la alternativa textual de FR-007) y ejes rotulados en texto, con los tokens de la guía y sin el semáforo. Archivo: `src/resources/views/components/stakeholder-matrix.blade.php`
+- [X] T037 [US3] Añadir el cambio entre Tabla y Matriz (enlaces con `aria-current`, que conservan el filtro de inactivos) y el agrupado por cuadrante en `StakeholderController::index`. Archivos: `src/resources/views/projects/stakeholders/index.blade.php` y `src/app/Http/Controllers/StakeholderController.php`
 
 **Checkpoint**: escenario 2 de `quickstart.md`, recorrido con teclado y lector de pantalla.
 
