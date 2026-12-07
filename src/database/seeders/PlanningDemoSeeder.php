@@ -4,13 +4,22 @@ namespace Database\Seeders;
 
 use App\Enums\Phase;
 use App\Enums\PlanStatus;
+use App\Models\Communication;
 use App\Models\Project;
 use App\Models\ProjectPlan;
+use App\Models\QualityCriterion;
+use App\Models\RaciAssignment;
+use App\Models\Risk;
+use App\Models\RiskCategory;
+use App\Models\Stakeholder;
+use App\Models\TeamMember;
 use App\Models\User;
 use App\Services\BaselineService;
+use App\Services\Planning\RaciMatrix;
 use App\Services\PlanningDeliverableSync;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use MongoDB\BSON\ObjectId;
 
 /**
@@ -134,26 +143,158 @@ class PlanningDemoSeeder extends Seeder
         ]);
     }
 
+    /**
+     * Miembros del equipo de demostración: nombre, rol y dedicación. Los dos primeros bastan para el plan parcial.
+     *
+     * @var list<array{0: string, 1: string, 2: int}>
+     */
+    private const array TEAM = [
+        ['Ana Paredes', 'Líder técnica', 100],
+        ['Luis Andrade', 'Desarrollador', 100],
+        ['Carla Mena', 'Analista de calidad', 60],
+        ['Diego Salas', 'Diseñador de interfaz', 50],
+    ];
+
+    /**
+     * Riesgos de demostración: descripción, categoría, probabilidad, impacto, estrategia, plan de respuesta y miembro responsable.
+     * Cubren los tres niveles (alto 20 y 15, medio 12 y 9, bajo 4).
+     *
+     * @var list<array{0: string, 1: string, 2: int, 3: int, 4: string, 5: string, 6: int}>
+     */
+    private const array RISKS = [
+        ['El proveedor de pagos podría retrasar la integración.', 'Externo', 4, 5, 'mitigate', 'Acordar una API simulada y fechas de entrega por escrito.', 0],
+        ['Los requisitos de matrícula podrían cambiar a mitad del desarrollo.', 'De alcance', 3, 4, 'mitigate', 'Revisar el alcance con el sponsor en cada hito.', 0],
+        ['Una persona clave del equipo podría ausentarse.', 'Organizacional', 2, 2, 'accept', 'Documentar el trabajo y repartir el conocimiento.', 1],
+        ['Los servidores de producción podrían no estar listos a tiempo.', 'Técnico', 5, 3, 'transfer', 'Contratar la capacidad en la nube con un acuerdo de nivel de servicio.', 1],
+        ['El presupuesto de licencias podría quedarse corto.', 'De costo', 3, 3, 'avoid', 'Cotizar alternativas de código abierto antes de comprar.', 0],
+    ];
+
+    /**
+     * Crea el equipo, la matriz RACI, los riesgos, las comunicaciones y los criterios de calidad de un proyecto de demostración:
+     * completos (para el que pasó de Planificación) o parciales (equipo y un riesgo, para el que sigue en Planificación).
+     */
+    public static function registersFor(Project $project, bool $complete): void
+    {
+        (new RiskCategorySeeder)->run();
+
+        $projectId = $project->getProjectId();
+        $start = Carbon::instance($project->planned_start ?? now())->startOfDay();
+        $plan = ProjectPlan::query()->where('project_id', $projectId)->first();
+        $rows = $plan !== null ? RaciMatrix::rowsFor($plan->scope_items) : [];
+
+        $team = [];
+        foreach (array_slice(self::TEAM, 0, $complete ? count(self::TEAM) : 2) as [$name, $role, $allocation]) {
+            $team[] = TeamMember::query()->create([
+                'project_id' => $projectId,
+                'name' => $name,
+                'role' => $role,
+                'email' => Str::slug($name, '.').'@ejemplo.test',
+                'allocation' => $allocation,
+                'joined_on' => $start,
+                'left_on' => null,
+                'created_by' => $project->manager_id,
+            ]);
+        }
+
+        $owner = static fn (int $index): array => ['type' => 'team_member', 'id' => (string) $team[$index]->getKey(), 'name' => $team[$index]->name];
+
+        foreach (array_slice(self::RISKS, 0, $complete ? count(self::RISKS) : 1) as [$description, $categoryName, $probability, $impact, $strategy, $response, $ownerIndex]) {
+            $category = RiskCategory::query()->where('name_key', RiskCategory::keyFor($categoryName))->first();
+
+            Risk::query()->create([
+                'project_id' => $projectId,
+                'description' => $description,
+                'category_id' => (string) $category?->getKey(),
+                'category_name' => $categoryName,
+                'probability' => $probability,
+                'impact' => $impact,
+                'severity' => Risk::severityFor($probability, $impact),
+                'response_strategy' => $strategy,
+                'response_plan' => $response,
+                'owner' => $owner($ownerIndex),
+                'created_by' => $project->manager_id,
+                'updated_by' => $project->manager_id,
+            ]);
+        }
+
+        if (! $complete) {
+            return;
+        }
+
+        foreach ($rows as $index => $row) {
+            foreach ([[$team[0], 'A'], [$team[1 + ($index % 3)], 'R']] as [$member, $role]) {
+                RaciAssignment::query()->create([
+                    'project_id' => $projectId,
+                    'scope_item_id' => $row['id'],
+                    'member_id' => (string) $member->getKey(),
+                    'role' => $role,
+                ]);
+            }
+        }
+
+        $audience = Stakeholder::query()->where('project_id', $projectId)->where('status', 'active')->get()->map(fn (Stakeholder $s): string => (string) $s->getKey())->all();
+        $communications = [
+            ['Informe semanal de avance y riesgos abiertos.', array_slice($audience, 0, 2), 'weekly', 'meeting', 0],
+            ['Informe mensual de costos y cronograma.', array_slice($audience, 0, 1), 'monthly', 'report', 0],
+            ['Demostración de cada entregable al terminar un hito.', $audience, 'per_milestone', 'meeting', 1],
+        ];
+        foreach ($communications as [$information, $recipients, $frequency, $medium, $ownerIndex]) {
+            Communication::query()->create([
+                'project_id' => $projectId,
+                'information' => $information,
+                'stakeholder_ids' => $recipients,
+                'frequency' => $frequency,
+                'medium' => $medium,
+                'owner' => $owner($ownerIndex),
+                'created_by' => $project->manager_id,
+                'updated_by' => $project->manager_id,
+            ]);
+        }
+
+        $criteria = [
+            [null, 'La interfaz cumple WCAG 2.2 AA.', 'Cero fallos críticos en la auditoría de accesibilidad', 'Auditoría con lector de pantalla antes del cierre'],
+            [$rows[0]['id'] ?? null, 'El diseño de la interfaz está aprobado por la usuaria líder.', 'Aprobación escrita sin cambios pendientes', 'Revisión en la demostración del diseño'],
+            [$rows[1]['id'] ?? null, 'El servicio aprueba las pruebas automáticas.', 'Cobertura de al menos 80 % en la lógica de negocio', 'Informe de cobertura del pipeline de calidad'],
+        ];
+        foreach ($criteria as [$scopeItemId, $description, $metric, $verification]) {
+            QualityCriterion::query()->create([
+                'project_id' => $projectId,
+                'scope_item_id' => $scopeItemId,
+                'description' => $description,
+                'metric' => $metric,
+                'verification_method' => $verification,
+                'created_by' => $project->manager_id,
+                'updated_by' => $project->manager_id,
+            ]);
+        }
+    }
+
     public function run(): void
     {
         foreach (DemoProjectSeeder::projectNames() as $name) {
             $project = Project::query()->where('name', $name)->first();
 
-            if ($project === null || $project->current_phase === Phase::Initiation || ProjectPlan::query()->where('project_id', $project->getProjectId())->exists()) {
+            if ($project === null || $project->current_phase === Phase::Initiation) {
                 continue;
             }
 
             $passed = Phase::Planning->isBefore($project->current_phase);
-            $plan = self::planFor($project, $passed);
 
-            if ($passed) {
-                $this->freeze($project, $plan);
+            if (! ProjectPlan::query()->where('project_id', $project->getProjectId())->exists()) {
+                $plan = self::planFor($project, $passed);
 
-                continue;
+                if ($passed) {
+                    $this->freeze($project, $plan);
+                }
+            }
+
+            // Las bases sembradas con la parte P1 tienen plan pero ningún registro.
+            if (! TeamMember::query()->where('project_id', $project->getProjectId())->exists()) {
+                self::registersFor($project, $passed);
             }
 
             $manager = $project->manager_id !== null ? User::query()->find($project->manager_id) : null;
-            if ($manager instanceof User) {
+            if (! $passed && $manager instanceof User) {
                 app(PlanningDeliverableSync::class)->sync($project, $manager);
             }
         }

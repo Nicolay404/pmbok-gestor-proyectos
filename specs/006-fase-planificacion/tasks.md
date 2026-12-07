@@ -500,14 +500,14 @@
 
 ### Tests
 
-- [ ] T096 [P] Ampliar `src/tests/Feature/Planning/ManagedDeliverablesTest.php` con las 4 claves del PR 2, y `src/tests/Feature/Planning/ReopenManualMigrationTest.php` con la migración de P2 (4 claves, 4 auditorías con actor nulo, idempotente)
-- [ ] T097 [P] Ampliar `src/tests/Feature/Seeders/PlanningDemoSeederTest.php` y `src/tests/Feature/Seeders/DemoProjectSeederTest.php`: cada proyecto de demostración tiene miembros, una RACI completa en los que pasaron de Planificación, riesgos con varios niveles, comunicaciones y criterios, y el proyecto en Planificación tiene registros parciales
+- [X] T096 [P] Ampliar `src/tests/Feature/Planning/ManagedDeliverablesTest.php` con las 4 claves del PR 2, y `src/tests/Feature/Planning/ReopenManualMigrationTest.php` con la migración de P2 (4 claves, 4 auditorías con actor nulo, idempotente)
+- [X] T097 [P] Ampliar `src/tests/Feature/Seeders/PlanningDemoSeederTest.php` y `src/tests/Feature/Seeders/DemoProjectSeederTest.php`: cada proyecto de demostración tiene miembros, una RACI completa en los que pasaron de Planificación, riesgos con varios niveles, comunicaciones y criterios, y el proyecto en Planificación tiene registros parciales
 
 ### Implementación
 
-- [ ] T098 Añadir `raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria` a `managed_keys` en `src/config/deliverables.php`
-- [ ] T099 Crear la migración de FR-024a para P2 en `src/database/migrations/2026_12_09_000004_reopen_spec006_register_deliverables.php`
-- [ ] T100 Ajustar `src/database/seeders/DemoProjectSeeder.php` y `src/database/seeders/PlanningDemoSeeder.php` para que carguen el equipo, la RACI, los riesgos, las comunicaciones y los criterios con los servicios (o con los modelos en los proyectos En pausa o Cerrados), de modo que ya no haya claves completadas a mano en Planificación
+- [X] T098 Añadir `raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria` a `managed_keys` en `src/config/deliverables.php`
+- [X] T099 Crear la migración de FR-024a para P2 en `src/database/migrations/2026_12_09_000004_reopen_spec006_register_deliverables.php`
+- [X] T100 Ajustar `src/database/seeders/DemoProjectSeeder.php` y `src/database/seeders/PlanningDemoSeeder.php` para que carguen el equipo, la RACI, los riesgos, las comunicaciones y los criterios con los servicios (o con los modelos en los proyectos En pausa o Cerrados), de modo que ya no haya claves completadas a mano en Planificación
 
 **Checkpoint**: la suite completa en verde y los 8 entregables de Planificación gestionados por sus artefactos.
 
