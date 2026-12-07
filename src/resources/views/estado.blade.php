@@ -15,7 +15,7 @@
         <p role="status"
            class="mt-2 inline-flex items-center gap-2 rounded-full px-4 py-2 text-lg font-semibold
                   {{ $operativo ? 'bg-salud-verde-fondo text-salud-verde' : 'bg-salud-rojo-fondo text-salud-rojo' }}">
-            <span aria-hidden="true">{{ $operativo ? '✔' : '⛔' }}</span>
+            <x-icon :name="$operativo ? 'check-circle' : 'x-circle'" size="size-6" />
             {{ $operativo ? 'Operativo' : 'Con fallas' }}
         </p>
     </section>
@@ -28,7 +28,7 @@
                 <li class="flex items-center justify-between py-3">
                     <span>{{ $nombres[$componente['name']] ?? $componente['name'] }}</span>
                     <span class="inline-flex items-center gap-2 font-medium {{ $arriba ? 'text-salud-verde' : 'text-salud-rojo' }}">
-                        <span aria-hidden="true">{{ $arriba ? '✔' : '⛔' }}</span>
+                        <x-icon :name="$arriba ? 'check-circle' : 'x-circle'" />
                         {{ $arriba ? 'Responde' : 'No responde' }}
                     </span>
                 </li>

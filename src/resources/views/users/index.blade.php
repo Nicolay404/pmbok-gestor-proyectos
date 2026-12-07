@@ -116,12 +116,12 @@
                                 <td class="px-5 py-3.5">
                                     @if ($item->isActive())
                                         <span class="inline-flex items-center gap-1 rounded-full bg-salud-verde-fondo px-3 py-0.5 text-xs font-semibold text-salud-verde">
-                                            <span aria-hidden="true">✔</span>
+                                            <x-icon name="check" size="size-3.5" />
                                             <span>Activo</span>
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 rounded-full bg-salud-rojo-fondo px-3 py-0.5 text-xs font-semibold text-salud-rojo">
-                                            <span aria-hidden="true">⛔</span>
+                                            <x-icon name="x-circle" />
                                             <span>Inactivo</span>
                                         </span>
                                     @endif

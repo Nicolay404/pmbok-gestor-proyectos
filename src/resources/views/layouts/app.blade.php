@@ -126,14 +126,14 @@
             <main id="contenido" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
                 @if (session('status'))
                     <div role="status" class="mb-6 flex items-center gap-2 rounded-tarjeta border border-salud-verde bg-salud-verde-fondo px-4 py-3 text-sm font-medium text-salud-verde">
-                        <span aria-hidden="true">✔</span>
+                        <x-icon name="check-circle" class="size-5" />
                         <span>{{ session('status') }}</span>
                     </div>
                 @endif
 
                 @if (session('error'))
                     <div role="alert" class="mb-6 flex items-center gap-2 rounded-tarjeta border border-salud-rojo bg-salud-rojo-fondo px-4 py-3 text-sm font-medium text-salud-rojo">
-                        <span aria-hidden="true">⛔</span>
+                        <x-icon name="x-circle" />
                         <span>{{ session('error') }}</span>
                     </div>
                 @endif

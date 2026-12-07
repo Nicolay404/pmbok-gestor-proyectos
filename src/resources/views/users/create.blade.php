@@ -37,7 +37,7 @@
                        class="mt-1.5 block min-h-12 w-full rounded-xl border border-texto-secundario bg-superficie px-3.5 py-2.5 text-base text-texto">
                 @error('name')
                     <p id="name-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
-                        <span aria-hidden="true">⛔</span>
+                        <x-icon name="x-circle" />
                         <span>{{ $message }}</span>
                     </p>
                 @enderror
@@ -59,7 +59,7 @@
                        class="mt-1.5 block min-h-12 w-full rounded-xl border border-texto-secundario bg-superficie px-3.5 py-2.5 text-base text-texto">
                 @error('email')
                     <p id="email-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
-                        <span aria-hidden="true">⛔</span>
+                        <x-icon name="x-circle" />
                         <span>{{ $message }}</span>
                     </p>
                 @enderror
@@ -86,7 +86,7 @@
                 @endforeach
                 @error('role')
                     <p role="alert" class="mt-1 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
-                        <span aria-hidden="true">⛔</span>
+                        <x-icon name="x-circle" />
                         <span>{{ $message }}</span>
                     </p>
                 @enderror
@@ -117,7 +117,7 @@
                 <p id="password-help" class="mt-1 text-xs text-texto-secundario">Debe tener al menos 8 caracteres.</p>
                 @error('password')
                     <p id="password-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
-                        <span aria-hidden="true">⛔</span>
+                        <x-icon name="x-circle" />
                         <span>{{ $message }}</span>
                     </p>
                 @enderror

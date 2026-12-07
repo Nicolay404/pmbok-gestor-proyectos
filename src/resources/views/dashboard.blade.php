@@ -12,7 +12,7 @@
                 <p class="mt-1 text-sm text-texto-secundario">{{ $user->role->description() }}</p>
             </div>
             <span class="inline-flex items-center gap-1.5 rounded-full bg-salud-verde-fondo px-3.5 py-1 text-sm font-semibold text-salud-verde">
-                <span aria-hidden="true">✔</span>
+                <x-icon name="check-circle" />
                 <span>Cuenta activa · {{ $user->role->label() }}</span>
             </span>
         </div>
