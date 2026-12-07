@@ -331,14 +331,14 @@
 
 ### Tests
 
-- [ ] T053 [P] Test de entregables gestionados:
+- [X] T053 [P] Test de entregables gestionados:
   - `complete()` y `reopen()` lanzan `DeliverableManagedByArtifact` en las 4 claves;
   - las rutas `deliverables.complete` y `deliverables.reopen` vuelven con el mensaje "Este entregable se completa desde ...";
   - la tabla de la pestaña Planificación muestra el enlace al artefacto en esas filas y los botones normales en las 4 claves aún manuales.
 
   Archivo: `src/tests/Feature/Planning/ManagedDeliverablesTest.php`
-- [ ] T054 [P] Test de la migración de FR-024a: un proyecto Activo en Planificación con las 4 claves completadas a mano queda con las 4 pendientes y 4 entradas de auditoría con actor nulo; un proyecto en otra fase no cambia; ejecutarla dos veces no duplica nada. Archivo: `src/tests/Feature/Planning/ReopenManualMigrationTest.php`
-- [ ] T055 [P] Test de los datos de demostración:
+- [X] T054 [P] Test de la migración de FR-024a: un proyecto Activo en Planificación con las 4 claves completadas a mano queda con las 4 pendientes y 4 entradas de auditoría con actor nulo; un proyecto en otra fase no cambia; ejecutarla dos veces no duplica nada. Archivo: `src/tests/Feature/Planning/ReopenManualMigrationTest.php`
+- [X] T055 [P] Test de los datos de demostración:
   - los 3 proyectos que pasaron de Planificación tienen plan congelado con las líneas base versión 1, aprobación con `approver.stakeholder_id` y entregables completos;
   - el proyecto en Planificación tiene un plan parcial abierto (enfoque, alcance y actividades) y sin líneas base;
   - `PlanningDemoSeeder` completa proyectos ya sembrados sin duplicar.
@@ -347,10 +347,10 @@
 
 ### Implementación
 
-- [ ] T056 Añadir `development_approach`, `scope_wbs`, `schedule` y `cost_baseline` a `managed_keys` en `src/config/deliverables.php`, con su artefacto, ruta y texto del enlace (research R5; archivo de la 004)
-- [ ] T057 Crear la migración de FR-024a según research R5 en `src/database/migrations/2026_12_09_000002_reopen_spec006_planning_deliverables.php`
-- [ ] T058 Ajustar `src/database/seeders/DemoProjectSeeder.php` para que, en Planificación, construya el plan con los servicios de la 006 (enfoque, alcance, actividades con un hito y partidas) antes de aprobar el paso con `PhaseApprovalService`, y deje un plan parcial en el proyecto que se queda en Planificación (archivo de la 003). Las 4 claves restantes se siguen completando a mano
-- [ ] T059 Crear `src/database/seeders/PlanningDemoSeeder.php` (research R13, idempotente por proyecto, escribe con los modelos para los proyectos En pausa o Cerrados y reconcilia las líneas base) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
+- [X] T056 Añadir `development_approach`, `scope_wbs`, `schedule` y `cost_baseline` a `managed_keys` en `src/config/deliverables.php`, con su artefacto, ruta y texto del enlace (research R5; archivo de la 004)
+- [X] T057 Crear la migración de FR-024a según research R5 en `src/database/migrations/2026_12_09_000002_reopen_spec006_planning_deliverables.php`
+- [X] T058 Ajustar `src/database/seeders/DemoProjectSeeder.php` para que, en Planificación, construya el plan con los servicios de la 006 (enfoque, alcance, actividades con un hito y partidas) antes de aprobar el paso con `PhaseApprovalService`, y deje un plan parcial en el proyecto que se queda en Planificación (archivo de la 003). Las 4 claves restantes se siguen completando a mano
+- [X] T059 Crear `src/database/seeders/PlanningDemoSeeder.php` (research R13, idempotente por proyecto, escribe con los modelos para los proyectos En pausa o Cerrados y reconcilia las líneas base) y llamarlo desde `src/database/seeders/DatabaseSeeder.php` (archivo compartido)
 
 **Checkpoint**: escenarios 10 y 12 de `quickstart.md`; la suite completa en verde.
 

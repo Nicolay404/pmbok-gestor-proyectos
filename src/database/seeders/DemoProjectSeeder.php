@@ -10,6 +10,7 @@ use App\Models\Stakeholder;
 use App\Models\User;
 use App\Services\DeliverableService;
 use App\Services\PhaseApprovalService;
+use App\Services\PlanningDeliverableSync;
 use App\Services\ProjectCharterService;
 use App\Services\ProjectService;
 use App\Services\StakeholderService;
@@ -101,6 +102,13 @@ class DemoProjectSeeder extends Seeder
             if ($phase === Phase::Initiation) {
                 // Spec 004: los entregables de Inicio se completan desde el registro de interesados y el acta.
                 $project = $this->initiate($project, $manager, $passes, $start->copy()->addDays($day + 5));
+            }
+
+            if ($phase === Phase::Planning) {
+                // Spec 006: enfoque, alcance, cronograma y presupuesto se completan desde la planificación.
+                PlanningDemoSeeder::planFor($project, $passes);
+                app(PlanningDeliverableSync::class)->sync($project, $manager);
+                $project = $project->fresh() ?? $project;
             }
 
             if (! $passes) {

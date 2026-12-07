@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             ProjectStatusSeeder::class,
             DemoProjectSeeder::class,
             InitiationDemoSeeder::class,
+            PlanningDemoSeeder::class,
         ]);
     }
 }
