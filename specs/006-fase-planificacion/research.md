@@ -108,4 +108,5 @@ Decisiones técnicas de la spec 006 con su motivo y las alternativas descartadas
 
 - **Decisión:** cada formulario del plan lleva la `version` del plan como campo oculto. Si no coincide, responde con "La planificación cambió mientras la editabas. Revisa la versión actual y vuelve a intentarlo." y conserva lo escrito. Los registros de la parte P2 son documentos independientes y usan escritura simple con timestamps, sin control de versión.
 - **Motivo:** hay un solo gerente por proyecto y el riesgo es de dos pestañas del mismo usuario. La versión resuelve ese caso con el mismo patrón del acta (spec 004, R2).
+- **Registros de la parte P2:** el equipo, la matriz RACI, los riesgos, las comunicaciones y los criterios de calidad no llevan versión: prevalece la última escritura y cada cambio se audita. Cada registro es un documento independiente y no hay reglas cruzadas que proteger.
 - **Alternativas:** versión por elemento (más campos sin beneficio con un solo escritor).

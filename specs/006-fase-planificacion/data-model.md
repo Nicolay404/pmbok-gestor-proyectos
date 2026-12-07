@@ -44,7 +44,7 @@ Un documento por proyecto, creado la primera vez que el gerente guarda algo de l
 | Campo | Tipo | Reglas |
 |---|---|---|
 | `id` | string | Estable (ObjectId en texto). |
-| `kind` | string | `wbs` o `backlog`. |
+| `kind` | string | `wbs` o `backlog`. Debe estar admitido por `approach`: `wbs` con enfoque predictivo o híbrido, `backlog` con ágil o híbrido; sin enfoque elegido no se admite ninguno. |
 | `parent_id` | string o null | Solo para `wbs`; null en la raíz. Profundidad máxima 6 (`config('planning.max_wbs_depth')`). No puede apuntar a un descendiente propio. |
 | `position` | int | Orden dentro de su padre (EDT) o prioridad (backlog), empezando en 1, sin huecos. |
 | `name` | string | Obligatorio, de 1 a 160 caracteres (título en el backlog). |

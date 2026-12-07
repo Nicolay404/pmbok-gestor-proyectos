@@ -34,6 +34,7 @@ El alcance, el cronograma y el presupuesto viven juntos en un documento `project
 - Sin transacciones multidocumento (ADR-004 y ADR-006): cada escritura del plan es atómica por versión y la congelación sigue el protocolo de tres pasos.
 - No se escribe en los campos del motor salvo a través de sus servicios.
 - Topes duros en `config/planning.php` (300 elementos de alcance, 500 actividades, 1000 partidas) para acotar el documento.
+- Los registros de la parte P2 son de última escritura, con auditoría (research R15).
 - Interfaz en español y WCAG 2.2 AA; el Gantt no se edita arrastrando.
 
 **Escala y alcance**: 8 colecciones, unos 11 servicios y 4 ayudantes puros nuevos, 2 Policies nuevas, unas 45 rutas nuevas, unas 12 vistas principales y sus parciales. Cambios acotados en 8 archivos de las specs 003 y 004 y de la plantilla.
@@ -194,7 +195,7 @@ src/
 │   │       CommunicationService.php, QualityService.php   # PR 2
 │   ├── Exceptions/Planning/                 # PlanningException (base), PlanFrozen, PlanFreezing,
 │   │                                        # StalePlan, PlanLimitReached, ScopeItemInUse,
-│   │                                        # InvalidScopeMove, ActivityInUse, InvalidSchedule,
+│   │                                        # InvalidScopeMove, ScopeKindNotAllowed, ActivityInUse, InvalidSchedule,
 │   │                                        # MemberInUse, MemberHasLeft              (PR 2)
 │   ├── Policies/
 │   │   ├── ProjectPlanPolicy.php            # editBaselines, manageRegisters

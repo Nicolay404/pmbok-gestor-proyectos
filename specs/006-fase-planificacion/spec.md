@@ -55,6 +55,7 @@ Con enfoque predictivo, el gerente construye la EDT: una jerarquía de elementos
 3. **Dado** un proyecto ágil, **cuando** el gerente añade elementos al backlog y cambia su orden, **entonces** el backlog se muestra en el nuevo orden de prioridad, también usando solo el teclado.
 4. **Dado** un paquete de trabajo o elemento de backlog con actividades del cronograma asociadas, **cuando** el gerente intenta eliminarlo, **entonces** el sistema lo impide y le indica qué actividades lo usan.
 5. **Dado** la declaración de alcance y al menos un paquete de trabajo o elemento de backlog, **cuando** se guarda el último de ellos, **entonces** el entregable "Alcance y EDT o backlog" queda completo; si después deja de cumplirse, vuelve a pendiente.
+6. **Dado** un proyecto con enfoque predictivo (o ágil) o sin enfoque elegido, **cuando** el gerente intenta crear un elemento de backlog (o de EDT) que ese enfoque no admite, **entonces** el sistema lo rechaza indicando el motivo; con enfoque híbrido admite ambos.
 
 ---
 
@@ -117,7 +118,7 @@ Cuando todos los entregables obligatorios de Planificación están completos, el
 
 ### Historia 6 - Definir el equipo y la matriz RACI (Prioridad: P2)
 
-El gerente registra a los miembros del equipo del proyecto (nombre, rol, correo opcional, dedicación en porcentaje y fecha de alta) y, si alguien deja el proyecto, su fecha de baja. Los miembros son datos del proyecto, no usuarios del sistema (ADR-002 D2). Luego completa la matriz RACI: una fila por paquete de trabajo o elemento de backlog y una columna por miembro, con R (responsable), A (aprueba y rinde cuentas), C (consultado) o I (informado). Cuando cada fila tiene exactamente un A y al menos un R, el entregable "Matriz RACI" queda completo.
+El gerente registra a los miembros del equipo del proyecto (nombre, rol, correo opcional, dedicación en porcentaje y fecha de alta) y, si alguien deja el proyecto, su fecha de baja. Los miembros son datos del proyecto, no usuarios del sistema (ADR-002 D2). Luego completa la matriz RACI: una fila por paquete de trabajo o elemento de backlog y una columna por miembro, con R (responsable), A (aprueba y rinde cuentas), C (consultado) o I (informado). Cuando hay al menos un miembro y una fila, y cada fila tiene exactamente un A y al menos un R, el entregable "Matriz RACI" queda completo.
 
 **Por qué esta prioridad**: cubre el dominio de Equipo y deja capturada la fecha de alta y baja que la spec 010 usará para la rotación. No bloquea las líneas base.
 
@@ -128,7 +129,7 @@ El gerente registra a los miembros del equipo del proyecto (nombre, rol, correo 
 1. **Dado** un proyecto Activo, **cuando** el gerente registra un miembro con nombre, rol, dedicación y fecha de alta, **entonces** aparece en el equipo y en las columnas de la matriz.
 2. **Dado** una fila de la matriz con dos A o sin R, **cuando** el gerente la consulta, **entonces** el sistema la marca como incompleta y explica por qué.
 3. **Dado** un miembro que deja el proyecto, **cuando** el gerente registra su fecha de baja, **entonces** deja de poder recibir nuevas asignaciones, sus asignaciones existentes se conservan marcadas y el cambio queda en la auditoría.
-4. **Dado** una dedicación fuera de 1 a 100 % o una fecha de baja anterior a la de alta, **cuando** se envía, **entonces** se rechaza indicando el error.
+4. **Dado** una dedicación fuera de 1 a 100 % o una fecha de baja anterior a la de alta o futura, **cuando** se envía, **entonces** se rechaza indicando el error.
 
 ---
 
@@ -183,7 +184,7 @@ El gerente define el plan de comunicaciones: para cada comunicación, qué infor
 **Enfoque y alcance (P1)**
 
 - **FR-001**: El gerente asignado DEBE poder elegir el enfoque de desarrollo (predictivo, ágil o híbrido) con una justificación, mientras el proyecto esté Activo en Planificación y las líneas base no estén congeladas.
-- **FR-002**: El sistema DEBE ofrecer EDT con enfoque predictivo, backlog con enfoque ágil y ambos con enfoque híbrido, y conservar los datos del otro modelo si el enfoque cambia.
+- **FR-002**: El sistema DEBE ofrecer EDT con enfoque predictivo, backlog con enfoque ágil y ambos con enfoque híbrido, y conservar los datos del otro modelo si el enfoque cambia. El sistema DEBE rechazar crear un elemento de un tipo que el enfoque elegido no admite (backlog con enfoque predictivo, EDT con enfoque ágil; el híbrido admite ambos) y no admitir ninguno mientras no se haya elegido el enfoque.
 - **FR-003**: El sistema DEBE permitir crear, editar, mover y eliminar elementos de la EDT con código jerárquico calculado, e identificar como paquetes de trabajo a los elementos sin hijos.
 - **FR-004**: El sistema DEBE permitir crear, editar, eliminar y reordenar elementos del backlog (título, descripción, criterio de aceptación breve, estimación opcional), con un orden de prioridad operable también con teclado.
 - **FR-005**: El sistema DEBE permitir registrar la declaración del alcance (incluido y excluido).
@@ -210,7 +211,7 @@ El gerente define el plan de comunicaciones: para cada comunicación, qué infor
 
 **Equipo, riesgos, comunicaciones y calidad (P2)**
 
-- **FR-017**: El sistema DEBE permitir registrar miembros del equipo como datos del proyecto (nombre, rol, correo opcional, dedicación de 1 a 100 %, fecha de alta y fecha de baja opcional no anterior a la de alta).
+- **FR-017**: El sistema DEBE permitir registrar miembros del equipo como datos del proyecto (nombre, rol, correo opcional, dedicación de 1 a 100 %, fecha de alta y fecha de baja opcional, no anterior a la de alta ni futura).
 - **FR-018**: El sistema DEBE ofrecer una matriz RACI con una fila por cada paquete de trabajo de la EDT y cada elemento del backlog, y una columna por miembro (con desplazamiento horizontal y encabezados fijos), y señalar las filas que no tienen exactamente un A y al menos un R.
 - **FR-019**: El sistema DEBE permitir registrar riesgos con descripción, categoría, probabilidad e impacto de 1 a 5, estrategia de respuesta, plan de respuesta y responsable (miembro del equipo o interesado), y calcular la severidad como probabilidad por impacto con nivel bajo (1 a 4), medio (5 a 12) o alto (15 a 25), mostrado con texto e icono además del color.
 - **FR-020**: El Superadmin DEBE poder gestionar el catálogo de categorías de riesgo (añadir, renombrar, desactivar), con un catálogo inicial sembrado (técnico, de cronograma, de costo, de alcance, de calidad, organizacional y externo). Las categorías de las partidas de presupuesto son una lista fija.
@@ -220,11 +221,11 @@ El gerente define el plan de comunicaciones: para cada comunicación, qué infor
 
 **Entregables de la fase y reglas comunes**
 
-- **FR-024**: Los ocho entregables obligatorios de Planificación DEBEN completarse y reabrirse solo desde su artefacto, según sus condiciones (enfoque elegido; declaración de alcance y al menos un paquete de trabajo o elemento de backlog; al menos una actividad y un hito; al menos una partida; matriz RACI sin filas incompletas; al menos un riesgo con respuesta y responsable; al menos una comunicación; al menos un criterio), con un enlace al artefacto como evidencia. El sistema DEBE impedir completarlos o reabrirlos a mano.
+- **FR-024**: Los ocho entregables obligatorios de Planificación DEBEN completarse y reabrirse solo desde su artefacto, según sus condiciones (enfoque elegido; declaración de alcance y al menos un paquete de trabajo o elemento de backlog; al menos una actividad y un hito; al menos una partida; matriz RACI con al menos un miembro, al menos una fila y ninguna fila incompleta; al menos un riesgo con respuesta y responsable; al menos una comunicación; al menos un criterio), con un enlace al artefacto como evidencia. El sistema DEBE impedir completarlos o reabrirlos a mano.
 - **FR-024a**: Al incorporar esta spec, los entregables de Planificación completados a mano en proyectos Activos que estén en Planificación DEBEN volver a pendiente, con registro en la auditoría.
 - **FR-025**: Solo el gerente asignado DEBE poder modificar la planificación, con el proyecto Activo; el Superadmin la consulta en modo lectura y un gerente de otro proyecto no puede verla (constitución II).
 - **FR-026**: Toda creación, modificación, eliminación y congelación DEBE quedar en la bitácora de auditoría con el valor anterior y el nuevo (constitución III).
-- **FR-027**: Las escrituras simultáneas sobre la misma parte de la planificación NO DEBEN perder datos: una escritura basada en datos desactualizados se rechaza con un aviso y conserva lo escrito.
+- **FR-027**: Las escrituras simultáneas sobre el enfoque, el alcance, el cronograma y el presupuesto NO DEBEN perder datos: una escritura basada en datos desactualizados se rechaza con un aviso y conserva lo escrito. El equipo, la matriz RACI, los riesgos, las comunicaciones y los criterios de calidad son registros independientes: prevalece la última escritura y cada cambio queda en la auditoría.
 - **FR-028**: Los datos de demostración DEBEN incluir una planificación completa con líneas base congeladas en cada proyecto que ya pasó de Planificación, y una planificación parcial en el proyecto que está en Planificación.
 
 ### Entidades clave
@@ -251,7 +252,7 @@ El gerente define el plan de comunicaciones: para cada comunicación, qué infor
 - **SC-003**: La severidad de los riesgos coincide con probabilidad por impacto en el 100 % de los casos, y el nivel (bajo, medio, alto) coincide con los rangos definidos.
 - **SC-004**: El diagrama de Gantt y su tabla alternativa muestran la misma información para un cronograma de 200 actividades, y la vista carga en menos de 2 segundos.
 - **SC-005**: Ningún gerente puede ver ni modificar la planificación de un proyecto que no tiene asignado (0 accesos indebidos en las pruebas de aislamiento).
-- **SC-006**: Los cuatro proyectos de demostración que ya pasaron de Planificación muestran sus líneas base congeladas, y el proyecto en Planificación muestra una planificación parcial, sin cargar nada a mano.
+- **SC-006**: Los tres proyectos de demostración que ya pasaron de Planificación muestran sus líneas base congeladas, y el proyecto en Planificación muestra una planificación parcial, sin cargar nada a mano.
 
 ## Supuestos
 

@@ -10,7 +10,7 @@ Qué ofrece la spec 006 a las specs 007 a 012 y qué cambia en el [contrato del 
 |---|---|---|
 | `forProject(Project $p): ?ProjectPlan` | Lectura del plan. Reconcilia un bloqueo a medias antes de devolverlo. La 007 lee de aquí las actividades y los elementos del backlog para enlazar tareas; la 008 lee las partidas y las fechas. | |
 | `scopeTree(ProjectPlan $plan): array` | EDT ordenada con el código calculado y el indicador de paquete de trabajo; el backlog en orden de prioridad. | |
-| `setApproach`, `saveScopeStatement` | Uso interno de la 006 (controladores). | `PlanFrozen`, `StalePlan`, `ProjectNotActive` |
+| `setApproach` | Uso interno de la 006 (controladores). La declaración de alcance se guarda con `ScopeService`. | `PlanFrozen`, `StalePlan`, `ProjectNotActive` |
 
 Los servicios `ScopeService`, `ScheduleService` y `BudgetService` (escrituras del plan) son de uso interno de la 006. **La 008 no los llama para aplicar un cambio aprobado**: usa `BaselineService::applyApprovedChange()` (ver abajo).
 

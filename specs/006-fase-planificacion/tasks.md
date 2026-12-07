@@ -98,16 +98,16 @@
 
   Archivos: `src/app/Models/ProjectPlan.php` y su fábrica en `src/database/factories/ProjectPlanFactory.php`
 - [ ] T016 [P] Crear el modelo `PlanBaseline` (implementa `ProjectScoped`) con los campos `PlanBaseline.project_id`, `PlanBaseline.kind`, `PlanBaseline.version`, `PlanBaseline.snapshot`, `PlanBaseline.source`, `PlanBaseline.frozen_by` y `PlanBaseline.frozen_at` de `data-model.md`. Archivos: `src/app/Models/PlanBaseline.php` y `src/database/factories/PlanBaselineFactory.php`
-- [ ] T017 [P] Crear las excepciones de dominio `PlanningException` (base), `PlanFrozen`, `PlanFreezing`, `StalePlan`, `PlanLimitReached`, `ScopeItemInUse`, `InvalidScopeMove`, `ActivityInUse` e `InvalidSchedule` (esta con el motivo y la actividad que lo impide), en `src/app/Exceptions/Planning/`. Mensajes en español, los de `contracts/rutas.md`
+- [ ] T017 [P] Crear las excepciones de dominio `PlanningException` (base), `PlanFrozen`, `PlanFreezing`, `StalePlan`, `PlanLimitReached`, `ScopeItemInUse`, `InvalidScopeMove`, `ScopeKindNotAllowed`, `ActivityInUse` e `InvalidSchedule` (esta con el motivo y la actividad que lo impide), en `src/app/Exceptions/Planning/`. Mensajes en español, los de `contracts/rutas.md`
 - [ ] T018 [P] Crear `ScopeTree`: código jerárquico calculado, `is_work_package`, validación de `ScopeItem.parent_id` (existencia, ciclos y profundidad) y renumeración de `ScopeItem.position`. Archivo: `src/app/Services/Planning/ScopeTree.php`
 - [ ] T019 [P] Crear `ScheduleRules` según research R7 (fechas, hitos, dependencias de fin a inicio, ciclos por búsqueda en profundidad y avisos). Archivo: `src/app/Services/Planning/ScheduleRules.php`
 - [ ] T020 [P] Crear `BudgetSummary`, que reutiliza `CharterData::formatBudget()` para mostrar importes. Archivo: `src/app/Services/Planning/BudgetSummary.php`
 - [ ] T021 [P] Crear `GanttBuilder` según research R8. Archivo: `src/app/Services/Planning/GanttBuilder.php`
-- [ ] T022 Crear `PlanningService`: `forProject()` (reconcilia antes de devolver), creación del plan en el primer guardado y el método privado de escritura atómica de research R2 (filtro por `_id`, `version` y `status = open`; si no modifica, relee y lanza `StalePlan` o `PlanFrozen`), con los topes de `config('planning.limits')`. Archivo: `src/app/Services/PlanningService.php`
-- [ ] T023 Crear `BaselineService` con `current`, `history`, `freezeWith`, `reconcile` y la firma documentada de `applyApprovedChange` (sin implementar, para la spec 008), según el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md). Archivo: `src/app/Services/BaselineService.php`
+- [ ] T022 Crear `PlanningService` junto con T023 (se hacen juntas porque `forProject()` llama a `BaselineService::reconcile()`): `forProject()` (reconcilia antes de devolver), creación del plan en el primer guardado y el método privado de escritura atómica de research R2 (filtro por `_id`, `version` y `status = open`; si no modifica, relee y lanza `StalePlan` o `PlanFrozen`), con los topes de `config('planning.limits')`. Archivo: `src/app/Services/PlanningService.php`
+- [ ] T023 Crear, junto con T022, `BaselineService` con `current`, `history`, `freezeWith`, `reconcile` y la firma documentada de `applyApprovedChange` (sin implementar, para la spec 008), según el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md). Archivo: `src/app/Services/BaselineService.php`
 - [ ] T024 Crear `PlanningDeliverableSync` con las 4 claves del PR 1, usando `completeByKey()` con `Evidence::link()` hacia `scope.index`, `schedule.index` y `budget.index` (y `planning.show` para el enfoque), y `reopenByKey()`. Archivo: `src/app/Services/PlanningDeliverableSync.php`
 - [ ] T025 Crear `ProjectPlanPolicy` (`editBaselines` y `manageRegisters` sobre `ProjectPolicy::work`; la primera, además, en la fase `planning`), según la matriz de `contracts/rutas.md`. Archivo: `src/app/Policies/ProjectPlanPolicy.php`
-- [ ] T026 Crear el componente `planning-nav` (Resumen, Alcance, Cronograma, Presupuesto y Líneas base, con `aria-current` en la activa) en `src/resources/views/components/planning-nav.blade.php`, añadir la sección "Planificación" a `src/resources/views/components/project-nav.blade.php` y los iconos de flecha arriba y abajo que falten en `src/resources/views/components/icon.blade.php` (archivos de las specs 004 y 003: cambio mínimo)
+- [ ] T026 Crear el componente `planning-nav` (Resumen, Alcance, Cronograma, Presupuesto y Líneas base, con `aria-current` en la activa) en `src/resources/views/components/planning-nav.blade.php`. Cada enlace se muestra solo si su ruta existe (`Route::has()`), porque las rutas llegan con cada historia y así la suite sigue en verde entre una tarea y otra. Añadir también los iconos de flecha arriba y abajo que falten en `src/resources/views/components/icon.blade.php` (archivo de la 003: cambio mínimo)
 
 **Checkpoint**: T004 a T011 en verde y la suite anterior sigue en verde.
 
@@ -141,7 +141,9 @@
   - estado de las líneas base;
   - aviso al cambiar de enfoque con datos del otro modelo.
 
-  Archivos: `src/resources/views/projects/planning/show.blade.php` y `src/resources/views/projects/planning/partials/approach-dialog.blade.php`
+  Además, añadir la sección "Planificación" a `src/resources/views/components/project-nav.blade.php` (archivo de la 004: cambio mínimo), ya con `planning.show` registrada.
+
+  Archivos: `src/resources/views/projects/planning/show.blade.php`, `src/resources/views/projects/planning/partials/approach-dialog.blade.php` y `src/resources/views/components/project-nav.blade.php`
 
 **Checkpoint**: escenarios 1 a 3 de `quickstart.md`.
 
@@ -163,18 +165,20 @@
   - eliminar un elemento con hijos o con actividades asociadas se rechaza con el motivo (`ScopeItemInUse`);
   - el backlog se reordena con "Subir" y "Bajar";
   - los elementos de ambos tipos conviven con el enfoque híbrido;
+  - crear un elemento de un tipo que el enfoque no admite (backlog con enfoque predictivo, EDT con enfoque ágil, o cualquiera sin enfoque elegido) se rechaza con `ScopeKindNotAllowed`;
   - el entregable `scope_wbs` queda completo con la declaración y al menos un paquete de trabajo o elemento de backlog, y vuelve a pendiente si deja de cumplirse;
   - topes (`PlanLimitReached`) y versión desactualizada (`StalePlan`) conservan el texto del formulario;
+  - cada cambio (alta, edición, movimiento, eliminación y declaración) deja su entrada de auditoría con el valor anterior y el nuevo (FR-026);
   - aislamiento: gerente ajeno 403, elemento inexistente 404 y SA solo lectura.
 
   Archivo: `src/tests/Feature/Planning/ScopeTest.php`
 
 ### Implementación de la historia 2
 
-- [ ] T032 [US2] Crear `ScopeService` (crear, editar, mover, reordenar y eliminar elementos, y guardar la declaración), que usa `ScopeTree`, audita cada cambio y llama a `PlanningDeliverableSync`; al eliminar un elemento comprueba que no tenga actividades. Archivo: `src/app/Services/ScopeService.php`
+- [ ] T032 [US2] Crear `ScopeService` (crear, editar, mover, reordenar y eliminar elementos, y guardar la declaración), que usa `ScopeTree`, audita cada cambio y llama a `PlanningDeliverableSync`; al eliminar un elemento comprueba que no tenga actividades, y rechaza con `ScopeKindNotAllowed` el `ScopeItem.kind` que el enfoque no admite. Archivo: `src/app/Services/ScopeService.php`
 - [ ] T033 [P] [US2] Crear los Form Requests:
   - `SaveScopeStatementRequest`, con `ProjectPlan.scope_statement` (incluido y excluido, hasta 4000 caracteres cada uno);
-  - `StoreScopeItemRequest` (alta y edición), con `ScopeItem.kind`, `ScopeItem.parent_id`, `ScopeItem.name` (de 1 a 160), `ScopeItem.description` (hasta 1000), `ScopeItem.acceptance_criterion` (hasta 500) y `ScopeItem.estimate` (de 1 a 999);
+  - `StoreScopeItemRequest` (alta y edición), con `ScopeItem.kind` (admitido por `ProjectPlan.approach`), `ScopeItem.parent_id`, `ScopeItem.name` (de 1 a 160), `ScopeItem.description` (hasta 1000), `ScopeItem.acceptance_criterion` (hasta 500) y `ScopeItem.estimate` (de 1 a 999);
   - `MoveScopeItemRequest`, con la dirección o el nuevo `ScopeItem.parent_id`.
 
   Todos con `ProjectPlan.version`. Mensajes en español. Carpeta: `src/app/Http/Requests/`
@@ -211,6 +215,7 @@
   - eliminar una actividad con partidas o que es predecesora de otra se rechaza (`ActivityInUse`);
   - los avisos de fechas fuera del proyecto y de actividades sin alcance no impiden guardar;
   - `schedule` queda completo con una actividad y un hito, y vuelve a pendiente si deja de cumplirse;
+  - cada cambio deja su entrada de auditoría con el valor anterior y el nuevo (FR-026);
   - versión desactualizada conserva el texto; aislamiento (403, 404, SA en lectura).
 
   Archivo: `src/tests/Feature/Planning/ScheduleTest.php`
@@ -260,6 +265,7 @@
   - eliminar una partida;
   - una actividad de otro proyecto se rechaza;
   - `cost_baseline` queda completo con una partida y vuelve a pendiente si deja de cumplirse;
+  - cada cambio deja su entrada de auditoría con el valor anterior y el nuevo (FR-026);
   - versión desactualizada y aislamiento (403, 404, SA en lectura).
 
   Archivo: `src/tests/Feature/Planning/BudgetTest.php`
@@ -357,7 +363,7 @@
 - [ ] T062 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `PlanningService`, `ScopeService`, `ScheduleService`, `BudgetService`, `BaselineService`, `PlanningDeliverableSync` y `ProjectPlanPolicy`
 - [ ] T063 Recorrer los escenarios 1 a 13 de `specs/006-fase-planificacion/quickstart.md` sobre una base recién sembrada (`migrate:fresh --seed`) y sobre una base ya sembrada (`migrate --seed`)
 - [ ] T064 Anotar en `specs/006-fase-planificacion/plan.md`, sección "Desviaciones durante la implementación", todo lo que se haya apartado del plan
-- [ ] T065 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos y de las specs 003 y 004 que se tocan, y a rafapalacios5 por el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md), que condiciona la spec 008
+- [ ] T065 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos y de las specs 003 y 004 que se tocan, y a rafapalacios5 por el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md), que condiciona la spec 008. Pasar el ADR-006 de "Propuesta" a "Aceptada" en el mismo PR, una vez aprobado por el equipo
 
 ---
 
@@ -415,14 +421,14 @@
   - aislamiento: gerente ajeno 403, miembro de otro proyecto 404, SA solo lectura.
 
   Archivo: `src/tests/Feature/Planning/TeamTest.php`
-- [ ] T078 [P] [US6] Test de la matriz RACI: guardar celdas `RaciAssignment.role` por paquete de trabajo y elemento de backlog, guardar solo las celdas que cambiaron, quitar una celda, filas incompletas marcadas con el motivo, `raci_matrix` completo con todas las filas completas y vuelve a pendiente si se rompe, borrar un elemento de alcance elimina sus celdas, y permitido con las líneas base congeladas. Archivo: `src/tests/Feature/Planning/RaciTest.php`
+- [ ] T078 [P] [US6] Test de la matriz RACI: guardar celdas `RaciAssignment.role` por paquete de trabajo y elemento de backlog, guardar solo las celdas que cambiaron, quitar una celda, filas incompletas marcadas con el motivo, `raci_matrix` completo con todas las filas completas y vuelve a pendiente si se rompe, borrar un elemento de alcance elimina sus celdas, cada guardado deja su entrada de auditoría con las celdas anteriores y las nuevas (FR-026), la vista usa encabezados de fila y de columna y los fija al desplazarse, y permitido con las líneas base congeladas. Archivo: `src/tests/Feature/Planning/RaciTest.php`
 
 ### Implementación de la historia 6
 
 - [ ] T079 [US6] Crear `TeamService` (`activeFor`, alta, edición, baja y eliminación condicionada a no tener referencias) y `RaciService` (`matrix()` y guardado en lote de las celdas que cambian), que auditan y llaman a `PlanningDeliverableSync`; `ScopeService` elimina las celdas RACI de un elemento borrado. Archivos: `src/app/Services/TeamService.php`, `src/app/Services/RaciService.php` y `src/app/Services/ScopeService.php`
 - [ ] T080 [P] [US6] Crear los Form Requests `StoreTeamMemberRequest` (alta y edición, con las reglas de `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation` y `TeamMember.joined_on`), `LeaveTeamRequest` (`TeamMember.left_on`) y `UpdateRaciRequest` (`RaciAssignment.role`, `RaciAssignment.scope_item_id` y `RaciAssignment.member_id` del mismo proyecto). Mensajes en español. Carpeta: `src/app/Http/Requests/`
 - [ ] T081 [US6] Crear `TeamController` y `RaciController` y registrar sus rutas según `contracts/rutas.md`. Archivos: `src/app/Http/Controllers/` y `src/routes/web.php` (archivo compartido)
-- [ ] T082 [US6] Crear las vistas del equipo (tabla con alta, baja y estado con texto e icono, filtro de bajas y diálogos) y de la matriz RACI (tabla con encabezados de fila y de columna, desplazamiento horizontal sin `tabindex` en contenedores no interactivos, filas incompletas con su motivo y un selector accesible por celda). Archivos: `src/resources/views/projects/planning/team/index.blade.php`, `src/resources/views/projects/planning/raci/index.blade.php` y sus parciales
+- [ ] T082 [US6] Crear las vistas del equipo (tabla con alta, baja y estado con texto e icono, filtro de bajas y diálogos) y de la matriz RACI (tabla con encabezados de fila y de columna fijos al desplazarse, desplazamiento horizontal sin `tabindex` en contenedores no interactivos, filas incompletas con su motivo y un selector accesible por celda). Archivos: `src/resources/views/projects/planning/team/index.blade.php`, `src/resources/views/projects/planning/raci/index.blade.php` y sus parciales
 
 **Checkpoint**: escenario 14 de `quickstart.md`.
 
@@ -447,7 +453,7 @@
   - permitido con las líneas base congeladas; aislamiento (403, 404, SA en lectura).
 
   Archivo: `src/tests/Feature/Planning/RiskTest.php`
-- [ ] T084 [P] [US7] Test del catálogo de categorías: el Superadmin añade, renombra, desactiva y reactiva; `RiskCategory.name` único sin distinguir mayúsculas ni tildes (`RiskCategory.name_key`); el renombrado no cambia la copia en los riesgos existentes; el gerente recibe 403; el catálogo inicial tiene 7 categorías y `RiskCategorySeeder` es idempotente. Archivo: `src/tests/Feature/Settings/RiskCategoryTest.php`
+- [ ] T084 [P] [US7] Test del catálogo de categorías: el Superadmin añade, renombra, desactiva y reactiva; `RiskCategory.name` único sin distinguir mayúsculas ni tildes (`RiskCategory.name_key`); el renombrado no cambia la copia en los riesgos existentes; el gerente recibe 403; cada cambio del catálogo deja su entrada de auditoría con el valor anterior y el nuevo (FR-026); el catálogo inicial tiene 7 categorías y `RiskCategorySeeder` es idempotente. Archivo: `src/tests/Feature/Settings/RiskCategoryTest.php`
 
 ### Implementación de la historia 7
 
