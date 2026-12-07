@@ -100,3 +100,18 @@ it('al leer el plan corrige un bloqueo viejo sin aprobación', function (): void
         ->and($read->status->value)->toBe('open')
         ->and($read->freezing_at)->toBeNull();
 });
+
+it('entrega el alcance listo para leer: EDT con códigos y backlog en orden (contrato para las specs 007 y 008)', function (): void {
+    $plan = createPlanFor($this->project, ['scope_items' => [
+        planScopeItem(['id' => 'a', 'name' => 'Producto', 'position' => 1]),
+        planScopeItem(['id' => 'a1', 'name' => 'Diseño', 'parent_id' => 'a', 'position' => 1]),
+        planScopeItem(['id' => 'x', 'kind' => 'backlog', 'name' => 'Segundo', 'position' => 2]),
+        planScopeItem(['id' => 'y', 'kind' => 'backlog', 'name' => 'Primero', 'position' => 1]),
+    ]]);
+
+    $tree = $this->service->scopeTree($plan);
+
+    expect(array_column($tree['outline'], 'code'))->toBe(['1', '1.1'])
+        ->and(array_column($tree['outline'], 'is_work_package'))->toBe([false, true])
+        ->and(array_column($tree['backlog'], 'id'))->toBe(['y', 'x']);
+});

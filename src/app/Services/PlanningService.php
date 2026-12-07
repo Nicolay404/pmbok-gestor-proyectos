@@ -12,6 +12,7 @@ use App\Exceptions\Planning\StalePlan;
 use App\Models\Project;
 use App\Models\ProjectPlan;
 use App\Models\User;
+use App\Services\Planning\ScopeTree;
 use MongoDB\Driver\Exception\BulkWriteException;
 
 /**
@@ -129,6 +130,17 @@ class PlanningService
         }
 
         return $plan->fresh() ?? throw new StalePlan;
+    }
+
+    /**
+     * Alcance listo para leer: la EDT en orden de lectura, con código, nivel y marca de paquete de trabajo, y el backlog
+     * en orden de prioridad. Lo usan las specs 007 y 008 para enlazar tareas y medir el avance (contrato de la 006).
+     *
+     * @return array{outline: list<array{id: string, code: string, depth: int, is_work_package: bool, item: array<string, mixed>}>, backlog: list<array<string, mixed>>}
+     */
+    public function scopeTree(ProjectPlan $plan): array
+    {
+        return ['outline' => ScopeTree::outline($plan->scope_items), 'backlog' => ScopeTree::backlog($plan->scope_items)];
     }
 
     /**

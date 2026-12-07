@@ -358,11 +358,11 @@
 
 ## Fase 9: Cierre del PR 1
 
-- [ ] T060 [P] Actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` y `specs/004-fase-inicio/contracts/interesados-y-motor.md` con las claves gestionadas de la 006 y el nuevo comportamiento de `PhaseApprovalService` (constitución XIV)
-- [ ] T061 [P] Revisar la accesibilidad de las vistas nuevas de `src/resources/views/projects/planning/` y `src/resources/views/components/` (teclado, foco visible, contraste, estados con texto e icono) y los hallazgos típicos de SonarCloud que tumbaron el PR #16: ids únicos en los bucles Blade, sin `tabindex` en contenedores no interactivos, sin `autofocus` y `output` o `aria-live` en lugar de `role="status"` cuando proceda
-- [ ] T062 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `PlanningService`, `ScopeService`, `ScheduleService`, `BudgetService`, `BaselineService`, `PlanningDeliverableSync` y `ProjectPlanPolicy`
+- [X] T060 [P] Actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` y `specs/004-fase-inicio/contracts/interesados-y-motor.md` con las claves gestionadas de la 006 y el nuevo comportamiento de `PhaseApprovalService` (constitución XIV)
+- [X] T061 [P] Revisar la accesibilidad de las vistas nuevas de `src/resources/views/projects/planning/` y `src/resources/views/components/` (teclado, foco visible, contraste, estados con texto e icono) y los hallazgos típicos de SonarCloud que tumbaron el PR #16: ids únicos en los bucles Blade, sin `tabindex` en contenedores no interactivos, sin `autofocus` y `output` o `aria-live` en lugar de `role="status"` cuando proceda
+- [X] T062 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `PlanningService`, `ScopeService`, `ScheduleService`, `BudgetService`, `BaselineService`, `PlanningDeliverableSync` y `ProjectPlanPolicy`
 - [ ] T063 Recorrer los escenarios 1 a 13 de `specs/006-fase-planificacion/quickstart.md` sobre una base recién sembrada (`migrate:fresh --seed`) y sobre una base ya sembrada (`migrate --seed`)
-- [ ] T064 Anotar en `specs/006-fase-planificacion/plan.md`, sección "Desviaciones durante la implementación", todo lo que se haya apartado del plan
+- [X] T064 Anotar en `specs/006-fase-planificacion/plan.md`, sección "Desviaciones durante la implementación", todo lo que se haya apartado del plan
 - [ ] T065 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos y de las specs 003 y 004 que se tocan, y a rafapalacios5 por el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md), que condiciona la spec 008. Pasar el ADR-006 de "Propuesta" a "Aceptada" en el mismo PR, una vez aprobado por el equipo
 
 ---
