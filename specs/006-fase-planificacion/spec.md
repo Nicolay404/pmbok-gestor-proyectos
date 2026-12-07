@@ -15,6 +15,11 @@
 - Q: ¿En qué momento se congelan las líneas base de alcance, cronograma y costo? → A: En la misma aprobación favorable del paso de Planificación a Ejecución que registra el gerente eligiendo a un interesado (spec 004). No hay un flujo de aprobación aparte para las líneas base.
 - Q: ¿Cómo se relaciona el presupuesto con el cronograma? → A: Cada partida del presupuesto se asigna a una actividad del cronograma. Así el valor planificado se puede repartir en el tiempo según las fechas de cada actividad, como necesita el valor ganado de la spec 008.
 - Q: ¿Cómo se entrega una spec de este tamaño? → A: Una sola spec con dos entregas: la primera (P1) cubre enfoque, alcance, cronograma, presupuesto y congelación de las líneas base; la segunda (P2) cubre equipo y matriz RACI, riesgos, plan de comunicaciones y criterios de calidad (constitución VIII).
+- Q: ¿El diagrama de Gantt es solo de consulta o se edita arrastrando las barras? → A: Solo de consulta. Las actividades se crean y editan con formularios; el Gantt las muestra y la tabla alternativa tiene la misma información. No hay edición por arrastre en esta spec.
+- Q: ¿El equipo, los riesgos, las comunicaciones y los criterios de calidad siguen editables al pasar a Ejecución? → A: Sí, en cualquier fase mientras el proyecto esté Activo. Son documentos vivos que no forman parte de las líneas base.
+- Q: ¿Toda actividad debe estar ligada a un elemento de alcance? → A: No, el vínculo es opcional. El sistema avisa, sin bloquear, de las actividades sin alcance asociado.
+- Q: ¿De dónde salen las categorías del presupuesto y de los riesgos? → A: Las de riesgo las gestiona el Superadmin en un catálogo sembrado (técnico, de cronograma, de costo, de alcance, de calidad, organizacional y externo). Las del presupuesto son una lista fija (personal, software y licencias, equipos, servicios y otros).
+- Q: ¿Qué filas lleva la matriz RACI? → A: Una por cada paquete de trabajo de la EDT y cada elemento del backlog; la tabla de la matriz tiene desplazamiento horizontal y encabezados fijos para proyectos grandes.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -55,7 +60,7 @@ Con enfoque predictivo, el gerente construye la EDT: una jerarquía de elementos
 
 ### Historia 3 - Construir el cronograma en vista de Gantt (Prioridad: P1)
 
-El gerente crea actividades con nombre, fechas de inicio y fin, el paquete de trabajo o elemento de backlog al que pertenecen, y sus predecesoras (dependencias de fin a inicio). Marca como hitos los puntos de control sin duración (por ejemplo, "Entrega del MVP"). En un proyecto ágil, las actividades representan las iteraciones y los hitos las entregas. El cronograma se ve como un diagrama de Gantt, con una alternativa en tabla con la misma información. Con al menos una actividad y un hito, el entregable "Cronograma con hitos" queda completo.
+El gerente crea actividades con nombre, fechas de inicio y fin, el paquete de trabajo o elemento de backlog al que pertenecen (opcional), y sus predecesoras (dependencias de fin a inicio). Marca como hitos los puntos de control sin duración (por ejemplo, "Entrega del MVP"). En un proyecto ágil, las actividades representan las iteraciones y los hitos las entregas. El cronograma se ve como un diagrama de Gantt, con una alternativa en tabla con la misma información. Con al menos una actividad y un hito, el entregable "Cronograma con hitos" queda completo.
 
 **Por qué esta prioridad**: el cronograma es la segunda línea base y la referencia del valor planificado en el tiempo.
 
@@ -63,13 +68,15 @@ El gerente crea actividades con nombre, fechas de inicio y fin, el paquete de tr
 
 **Escenarios de aceptación**:
 
-1. **Dado** un proyecto con alcance, **cuando** el gerente crea una actividad con fechas y elemento de alcance, **entonces** aparece en el Gantt y en la tabla, y el cambio queda en la auditoría.
+1. **Dado** un proyecto con alcance, **cuando** el gerente crea una actividad con fechas y, opcionalmente, un elemento de alcance, **entonces** aparece en el Gantt y en la tabla, y el cambio queda en la auditoría.
 2. **Dado** una actividad con una predecesora, **cuando** su fecha de inicio es anterior al fin de la predecesora, **entonces** el sistema rechaza el cambio y explica la dependencia que no se cumple.
 3. **Dado** un conjunto de actividades, **cuando** el gerente añade una dependencia que formaría un ciclo, **entonces** el sistema la rechaza.
 4. **Dado** un hito, **cuando** se guarda, **entonces** tiene una sola fecha y se muestra como hito, no como barra.
 5. **Dado** una actividad con fin anterior a su inicio, **cuando** se envía, **entonces** se rechaza indicando el error junto al campo.
 6. **Dado** un cronograma cuyas fechas exceden las fechas planificadas del proyecto, **cuando** el gerente lo ve, **entonces** el sistema muestra un aviso, sin impedir guardar.
 7. **Dado** un usuario de teclado o de lector de pantalla, **cuando** consulta el cronograma, **entonces** puede obtener toda la información del Gantt desde la tabla alternativa.
+8. **Dado** actividades sin elemento de alcance asociado, **cuando** el gerente ve el cronograma, **entonces** el sistema las marca con un aviso, sin impedir guardar.
+9. **Dado** el diagrama de Gantt, **cuando** el gerente quiere cambiar una actividad, **entonces** lo hace desde el formulario de la actividad; las barras no se arrastran.
 
 ---
 
@@ -184,9 +191,9 @@ El gerente define el plan de comunicaciones: para cada comunicación, qué infor
 
 **Cronograma (P1)**
 
-- **FR-007**: El sistema DEBE permitir crear, editar y eliminar actividades con nombre, fechas de inicio y fin, y elemento de alcance asociado, e hitos con una sola fecha.
+- **FR-007**: El sistema DEBE permitir crear, editar y eliminar actividades con nombre, fechas de inicio y fin, y elemento de alcance asociado opcional, e hitos con una sola fecha, y avisar de las actividades sin alcance asociado.
 - **FR-008**: El sistema DEBE permitir dependencias de fin a inicio entre actividades e hitos, y rechazar las que formen ciclos o que no se cumplan con las fechas registradas.
-- **FR-009**: El sistema DEBE mostrar el cronograma como diagrama de Gantt (barras para actividades, marcas para hitos, dependencias visibles) y como tabla alternativa con la misma información.
+- **FR-009**: El sistema DEBE mostrar el cronograma como diagrama de Gantt de consulta (barras para actividades, marcas para hitos, dependencias visibles) y como tabla alternativa con la misma información. La edición se hace con formularios, no arrastrando las barras.
 - **FR-010**: El sistema DEBE avisar, sin impedir guardar, cuando el cronograma excede las fechas planificadas del proyecto.
 
 **Presupuesto (P1)**
@@ -204,9 +211,9 @@ El gerente define el plan de comunicaciones: para cada comunicación, qué infor
 **Equipo, riesgos, comunicaciones y calidad (P2)**
 
 - **FR-017**: El sistema DEBE permitir registrar miembros del equipo como datos del proyecto (nombre, rol, correo opcional, dedicación de 1 a 100 %, fecha de alta y fecha de baja opcional no anterior a la de alta).
-- **FR-018**: El sistema DEBE ofrecer una matriz RACI con una fila por paquete de trabajo o elemento de backlog y una columna por miembro, y señalar las filas que no tienen exactamente un A y al menos un R.
+- **FR-018**: El sistema DEBE ofrecer una matriz RACI con una fila por cada paquete de trabajo de la EDT y cada elemento del backlog, y una columna por miembro (con desplazamiento horizontal y encabezados fijos), y señalar las filas que no tienen exactamente un A y al menos un R.
 - **FR-019**: El sistema DEBE permitir registrar riesgos con descripción, categoría, probabilidad e impacto de 1 a 5, estrategia de respuesta, plan de respuesta y responsable (miembro del equipo o interesado), y calcular la severidad como probabilidad por impacto con nivel bajo (1 a 4), medio (5 a 12) o alto (15 a 25), mostrado con texto e icono además del color.
-- **FR-020**: El Superadmin DEBE poder gestionar el catálogo de categorías de riesgo (añadir, renombrar, desactivar), con un catálogo inicial sembrado.
+- **FR-020**: El Superadmin DEBE poder gestionar el catálogo de categorías de riesgo (añadir, renombrar, desactivar), con un catálogo inicial sembrado (técnico, de cronograma, de costo, de alcance, de calidad, organizacional y externo). Las categorías de las partidas de presupuesto son una lista fija.
 - **FR-021**: El sistema DEBE permitir registrar el plan de comunicaciones (información, destinatarios del registro de interesados, frecuencia, medio y responsable).
 - **FR-022**: El sistema DEBE permitir registrar criterios de calidad y de aceptación (elemento de alcance o entregable al que aplican, descripción, métrica u objetivo y método de verificación).
 - **FR-023**: El equipo, los riesgos, el plan de comunicaciones y los criterios de calidad NO forman parte de las líneas base: DEBEN seguir editables en cualquier fase mientras el proyecto esté Activo.
