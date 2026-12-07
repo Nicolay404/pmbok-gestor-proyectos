@@ -19,7 +19,7 @@ beforeEach(function (): void {
     $this->manager = User::factory()->manager()->create();
     $this->project = Project::factory()->managedBy($this->manager)->inPhase(Phase::Planning)->withDeliverables([
         ProjectFactory::deliverable(Phase::Initiation, true, 'completed', ['name' => 'Acta', 'key' => 'project_charter']),
-        ProjectFactory::deliverable(Phase::Planning, true, 'pending', ['name' => 'Cronograma', 'key' => 'schedule']),
+        ProjectFactory::deliverable(Phase::Planning, true, 'pending', ['name' => 'Cronograma', 'key' => 'manual_schedule']),
         ProjectFactory::deliverable(Phase::Planning, false, 'pending', ['name' => 'Glosario']),
         ProjectFactory::deliverable(Phase::Execution, true, 'pending', ['name' => 'Kanban', 'key' => 'task_board']),
     ])->create();
@@ -123,7 +123,7 @@ it('reabre un entregable, limpia la evidencia y audita el valor anterior', funct
 it('completa por clave el entregable de la fase actual para las specs 004 a 009 (contracts/motor-fases.md)', function (): void {
     $service = app(DeliverableService::class);
 
-    expect($service->completeByKey($this->project->fresh(), 'schedule', Evidence::link('https://app.test/cronograma'), $this->manager))->toBeTrue()
+    expect($service->completeByKey($this->project->fresh(), 'manual_schedule', Evidence::link('https://app.test/cronograma'), $this->manager))->toBeTrue()
         ->and(deliverableNamed($this->project, 'Cronograma')['status'])->toBe('completed');
 
     expect($service->completeByKey($this->project->fresh(), 'task_board', Evidence::link('https://app.test/kanban'), $this->manager))->toBeFalse()
