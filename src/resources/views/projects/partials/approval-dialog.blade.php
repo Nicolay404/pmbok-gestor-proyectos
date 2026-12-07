@@ -25,7 +25,7 @@
             <legend class="text-sm font-semibold">Decisión</legend>
             <div class="mt-2 flex flex-wrap gap-4">
                 <label class="inline-flex min-h-11 items-center gap-2">
-                    <input type="radio" name="decision" value="approved" required autofocus @checked(! $own || old('decision', 'approved') === 'approved')>
+                    <input type="radio" name="decision" value="approved" required @checked(! $own || old('decision', 'approved') === 'approved')>
                     <span>Aprobada</span>
                 </label>
                 <label class="inline-flex min-h-11 items-center gap-2">

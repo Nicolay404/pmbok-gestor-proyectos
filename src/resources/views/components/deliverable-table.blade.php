@@ -1,7 +1,7 @@
 {{-- Entregables de una fase (los "archivos" de la carpeta). Las acciones dependen de la Policy y de la fase. --}}
 @props(['project', 'phase', 'deliverables', 'people', 'editable' => false])
 
-<div tabindex="0" role="region" aria-labelledby="fase-titulo" class="table-region">
+<section aria-labelledby="fase-titulo" class="table-region">
     <table class="w-full min-w-[720px] border-collapse text-left text-sm">
         <caption class="sr-only">Entregables de la fase {{ $phase->label() }}</caption>
         <thead>
@@ -168,4 +168,4 @@
             @endforelse
         </tbody>
     </table>
-</div>
+</section>

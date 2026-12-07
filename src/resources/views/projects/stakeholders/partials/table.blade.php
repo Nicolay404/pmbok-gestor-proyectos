@@ -5,7 +5,7 @@
     $danger = $base.' border-salud-rojo text-salud-rojo hover:bg-salud-rojo-fondo';
 @endphp
 
-<div tabindex="0" role="region" aria-labelledby="interesados-titulo" class="table-region mt-6 overflow-hidden rounded-tarjeta border border-borde">
+<section aria-labelledby="interesados-titulo" class="table-region mt-6 overflow-hidden rounded-tarjeta border border-borde">
     <table class="w-full min-w-[960px] border-collapse text-left text-sm">
         <caption class="sr-only">Interesados del proyecto {{ $project->name }}</caption>
         <thead>
@@ -88,4 +88,4 @@
             @endforeach
         </tbody>
     </table>
-</div>
+</section>

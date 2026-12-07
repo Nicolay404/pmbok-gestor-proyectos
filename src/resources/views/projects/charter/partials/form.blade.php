@@ -71,9 +71,9 @@
     <div class="grid gap-4 sm:grid-cols-2">
         @foreach (['assumptions' => 'Supuestos', 'constraints' => 'Restricciones'] as $name => $label)
             <div>
-                <label for="charter_{{ $name }}" class="block text-sm font-semibold">{{ $label }}</label>
+                <label for="charter_list_{{ $name }}" class="block text-sm font-semibold">{{ $label }}</label>
                 <p id="{{ $name }}_hint" class="text-xs text-texto-secundario">Uno por línea, hasta 20 de 300 caracteres.</p>
-                <textarea id="charter_{{ $name }}" name="{{ $name }}" rows="5" aria-describedby="{{ $name }}_hint" class="{{ $field }}" {!! $error($name) !!}>{{ $value($name, implode("\n", $charter?->{$name} ?? [])) }}</textarea>
+                <textarea id="charter_list_{{ $name }}" name="{{ $name }}" rows="5" aria-describedby="{{ $name }}_hint" class="{{ $field }}" {!! $error($name) !!}>{{ $value($name, implode("\n", $charter?->{$name} ?? [])) }}</textarea>
                 @error($name) <p id="{{ $name }}_error" class="mt-1 text-sm text-salud-rojo">{{ $message }}</p> @enderror
             </div>
         @endforeach
