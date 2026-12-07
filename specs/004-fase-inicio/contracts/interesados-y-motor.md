@@ -34,11 +34,11 @@ Las escrituras (`saveDraft`, `recordDecision`, `reopen`) son de uso interno de l
 | `PhaseEngine::recordApproval()` | Guarda `approver.stakeholder_id` cuando viene en `ApprovalData`. | Sin cambio de firma. |
 | `DeliverableService::reopenByKey(Project $p, string $key, ?User $by): bool` | **Nuevo.** Gemelo de `completeByKey()`: reabre el entregable de la fase actual con esa clave. Devuelve `false` si no está en la fase actual o ya está pendiente. | Nuevo método. |
 | `DeliverableService::complete()` y `reopen()` | Lanzan `DeliverableManagedByArtifact` si el entregable tiene una clave de `config('deliverables.managed_keys')`. `completeByKey()` y `reopenByKey()` no aplican ese bloqueo. | Cambio de comportamiento solo para las claves listadas. |
-| `config/deliverables.php` | **Nuevo.** `managed_keys`: claves que solo se completan desde su artefacto. La 004 añade `project_charter`, `stakeholder_register` y `sponsor_approval`. | |
+| `config/deliverables.php` | **Nuevo.** `managed_keys`: mapa de las claves que solo se completan desde su artefacto, cada una con `artifact` (nombre para el mensaje), `route` (ruta del artefacto) y `link` (texto del enlace en la tabla). La 004 añade `project_charter`, `stakeholder_register` y `sponsor_approval`. | |
 
 ## Reglas para las specs siguientes
 
-1. Si una spec completa un entregable desde su artefacto (por ejemplo, el cronograma en la 006), DEBE añadir su clave a `managed_keys` y completarlo o reabrirlo solo con `completeByKey()` y `reopenByKey()`.
+1. Si una spec completa un entregable desde su artefacto (por ejemplo, el cronograma en la 006), DEBE añadir su clave a `managed_keys` (con `artifact`, `route` y `link`) y completarlo o reabrirlo solo con `completeByKey()` y `reopenByKey()`.
 2. Toda persona que aprueba o acepta algo (sponsor, cliente) DEBE elegirse con `StakeholderService::activeFor()` y guardarse como referencia más una copia de su nombre y rol, igual que en la 004.
 3. Los interesados no se borran desde otras specs; para retirar a alguien se desactiva.
 4. Las specs no escriben en `stakeholders` ni en `project_charters` directamente.

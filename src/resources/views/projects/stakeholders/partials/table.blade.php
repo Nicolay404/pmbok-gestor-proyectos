@@ -1,6 +1,8 @@
 {{-- Tabla del registro: también es la alternativa textual de la matriz (FR-007). Variables: $project, $stakeholders, $sponsorId. --}}
 @php
-    $action = 'inline-flex min-h-11 items-center gap-1 rounded-full border border-borde bg-superficie px-3 text-xs font-medium text-texto hover:bg-fondo';
+    $base = 'inline-flex min-h-11 items-center gap-1 rounded-full border bg-superficie px-3 text-xs font-medium';
+    $action = $base.' border-borde text-texto hover:bg-fondo';
+    $danger = $base.' border-salud-rojo text-salud-rojo hover:bg-salud-rojo-fondo';
 @endphp
 
 <div tabindex="0" role="region" aria-labelledby="interesados-titulo" class="table-region mt-6 overflow-hidden rounded-tarjeta border border-borde">
@@ -75,7 +77,7 @@
                                     </form>
                                 @endif
                                 @unless($stakeholder->used)
-                                    <button type="button" data-open-dialog="dlg-stakeholder-delete-{{ $key }}" class="{{ $action }} text-salud-rojo">
+                                    <button type="button" data-open-dialog="dlg-stakeholder-delete-{{ $key }}" class="{{ $danger }}">
                                         Eliminar<span class="sr-only"> a {{ $stakeholder->name }}</span>
                                     </button>
                                 @endunless

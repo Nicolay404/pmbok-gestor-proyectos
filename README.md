@@ -4,7 +4,7 @@ Aplicación web para gestionar varios proyectos de desarrollo de software siguie
 
 Proyecto de la materia de Arquitectura de Software, UTPL. Stack: Laravel (MVC), Blade y Tailwind, MongoDB, Docker Compose y GitHub Actions.
 
-> **Estado:** specs 001, 002 y 003 implementadas (base técnica, pipeline de calidad, usuarios, roles, auditoría, portafolio de proyectos y motor de fases). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
+> **Estado:** specs 001 a 004 implementadas (base técnica, pipeline de calidad, usuarios, roles, auditoría, portafolio de proyectos, motor de fases y fase de Inicio con interesados y acta de constitución). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
 
 ## Arranque rápido
 

@@ -47,10 +47,9 @@
                 <div class="flex flex-wrap items-center gap-2">
                     @include('projects.stakeholders.partials.view-switch')
                     <a href="{{ route('stakeholders.index', [$project, ...$toggleInactive]) }}"
-                       class="{{ $pill }} {{ $showInactive ? 'border-primario bg-primario-suave font-semibold text-primario' : 'border-borde bg-superficie font-medium text-texto hover:bg-fondo' }}"
-                       @if($showInactive) aria-pressed="true" @else aria-pressed="false" @endif role="button">
-                        <x-icon :name="$showInactive ? 'eye' : 'eye-off'" size="size-4" />
-                        <span>Mostrar inactivos</span>
+                       class="{{ $pill }} {{ $showInactive ? 'border-primario bg-primario-suave font-semibold text-primario' : 'border-borde bg-superficie font-medium text-texto hover:bg-fondo' }}">
+                        <x-icon :name="$showInactive ? 'eye-off' : 'eye'" size="size-4" />
+                        <span>{{ $showInactive ? 'Ocultar inactivos' : 'Mostrar inactivos' }}</span>
                     </a>
                 </div>
             </div>
