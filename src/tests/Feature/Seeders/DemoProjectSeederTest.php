@@ -11,7 +11,7 @@ use Tests\Concerns\CleansMongoCollections;
 uses(CleansMongoCollections::class);
 
 beforeEach(function (): void {
-    $this->cleanSpec003Collections();
+    $this->cleanSpec004Collections();
     (new UserSeeder)->run();
     seedProjectCatalogs();
 });
