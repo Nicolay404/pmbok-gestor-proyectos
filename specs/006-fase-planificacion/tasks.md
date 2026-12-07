@@ -363,7 +363,7 @@
 - [X] T062 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `PlanningService`, `ScopeService`, `ScheduleService`, `BudgetService`, `BaselineService`, `PlanningDeliverableSync` y `ProjectPlanPolicy`
 - [ ] T063 Recorrer los escenarios 1 a 13 de `specs/006-fase-planificacion/quickstart.md` sobre una base recién sembrada (`migrate:fresh --seed`) y sobre una base ya sembrada (`migrate --seed`)
 - [X] T064 Anotar en `specs/006-fase-planificacion/plan.md`, sección "Desviaciones durante la implementación", todo lo que se haya apartado del plan
-- [ ] T065 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos y de las specs 003 y 004 que se tocan, y a rafapalacios5 por el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md), que condiciona la spec 008. Pasar el ADR-006 de "Propuesta" a "Aceptada" en el mismo PR, una vez aprobado por el equipo
+- [X] T065 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos y de las specs 003 y 004 que se tocan, y a rafapalacios5 por el [ADR-006](../../docs/decisions/ADR-006-congelacion-de-lineas-base.md), que condiciona la spec 008. Pasar el ADR-006 de "Propuesta" a "Aceptada" en el mismo PR, una vez aprobado por el equipo
 
 ---
 
