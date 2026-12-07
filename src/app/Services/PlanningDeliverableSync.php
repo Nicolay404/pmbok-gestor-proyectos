@@ -4,9 +4,15 @@ namespace App\Services;
 
 use App\Data\Evidence;
 use App\Enums\Phase;
+use App\Models\Communication;
 use App\Models\Project;
 use App\Models\ProjectPlan;
+use App\Models\QualityCriterion;
+use App\Models\RaciAssignment;
+use App\Models\Risk;
+use App\Models\TeamMember;
 use App\Models\User;
+use App\Services\Planning\RaciMatrix;
 
 /**
  * Deriva el estado de los entregables de Planificación de sus artefactos y escribe solo lo que cambia (research R5,
@@ -21,6 +27,14 @@ class PlanningDeliverableSync
     public const string SCHEDULE = 'schedule';
 
     public const string COST_BASELINE = 'cost_baseline';
+
+    public const string RACI_MATRIX = 'raci_matrix';
+
+    public const string RISK_REGISTER = 'risk_register';
+
+    public const string COMMUNICATIONS_PLAN = 'communications_plan';
+
+    public const string QUALITY_CRITERIA = 'quality_criteria';
 
     public function __construct(
         private readonly DeliverableService $deliverables,
@@ -40,6 +54,10 @@ class PlanningDeliverableSync
             self::SCOPE_WBS => [$this->hasScope($plan), $base.'/alcance'],
             self::SCHEDULE => [$this->hasSchedule($plan), $base.'/cronograma'],
             self::COST_BASELINE => [$this->hasBudget($plan), $base.'/presupuesto'],
+            self::RACI_MATRIX => [$this->hasRaci($project, $plan), $base.'/raci'],
+            self::RISK_REGISTER => [Risk::query()->where('project_id', $project->getProjectId())->exists(), $base.'/riesgos'],
+            self::COMMUNICATIONS_PLAN => [Communication::query()->where('project_id', $project->getProjectId())->exists(), $base.'/comunicaciones'],
+            self::QUALITY_CRITERIA => [QualityCriterion::query()->where('project_id', $project->getProjectId())->exists(), $base.'/calidad'],
         ];
 
         foreach ($desired as $key => [$completed, $url]) {
@@ -78,6 +96,23 @@ class PlanningDeliverableSync
         $milestones = count(array_filter($plan->activities, static fn (array $row): bool => (bool) ($row['is_milestone'] ?? false)));
 
         return $milestones >= 1 && count($plan->activities) - $milestones >= 1;
+    }
+
+    /**
+     * Al menos un miembro, una fila y ninguna fila incompleta (research R5).
+     */
+    private function hasRaci(Project $project, ?ProjectPlan $plan): bool
+    {
+        if ($plan === null) {
+            return false;
+        }
+
+        $members = TeamMember::query()->where('project_id', $project->getProjectId())->get()
+            ->map(fn (TeamMember $member): array => ['id' => (string) $member->getKey(), 'name' => $member->name, 'left_on' => $member->left_on])
+            ->all();
+        $cells = RaciMatrix::cellsFrom(RaciAssignment::query()->where('project_id', $project->getProjectId())->get());
+
+        return RaciMatrix::build(RaciMatrix::rowsFor($plan->scope_items), $members, $cells)['complete'];
     }
 
     private function hasBudget(?ProjectPlan $plan): bool

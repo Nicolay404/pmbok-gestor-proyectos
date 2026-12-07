@@ -26,8 +26,13 @@ use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\UserController;
+use App\Models\Communication;
 use App\Models\Project;
+use App\Models\QualityCriterion;
+use App\Models\Risk;
+use App\Models\RiskCategory;
 use App\Models\Stakeholder;
+use App\Models\TeamMember;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Route as RouteDefinition;
 use Illuminate\Support\Facades\Auth;
@@ -105,6 +110,17 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
 // Spec 004: fase de Inicio, interesados y acta de constitución (contracts/rutas.md).
 // Un interesado de otro proyecto en la URL responde 404.
+// Spec 006 (parte P2): los recursos hijo se limitan a su proyecto; uno de otro proyecto responde 404.
+foreach (['member' => TeamMember::class, 'risk' => Risk::class, 'communication' => Communication::class, 'criterion' => QualityCriterion::class] as $parameter => $model) {
+    Route::bind($parameter, static function (string $value, RouteDefinition $route) use ($model): object {
+        $project = $route->parameter('project');
+        $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
+
+        return $model::query()->where('project_id', $projectId)->findOrFail($value);
+    });
+}
+Route::bind('category', static fn (string $value): RiskCategory => RiskCategory::query()->findOrFail($value));
+
 Route::bind('stakeholder', static function (string $value, RouteDefinition $route): Stakeholder {
     $project = $route->parameter('project');
     $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;

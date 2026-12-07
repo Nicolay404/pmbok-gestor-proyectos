@@ -375,16 +375,16 @@
 
 ### Tests de la base
 
-- [ ] T066 [P] Test unitario de `RiskLevel::fromSeverity()` y de la severidad: `Risk.probability` por `Risk.impact` para los 25 pares, niveles bajo (1 a 4), medio (5 a 12) y alto (15 a 25), y etiquetas con texto e icono. Archivo: `src/tests/Unit/RiskLevelTest.php`
-- [ ] T067 [P] Test unitario de `RaciService::matrix()`: una fila con exactamente una `RaciAssignment.role` A y al menos una R está completa; sin A, con dos A y sin R, incompleta con su motivo; las celdas de un miembro con baja se marcan; una matriz sin filas o sin miembros no está completa. Archivo: `src/tests/Unit/RaciMatrixTest.php`
-- [ ] T068 [P] Test de `RiskCategoryPolicy`: el Superadmin activo puede ver y gestionar el catálogo; el gerente y el Superadmin desactivado, no. Archivo: `src/tests/Feature/Policies/RiskCategoryPolicyTest.php`
-- [ ] T069 [P] Ampliar `src/tests/Unit/PlanningDeliverableSyncTest.php` con las 4 claves del PR 2 (`raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria`) y sus condiciones
+- [X] T066 [P] Test unitario de `RiskLevel::fromSeverity()` y de la severidad: `Risk.probability` por `Risk.impact` para los 25 pares, niveles bajo (1 a 4), medio (5 a 12) y alto (15 a 25), y etiquetas con texto e icono. Archivo: `src/tests/Unit/RiskLevelTest.php`
+- [X] T067 [P] Test unitario de `RaciService::matrix()`: una fila con exactamente una `RaciAssignment.role` A y al menos una R está completa; sin A, con dos A y sin R, incompleta con su motivo; las celdas de un miembro con baja se marcan; una matriz sin filas o sin miembros no está completa. Archivo: `src/tests/Unit/RaciMatrixTest.php`
+- [X] T068 [P] Test de `RiskCategoryPolicy`: el Superadmin activo puede ver y gestionar el catálogo; el gerente y el Superadmin desactivado, no. Archivo: `src/tests/Feature/Policies/RiskCategoryPolicyTest.php`
+- [X] T069 [P] Ampliar `src/tests/Unit/PlanningDeliverableSyncTest.php` con las 4 claves del PR 2 (`raci_matrix`, `risk_register`, `communications_plan` y `quality_criteria`) y sus condiciones
 
 ### Implementación de la base
 
-- [ ] T070 [P] Crear los enums `RaciRole`, `RiskResponseStrategy`, `RiskLevel` (con `fromSeverity()`, `label()` e `icon()`), `CommunicationFrequency`, `CommunicationMedium` y `OwnerType`, en `src/app/Enums/`
-- [ ] T071 [P] Crear la migración de índices de `team_members`, `raci_assignments`, `risks`, `risk_categories`, `communications` y `quality_criteria` (secciones "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_09_000003_create_spec006_register_indexes.php`
-- [ ] T072 [P] Crear los modelos y sus fábricas, todos con `ProjectScoped` salvo `RiskCategory`:
+- [X] T070 [P] Crear los enums `RaciRole`, `RiskResponseStrategy`, `RiskLevel` (con `fromSeverity()`, `label()` e `icon()`), `CommunicationFrequency`, `CommunicationMedium` y `OwnerType`, en `src/app/Enums/`
+- [X] T071 [P] Crear la migración de índices de `team_members`, `raci_assignments`, `risks`, `risk_categories`, `communications` y `quality_criteria` (secciones "Índices" de `data-model.md`), idempotente con `hasIndex`, en `src/database/migrations/2026_12_09_000003_create_spec006_register_indexes.php`
+- [X] T072 [P] Crear los modelos y sus fábricas, todos con `ProjectScoped` salvo `RiskCategory`:
   - `TeamMember` con `TeamMember.project_id`, `TeamMember.name`, `TeamMember.role`, `TeamMember.email`, `TeamMember.allocation`, `TeamMember.joined_on`, `TeamMember.left_on` y `TeamMember.created_by`;
   - `RaciAssignment` con `RaciAssignment.project_id`, `RaciAssignment.scope_item_id`, `RaciAssignment.member_id` y `RaciAssignment.role`;
   - `Risk` con `Risk.project_id`, `Risk.description`, `Risk.category_id`, `Risk.category_name`, `Risk.probability`, `Risk.impact`, `Risk.severity`, `Risk.response_strategy`, `Risk.response_plan`, `Risk.owner`, `Risk.created_by` y `Risk.updated_by`;
@@ -393,10 +393,10 @@
   - `QualityCriterion` con `QualityCriterion.project_id`, `QualityCriterion.scope_item_id`, `QualityCriterion.description`, `QualityCriterion.metric`, `QualityCriterion.verification_method`, `QualityCriterion.created_by` y `QualityCriterion.updated_by`.
 
   Archivos: `src/app/Models/` y `src/database/factories/`
-- [ ] T073 [P] Crear las excepciones `MemberInUse` y `MemberHasLeft` en `src/app/Exceptions/Planning/`, con los mensajes de `contracts/rutas.md`
-- [ ] T074 [P] Crear `RiskCategoryPolicy` (solo Superadmin activo) en `src/app/Policies/RiskCategoryPolicy.php`
-- [ ] T075 Ampliar `PlanningDeliverableSync` con las 4 claves del PR 2, con enlaces hacia `raci.index`, `risks.index`, `communications.index` y `quality.index`. Archivo: `src/app/Services/PlanningDeliverableSync.php`
-- [ ] T076 Añadir a `src/routes/web.php` (archivo compartido) los enlaces de ruta `member`, `risk`, `communication`, `criterion` y `category`, que limitan cada modelo a su proyecto y responden 404 para otro proyecto (como `stakeholder` en la spec 004), y ampliar `planning-nav` con Equipo, RACI, Riesgos, Comunicaciones y Calidad
+- [X] T073 [P] Crear las excepciones `MemberInUse` y `MemberHasLeft` en `src/app/Exceptions/Planning/`, con los mensajes de `contracts/rutas.md`
+- [X] T074 [P] Crear `RiskCategoryPolicy` (solo Superadmin activo) en `src/app/Policies/RiskCategoryPolicy.php`
+- [X] T075 Ampliar `PlanningDeliverableSync` con las 4 claves del PR 2, con enlaces hacia `raci.index`, `risks.index`, `communications.index` y `quality.index`. Archivo: `src/app/Services/PlanningDeliverableSync.php`
+- [X] T076 Añadir a `src/routes/web.php` (archivo compartido) los enlaces de ruta `member`, `risk`, `communication`, `criterion` y `category`, que limitan cada modelo a su proyecto y responden 404 para otro proyecto (como `stakeholder` en la spec 004), y ampliar `planning-nav` con Equipo, RACI, Riesgos, Comunicaciones y Calidad
 
 **Checkpoint**: T066 a T069 en verde y la suite del PR 1 sigue en verde.
 
