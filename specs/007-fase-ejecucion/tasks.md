@@ -128,7 +128,7 @@
 - [X] T024 [US1] Añadir las rutas `execution.show`, `tasks.index`, `tasks.store`, `tasks.update`, `tasks.move` y `tasks.destroy` y el `Route::bind('task', ...)` limitado al proyecto en `src/routes/web.php` (cambio mínimo, a avisar en el PR) según [contracts/rutas.md](contracts/rutas.md)
 - [X] T025 [US1] Crear las vistas `resources/views/projects/execution/{show,board}.blade.php` y `partials/task-dialog.blade.php`: columnas con listas de tarjetas, "Mover a" con `select` y botón, un solo diálogo por query, avisos de actividades sin tarea y de tareas sin vínculo o sin responsable activo, ids únicos con el índice del bucle, sin `tabindex`, `autofocus` ni `role="status"`
 - [X] T026 [P] [US1] Añadir la sección "Ejecución" a `src/resources/views/components/project-nav.blade.php` y, si hace falta, un icono en `components/icon.blade.php`
-- [X] T027 [P] [US1] Crear `resources/js/kanban.js`, mejora progresiva de arrastre entre columnas sin dependencias, que envía el mismo formulario de "Mover a"; cargarlo solo en el tablero. Es opcional y retirable (plan, riesgos)
+- [ ] T027 [P] [US1] Crear `resources/js/kanban.js`, mejora progresiva de arrastre entre columnas sin dependencias, que envía el mismo formulario de "Mover a"; cargarlo solo en el tablero. Es opcional y retirable (plan, riesgos)
 
 **Punto de control**: `task_board` queda completo al crear la primera tarea y el tablero funciona con el teclado.
 
