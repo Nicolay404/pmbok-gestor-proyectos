@@ -1,6 +1,6 @@
 # Rutas de la fase de Cierre
 
-Todas bajo `auth`, con `{project}` acotado al proyecto (404 si no existe o no se puede ver). Lectura: gerente asignado y Superadmin. Escritura: gerente asignado con el proyecto Activo en la fase de Cierre.
+Todas bajo `auth`, con `{project}` acotado al proyecto (404 si no existe o no se puede ver). Lectura: gerente asignado y Superadmin, con el proyecto en Cierre o ya Cerrado (antes de llegar a Cierre responde 404). Escritura: gerente asignado con el proyecto Activo en la fase de Cierre.
 
 | Método | Ruta | Nombre | Acceso |
 |---|---|---|---|

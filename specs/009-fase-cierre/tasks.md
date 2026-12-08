@@ -29,7 +29,7 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 ## Phase 2: Foundational (PR 1)
 
 - [ ] T005 [P] Crear excepciones `ClosingConditionsUnmet`, `ClosingReportRequired`, `LessonsRequired`, `NotInClosingPhase` en `app/Exceptions/Closing/` (extienden `PlanningException`)
-- [ ] T006 Pruebas unitarias de `ClosingPolicy` (gerente asignado, ajeno, Superadmin solo lectura, proyecto no Activo, fuera de Cierre) en `tests/Unit/Closing/ClosingPolicyTest.php`
+- [ ] T006 Pruebas unitarias de `ClosingPolicy` (gerente asignado, ajeno, Superadmin solo lectura, proyecto no Activo; ver permitido en Cierre y Cerrado, escribir solo Activo y en Cierre) en `tests/Unit/Closing/ClosingPolicyTest.php`
 - [ ] T007 Implementar `ClosingPolicy` en `app/Policies/ClosingPolicy.php` (delega en `ProjectPolicy`) y Gates `closing.view` y `closing.manage` en `app/Providers/AppServiceProvider.php`
 - [ ] T008 [P] Modelos `ClosingReport` y `LessonConsolidation` (con `ProjectScoped`) y factories en `app/Models/` y `database/factories/`
 
@@ -42,8 +42,8 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 
 - [ ] T009 [US1] Pruebas de `ClosingConditions` (entregas sin aceptar o rechazadas, cambio pendiente, incidentes abiertos como advertencia, recálculo, enlaces) en `tests/Unit/Closing/ClosingConditionsTest.php`
 - [ ] T010 [US1] Implementar `ClosingConditions` en `app/Services/Closing/ClosingConditions.php` usando `DeliveryService::items()`, `ChangeRequestService::hasPending()` e `IncidentService`
-- [ ] T011 [US1] Pruebas de `ClosingController::index` (200 gerente y Superadmin, 404 ajeno, fuera de Cierre) en `tests/Feature/Closing/ClosingPageTest.php`
-- [ ] T012 [US1] Implementar `ClosingController`, rutas `closing.index` en `routes/web.php`, vista `resources/views/projects/closing/index.blade.php` y componente `closing-nav` (estado con texto e icono, enlaces a lo pendiente)
+- [ ] T011 [US1] Pruebas de `ClosingController::index` (200 gerente y Superadmin en Cierre y también con el proyecto Cerrado, 404 ajeno, 404 si el proyecto aún no llegó a Cierre) en `tests/Feature/Closing/ClosingPageTest.php`
+- [ ] T012 [US1] (incluye revisar contraste y foco visible de las pantallas de Cierre, SC-007) Implementar `ClosingController`, rutas `closing.index` en `routes/web.php`, vista `resources/views/projects/closing/index.blade.php` y componente `closing-nav` (estado con texto e icono, enlaces a lo pendiente)
 
 ## Phase 4: US2 Informe final (P1, PR 1)
 
