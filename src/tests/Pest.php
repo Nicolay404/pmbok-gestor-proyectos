@@ -2,6 +2,8 @@
 
 use App\Enums\Phase;
 use App\Enums\ProjectStatus;
+use App\Models\Incident;
+use App\Models\IncidentDeclaration;
 use App\Models\Project;
 use App\Models\ProjectCharter;
 use App\Models\ProjectPlan;
@@ -315,4 +317,21 @@ function createTaskFor(Project $project, array $overrides = []): Task
 function createWorkLogFor(Task $task, array $overrides = []): WorkLog
 {
     return WorkLog::factory()->forTask($task)->create($overrides);
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function createIncidentFor(Project $project, array $overrides = []): Incident
+{
+    return Incident::factory()->forProject($project)->create($overrides);
+}
+
+function declareNoIncidentsFor(Project $project, User $by): IncidentDeclaration
+{
+    return IncidentDeclaration::query()->create([
+        'project_id' => $project->getProjectId(),
+        'declared_by' => (string) $by->getKey(),
+        'declared_at' => now(),
+    ]);
 }

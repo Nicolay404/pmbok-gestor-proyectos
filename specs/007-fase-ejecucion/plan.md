@@ -206,6 +206,17 @@ Si el PR 1 supera unos 70 archivos, se divide en tablero por un lado y horas y c
 | Error de horas y monto | Error junto a cada campo | Si faltan ambos, el error "Indica horas o un monto mayor que cero" sale junto a las horas | Evita duplicar el mensaje en dos campos. |
 | Excepciones de Ejecución | Familia propia | Extienden `PlanningException` | Reutilizan `HandlesPlanningActions::attempt()` sin tocar la 006. |
 
+## Desviaciones del PR 2
+
+| Qué | Previsto | Hecho | Motivo |
+|---|---|---|---|
+| Fecha de cada `DeliveryEvent.on` | Fecha | Texto `Y-m-d` | Es más robusto dentro de un subdocumento embebido que una fecha de MongoDB y basta para mostrarla y compararla. |
+| Id del evento de decisión | "Lo fija el servicio" | `sha256(elemento, tipo, posición en el historial, contenido)` truncado a 32 caracteres | Una repetición idéntica produce el mismo id; un segundo rechazo igual, tras presentar de nuevo, produce otro. |
+| Alta de una tarea en un entregable aceptado | No especificado | Se rechaza con `DeliveryAccepted` y el texto "no se pueden añadir tareas" | Añadir trabajo a un entregable ya aceptado lo dejaría incoherente. |
+| Cambios que devuelven un entregable presentado | Estado, reapertura, alta y eliminación | Estado, cambio de vínculo, alta y eliminación; renombrar o cambiar el avance sin cambiar de columna no lo devuelve | Solo lo que cambia el trabajo entregado debe repetir la presentación. |
+| `ExecutionDeliverableSync` | Recibe `DeliverableService` | Recibe además `PlanningService` para derivar los entregables | Evita una dependencia circular con `DeliveryService`, que a su vez llama a la sincronización. |
+| Resolución al reabrir un incidente | "Conserva el valor anterior en la auditoría" | Se borra `resolved_on`, se conserva el texto de `resolution` y la auditoría guarda ambos valores anteriores | El texto sirve de base al volver a resolver, que lo exige de nuevo. |
+
 ## Complexity Tracking
 
 Sin violaciones de la constitución que justificar.

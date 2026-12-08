@@ -31,6 +31,8 @@ it('no deja completar a mano el tablero ni los registros', function (string $key
 })->with([
     ['task_board', 'el tablero de la ejecución'],
     ['actuals_log', 'los registros de trabajo de la ejecución'],
+    ['issue_log', 'el registro de incidentes de la ejecución'],
+    ['client_acceptance', 'los entregables de la ejecución'],
 ]);
 
 it('no deja reabrirlos a mano', function (string $key): void {
@@ -40,13 +42,13 @@ it('no deja reabrirlos a mano', function (string $key): void {
         ->toThrow(DeliverableManagedByArtifact::class);
 
     expect(executionStatuses($project)[$key])->toBe('completed');
-})->with(['task_board', 'actuals_log']);
+})->with(['task_board', 'actuals_log', 'issue_log', 'client_acceptance']);
 
 it('completeByKey y reopenByKey siguen siendo la vía de los artefactos', function (string $key): void {
     expect($this->service->completeByKey($this->project, $key, Evidence::link('https://ejemplo.test/doc'), $this->manager))->toBeTrue()
         ->and(executionStatuses($this->project)[$key])->toBe('completed')
         ->and($this->service->reopenByKey($this->project->fresh(), $key, $this->manager))->toBeTrue();
-})->with(['task_board', 'actuals_log']);
+})->with(['task_board', 'actuals_log', 'issue_log', 'client_acceptance']);
 
 it('la pestaña de Ejecución enlaza al tablero y a los registros y no ofrece "Marcar como completo" en ellos', function (): void {
     $this->actingAs($this->manager)
@@ -54,6 +56,11 @@ it('la pestaña de Ejecución enlaza al tablero y a los registros y no ofrece "M
         ->assertOk()
         ->assertSee('Ir al tablero')
         ->assertSee('Ir a los registros')
+        ->assertSee('Ir a los incidentes')
+        ->assertSee('Ir a los entregables')
+        ->assertDontSee('Marcar como completo')
         ->assertSee(route('tasks.index', $this->project), false)
-        ->assertSee(route('worklogs.index', $this->project), false);
+        ->assertSee(route('worklogs.index', $this->project), false)
+        ->assertSee(route('incidents.index', $this->project), false)
+        ->assertSee(route('deliveries.index', $this->project), false);
 });

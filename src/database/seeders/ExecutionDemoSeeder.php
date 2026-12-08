@@ -2,17 +2,25 @@
 
 namespace Database\Seeders;
 
+use App\Enums\DeliveryStatus;
+use App\Enums\IncidentPriority;
+use App\Enums\IncidentStatus;
 use App\Enums\Phase;
 use App\Enums\TaskStatus;
+use App\Models\DeliveryItem;
+use App\Models\Incident;
 use App\Models\Project;
 use App\Models\ProjectPlan;
+use App\Models\Stakeholder;
 use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Models\WorkLog;
+use App\Services\Execution\DeliveryItems;
 use App\Services\ExecutionDeliverableSync;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use MongoDB\BSON\ObjectId;
 
 /**
  * Ejecución de los proyectos de demostración (spec 007, research R11). Crea una tarea por actividad del plan, con
@@ -90,20 +98,125 @@ class ExecutionDemoSeeder extends Seeder
         }
     }
 
+    /**
+     * Incidentes de un proyecto: todos resueltos en los que ya pasaron por Ejecución y, en el que sigue en ella, uno resuelto
+     * y otro abierto de prioridad alta.
+     */
+    public static function incidentsFor(Project $project, bool $complete): void
+    {
+        $projectId = $project->getProjectId();
+        $team = TeamMember::query()->where('project_id', $projectId)->orderBy('name')->get()->values();
+        $tasks = Task::query()->where('project_id', $projectId)->orderBy('planned_start')->get()->values();
+
+        if ($team->isEmpty()) {
+            return;
+        }
+
+        $today = Carbon::today();
+        $definitions = [
+            ['Lentitud en la consulta de horarios', IncidentPriority::High, true],
+            ['Error al cerrar sesión en el navegador móvil', IncidentPriority::Medium, true],
+        ];
+
+        if (! $complete) {
+            $definitions[1] = ['Los reportes tardan más de 10 segundos', IncidentPriority::High, false];
+        }
+
+        foreach ($definitions as $index => [$title, $priority, $resolved]) {
+            $member = $team[$index % $team->count()];
+            $task = $tasks[$index] ?? null;
+            $reported = ($task?->actual_start ?? $today->copy()->subDays(10))->copy()->startOfDay()->min($today->copy()->subDay());
+
+            Incident::query()->create([
+                'project_id' => $projectId,
+                'title' => $title,
+                'description' => null,
+                'priority' => $priority->value,
+                'status' => $resolved ? IncidentStatus::Resolved->value : IncidentStatus::Open->value,
+                'assignee' => ['type' => 'team_member', 'id' => (string) $member->getKey(), 'name' => $member->name],
+                'reported_on' => $reported,
+                'resolution' => $resolved ? 'Se corrigió la causa y se verificó con el equipo.' : null,
+                'resolved_on' => $resolved ? $reported->copy()->addDays(2)->min($today) : null,
+                'task_id' => $task !== null ? (string) $task->getKey() : null,
+                'created_by' => $project->manager_id,
+                'updated_by' => $project->manager_id,
+            ]);
+        }
+    }
+
+    /**
+     * Entregas de un proyecto, a partir de los entregables derivados del plan: todas aceptadas en los que ya pasaron por
+     * Ejecución y, en el que sigue en ella, el primero presentado tras un rechazo (con su historial) y el resto en trabajo.
+     */
+    public static function deliveriesFor(Project $project, bool $complete): void
+    {
+        $projectId = $project->getProjectId();
+        $plan = ProjectPlan::query()->where('project_id', $projectId)->first();
+        $client = Stakeholder::query()->where('project_id', $projectId)->orderBy('created_at')->get()->first(fn (Stakeholder $stakeholder): bool => $stakeholder->isActive());
+
+        if ($plan === null || $client === null) {
+            return;
+        }
+
+        $tasks = Task::query()->where('project_id', $projectId)->get()->map(fn (Task $task): array => [
+            'id' => (string) $task->getKey(),
+            'status' => $task->status->value,
+            'activity_id' => $task->activity_id,
+            'backlog_item_id' => $task->backlog_item_id,
+        ])->all();
+
+        $person = ['id' => (string) $client->getKey(), 'name' => $client->name];
+        $today = Carbon::today();
+        $event = static fn (string $kind, int $daysAgo, ?string $reason = null): array => [
+            'id' => (string) new ObjectId,
+            'kind' => $kind,
+            'on' => $today->copy()->subDays($daysAgo)->toDateString(),
+            'by' => $project->manager_id,
+            'stakeholder' => in_array($kind, ['accepted', 'rejected'], true) ? $person : null,
+            'reason' => $reason,
+        ];
+
+        $first = true;
+        foreach (DeliveryItems::derive($plan->scope_items, $plan->activities, $tasks) as $id => $delivery) {
+            if ($complete) {
+                $document = ['status' => DeliveryStatus::Accepted->value, 'history' => [$event('presented', 4), $event('accepted', 3)]];
+            } elseif ($first && DeliveryItems::tasksOf($delivery, true) === []) {
+                $document = [
+                    'status' => DeliveryStatus::Presented->value,
+                    'history' => [$event('presented', 6), $event('rejected', 5, 'Falta la guía de uso para los docentes.'), $event('presented', 1)],
+                ];
+            } else {
+                continue;
+            }
+
+            $first = false;
+            DeliveryItem::query()->create(['project_id' => $projectId, 'scope_item_id' => $id] + $document);
+        }
+    }
+
     public function run(): void
     {
         foreach (DemoProjectSeeder::projectNames() as $name) {
             $project = Project::query()->where('name', $name)->first();
 
-            if ($project === null || $project->current_phase !== Phase::Execution && ! Phase::Execution->isBefore($project->current_phase)) {
+            if ($project === null || ($project->current_phase !== Phase::Execution && ! Phase::Execution->isBefore($project->current_phase))) {
                 continue;
             }
 
-            if (Task::query()->where('project_id', $project->getProjectId())->exists()) {
-                continue;
+            $complete = Phase::Execution->isBefore($project->current_phase);
+            $projectId = $project->getProjectId();
+
+            if (! Task::query()->where('project_id', $projectId)->exists()) {
+                self::tasksFor($project, $complete);
             }
 
-            self::tasksFor($project, Phase::Execution->isBefore($project->current_phase));
+            if (! Incident::query()->where('project_id', $projectId)->exists()) {
+                self::incidentsFor($project, $complete);
+            }
+
+            if (! DeliveryItem::query()->where('project_id', $projectId)->exists()) {
+                self::deliveriesFor($project, $complete);
+            }
 
             $manager = $project->manager_id !== null ? User::query()->find($project->manager_id) : null;
             if ($project->current_phase === Phase::Execution && $manager instanceof User) {

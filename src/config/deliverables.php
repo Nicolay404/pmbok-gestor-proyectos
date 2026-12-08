@@ -23,5 +23,7 @@ return [
         'quality_criteria' => ['artifact' => 'los criterios de calidad de la planificación', 'route' => 'quality.index', 'link' => 'Ir a los criterios'],
         'task_board' => ['artifact' => 'el tablero de la ejecución', 'route' => 'tasks.index', 'link' => 'Ir al tablero'],
         'actuals_log' => ['artifact' => 'los registros de trabajo de la ejecución', 'route' => 'worklogs.index', 'link' => 'Ir a los registros'],
+        'issue_log' => ['artifact' => 'el registro de incidentes de la ejecución', 'route' => 'incidents.index', 'link' => 'Ir a los incidentes'],
+        'client_acceptance' => ['artifact' => 'los entregables de la ejecución', 'route' => 'deliveries.index', 'link' => 'Ir a los entregables'],
     ],
 ];

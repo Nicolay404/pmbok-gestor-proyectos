@@ -214,7 +214,7 @@
 
 ### Tests de la base
 
-- [ ] T050 [P] Test unitario de `DeliveryItems::derive()`:
+- [X] T050 [P] Test unitario de `DeliveryItems::derive()`:
   - un paquete de trabajo con una actividad vinculada que tiene tareas es entregable;
   - un elemento de backlog con una tarea directa es entregable;
   - un elemento sin tareas no lo es;
@@ -223,15 +223,15 @@
   - las tareas sin vínculo no pertenecen a ningún entregable.
 
   Archivo: `src/tests/Unit/DeliveryItemsTest.php`
-- [ ] T051 [P] Test de los índices de `incidents`, `incident_declarations` y `delivery_items`, incluidos los únicos `{project_id}` y `{project_id, scope_item_id}`. Archivo: `src/tests/Feature/Execution/Spec007IncidentIndexesTest.php`
+- [X] T051 [P] Test de los índices de `incidents`, `incident_declarations` y `delivery_items`, incluidos los únicos `{project_id}` y `{project_id, scope_item_id}`. Archivo: `src/tests/Feature/Execution/Spec007IncidentIndexesTest.php`
 
 ### Implementación de la base
 
-- [ ] T052 [P] Crear `app/Enums/{IncidentPriority,IncidentStatus,DeliveryStatus}.php` con etiquetas en español, orden de prioridad e iconos ([data-model.md](data-model.md), `Incident.priority`, `Incident.status`, `DeliveryItem.status`)
-- [ ] T053 [P] Crear las excepciones de P2 en `app/Exceptions/Execution/`: `ResolutionRequired`, `OpenIncidentsRemain`, `DeliveryNotReady`, `DeliveryAccepted`, `InvalidDecision` y `NotADelivery`
-- [ ] T054 [P] Crear los modelos `Incident`, `IncidentDeclaration` y `DeliveryItem` en `app/Models/` y sus factories ([data-model.md](data-model.md), `Incident`, `IncidentDeclaration`, `DeliveryItem`, `DeliveryEvent`)
-- [ ] T055 Crear la migración de índices en `database/migrations/2026_12_11_000001_create_spec007_incident_indexes.php`, idempotente
-- [ ] T056 [P] Crear `app/Services/Execution/DeliveryItems.php` con `derive()` y `tasksOf()` ([research.md](research.md) R5)
+- [X] T052 [P] Crear `app/Enums/{IncidentPriority,IncidentStatus,DeliveryStatus}.php` con etiquetas en español, orden de prioridad e iconos ([data-model.md](data-model.md), `Incident.priority`, `Incident.status`, `DeliveryItem.status`)
+- [X] T053 [P] Crear las excepciones de P2 en `app/Exceptions/Execution/`: `ResolutionRequired`, `OpenIncidentsRemain`, `DeliveryNotReady`, `DeliveryAccepted`, `InvalidDecision` y `NotADelivery`
+- [X] T054 [P] Crear los modelos `Incident`, `IncidentDeclaration` y `DeliveryItem` en `app/Models/` y sus factories ([data-model.md](data-model.md), `Incident`, `IncidentDeclaration`, `DeliveryItem`, `DeliveryEvent`)
+- [X] T055 Crear la migración de índices en `database/migrations/2026_12_11_000001_create_spec007_incident_indexes.php`, idempotente
+- [X] T056 [P] Crear `app/Services/Execution/DeliveryItems.php` con `derive()` y `tasksOf()` ([research.md](research.md) R5)
 
 ---
 
@@ -243,7 +243,7 @@
 
 ### Tests de la historia 3
 
-- [ ] T057 [P] [US3] Test de feature de incidentes:
+- [X] T057 [P] [US3] Test de feature de incidentes:
   - crear deja el incidente "Abierto" con la fecha de reporte de hoy;
   - `Incident.resolution` es obligatoria para pasar a "Resuelto" y fija `Incident.resolved_on`;
   - reabrir devuelve a "En resolución", borra `Incident.resolved_on` y conserva el valor anterior en la auditoría;
@@ -254,15 +254,15 @@
   - Superadmin 403, gerente ajeno 403 o 404, tope `limits.incidents`.
 
   Archivo: `src/tests/Feature/Execution/IncidentTest.php`
-- [ ] T058 [P] [US3] Ampliar `ExecutionDeliverableSyncTest` con `issue_log`: completo con todo resuelto y al menos un incidente o la declaración; vuelve a pendiente al registrar o reabrir uno sin resolver; la declaración deja de valer al crear un incidente
+- [X] T058 [P] [US3] Ampliar `ExecutionDeliverableSyncTest` con `issue_log`: completo con todo resuelto y al menos un incidente o la declaración; vuelve a pendiente al registrar o reabrir uno sin resolver; la declaración deja de valer al crear un incidente
 
 ### Implementación de la historia 3
 
-- [ ] T059 [US3] Crear `app/Services/IncidentService.php` con `forProject()`, `create()`, `update()`, `changeStatus()`, `delete()` y `declareNone()` ([research.md](research.md) R8; [data-model.md](data-model.md), `Incident.assignee`, `Incident.task_id`, `Incident.reported_on` y `Incident.resolved_on`): audita y llama a la sincronización
-- [ ] T060 [P] [US3] Crear `StoreIncidentRequest` y `ChangeIncidentStatusRequest` con los campos de [data-model.md](data-model.md) (`Incident.title` 160, `Incident.description` 2000, `Incident.priority`, `Incident.resolution`)
-- [ ] T061 [US3] Crear `IncidentController` y añadir las rutas `incidents.*` y el `Route::bind('incident', ...)` en `src/routes/web.php`
-- [ ] T062 [US3] Crear las vistas `resources/views/projects/execution/incidents.blade.php` y `partials/incident-dialog.blade.php`: lista con filtros, prioridad con texto e icono, un solo diálogo por query (`?incidente=`) y la acción "Sin incidentes por ahora"
-- [ ] T063 [US3] Ampliar `ExecutionDeliverableSync` con `issue_log` y añadirlo a `managed_keys` en `src/config/deliverables.php` con la ruta `incidents.index`
+- [X] T059 [US3] Crear `app/Services/IncidentService.php` con `forProject()`, `create()`, `update()`, `changeStatus()`, `delete()` y `declareNone()` ([research.md](research.md) R8; [data-model.md](data-model.md), `Incident.assignee`, `Incident.task_id`, `Incident.reported_on` y `Incident.resolved_on`): audita y llama a la sincronización
+- [X] T060 [P] [US3] Crear `StoreIncidentRequest` y `ChangeIncidentStatusRequest` con los campos de [data-model.md](data-model.md) (`Incident.title` 160, `Incident.description` 2000, `Incident.priority`, `Incident.resolution`)
+- [X] T061 [US3] Crear `IncidentController` y añadir las rutas `incidents.*` y el `Route::bind('incident', ...)` en `src/routes/web.php`
+- [X] T062 [US3] Crear las vistas `resources/views/projects/execution/incidents.blade.php` y `partials/incident-dialog.blade.php`: lista con filtros, prioridad con texto e icono, un solo diálogo por query (`?incidente=`) y la acción "Sin incidentes por ahora"
+- [X] T063 [US3] Ampliar `ExecutionDeliverableSync` con `issue_log` y añadirlo a `managed_keys` en `src/config/deliverables.php` con la ruta `incidents.index`
 
 **Punto de control**: `issue_log` queda completo con los incidentes resueltos o con la declaración.
 
@@ -276,7 +276,7 @@
 
 ### Tests de la historia 4
 
-- [ ] T064 [P] [US4] Test de feature de entregas:
+- [X] T064 [P] [US4] Test de feature de entregas:
   - presentar con alguna tarea sin "Hecha" se rechaza con las tareas que faltan;
   - presentar muestra los criterios de calidad de `QualityService::forProject()`;
   - aceptar registra al interesado activo, la fecha y deja el entregable "Aceptado";
@@ -289,16 +289,16 @@
   - Superadmin 403, gerente ajeno 403 o 404.
 
   Archivo: `src/tests/Feature/Execution/DeliveryTest.php`
-- [ ] T065 [P] [US4] Ampliar `ExecutionDeliverableSyncTest` con `client_acceptance`: completo con al menos un entregable y todos aceptados; vuelve a pendiente al rechazar uno o aparecer uno nuevo sin aceptar
+- [X] T065 [P] [US4] Ampliar `ExecutionDeliverableSyncTest` con `client_acceptance`: completo con al menos un entregable y todos aceptados; vuelve a pendiente al rechazar uno o aparecer uno nuevo sin aceptar
 
 ### Implementación de la historia 4
 
-- [ ] T066 [US4] Crear `app/Services/DeliveryService.php` con `items()`, `present()` y `decide()` ([research.md](research.md) R5): rechazo idempotente con el id del evento fijado por el servicio, una escritura por tarea, auditoría y sincronización (`DeliveryItem.status`, `DeliveryEvent.id`, `DeliveryEvent.kind`, `DeliveryEvent.on`, `DeliveryEvent.by` y `DeliveryEvent.stakeholder`, según [data-model.md](data-model.md))
-- [ ] T067 [P] [US4] Crear `DecideDeliveryRequest` con `decision`, `stakeholder_id`, `decided_on` y `reason` ([data-model.md](data-model.md), `DeliveryEvent.reason` 1000)
-- [ ] T068 [US4] Crear `DeliveryController` y añadir las rutas `deliveries.*` y el `Route::bind('delivery', ...)` que devuelve 404 si no es un entregable del proyecto, en `src/routes/web.php`
-- [ ] T069 [US4] Crear las vistas `resources/views/projects/execution/deliveries.blade.php` y `partials/decision-dialog.blade.php`, tituladas "Entregables" (la ruta sigue siendo `entregas`): entregables con estado en texto e icono, tareas que faltan, criterios, historial de decisiones y un solo diálogo (`?entrega=`)
-- [ ] T070 [US4] Ampliar `TaskService` con `DeliveryService`: `create()`, `update()`, `move()` y `delete()` devuelven a "En trabajo" (evento `returned`) el entregable presentado de la tarea afectada, rechazan con `DeliveryAccepted` mover o eliminar una tarea de un entregable aceptado y `delete()` rechaza con `TaskInUse` si la tarea tiene incidentes asociados (FR-007 y FR-025)
-- [ ] T071 [US4] Ampliar `ExecutionDeliverableSync` con `client_acceptance` y añadirlo a `managed_keys` con la ruta `deliveries.index`
+- [X] T066 [US4] Crear `app/Services/DeliveryService.php` con `items()`, `present()` y `decide()` ([research.md](research.md) R5): rechazo idempotente con el id del evento fijado por el servicio, una escritura por tarea, auditoría y sincronización (`DeliveryItem.status`, `DeliveryEvent.id`, `DeliveryEvent.kind`, `DeliveryEvent.on`, `DeliveryEvent.by` y `DeliveryEvent.stakeholder`, según [data-model.md](data-model.md))
+- [X] T067 [P] [US4] Crear `DecideDeliveryRequest` con `decision`, `stakeholder_id`, `decided_on` y `reason` ([data-model.md](data-model.md), `DeliveryEvent.reason` 1000)
+- [X] T068 [US4] Crear `DeliveryController` y añadir las rutas `deliveries.*` y el `Route::bind('delivery', ...)` que devuelve 404 si no es un entregable del proyecto, en `src/routes/web.php`
+- [X] T069 [US4] Crear las vistas `resources/views/projects/execution/deliveries.blade.php` y `partials/decision-dialog.blade.php`, tituladas "Entregables" (la ruta sigue siendo `entregas`): entregables con estado en texto e icono, tareas que faltan, criterios, historial de decisiones y un solo diálogo (`?entrega=`)
+- [X] T070 [US4] Ampliar `TaskService` con `DeliveryService`: `create()`, `update()`, `move()` y `delete()` devuelven a "En trabajo" (evento `returned`) el entregable presentado de la tarea afectada, rechazan con `DeliveryAccepted` mover o eliminar una tarea de un entregable aceptado y `delete()` rechaza con `TaskInUse` si la tarea tiene incidentes asociados (FR-007 y FR-025)
+- [X] T071 [US4] Ampliar `ExecutionDeliverableSync` con `client_acceptance` y añadirlo a `managed_keys` con la ruta `deliveries.index`
 
 **Punto de control**: `client_acceptance` queda completo al aceptar el último entregable y se reabre al rechazar uno.
 
@@ -308,26 +308,26 @@
 
 ### Tests
 
-- [ ] T072 [P] Ampliar `ManagedExecutionDeliverablesTest` con `issue_log` y `client_acceptance`: ya no se completan a mano y la tabla enlaza a "Ir a los incidentes" y "Ir a los entregables"
-- [ ] T073 [P] Test de la migración que reabre `issue_log` y `client_acceptance` completados a mano en proyectos Activos en Ejecución. Archivo: `src/tests/Feature/Execution/ReopenIncidentMigrationTest.php`
-- [ ] T074 [P] Ampliar `ExecutionDemoSeederTest` con incidentes y entregas: los proyectos que pasaron por Ejecución, incidentes resueltos y entregables aceptados; el de Ejecución, un incidente abierto, entregables sin aceptar y uno rechazado con su historial; sin duplicar
+- [X] T072 [P] Ampliar `ManagedExecutionDeliverablesTest` con `issue_log` y `client_acceptance`: ya no se completan a mano y la tabla enlaza a "Ir a los incidentes" y "Ir a los entregables"
+- [X] T073 [P] Test de la migración que reabre `issue_log` y `client_acceptance` completados a mano en proyectos Activos en Ejecución. Archivo: `src/tests/Feature/Execution/ReopenIncidentMigrationTest.php`
+- [X] T074 [P] Ampliar `ExecutionDemoSeederTest` con incidentes y entregas: los proyectos que pasaron por Ejecución, incidentes resueltos y entregables aceptados; el de Ejecución, un incidente abierto, entregables sin aceptar y uno rechazado con su historial; sin duplicar
 
 ### Implementación
 
-- [ ] T075 Crear la migración `database/migrations/2026_12_11_000002_reopen_spec007_incident_deliverables.php`
-- [ ] T076 Ampliar `ExecutionDemoSeeder` con `incidentsFor()` y `deliveriesFor()` y su idempotencia
-- [ ] T077 Ajustar `database/seeders/DemoProjectSeeder.php` para dejar de completar a mano `issue_log` y `client_acceptance`
+- [X] T075 Crear la migración `database/migrations/2026_12_11_000002_reopen_spec007_incident_deliverables.php`
+- [X] T076 Ampliar `ExecutionDemoSeeder` con `incidentsFor()` y `deliveriesFor()` y su idempotencia
+- [X] T077 Ajustar `database/seeders/DemoProjectSeeder.php` para dejar de completar a mano `issue_log` y `client_acceptance`
 
 ---
 
 ## Fase 11: Cierre del PR 2
 
-- [ ] T078 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 007 en `docs/equipo/responsables.md` ("En revisión" con el número del PR) y, si hubo aprendizajes, `docs/lecciones-aprendidas.md`
-- [ ] T079 [P] Revisar la accesibilidad de las vistas del PR 2 (incidentes, entregas y diálogos) y los hallazgos típicos de SonarCloud
-- [ ] T080 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`, con cobertura de al menos 80 % en `IncidentService`, `DeliveryService`, `DeliveryItems` y los servicios del PR 1
+- [X] T078 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 007 en `docs/equipo/responsables.md` ("En revisión" con el número del PR) y, si hubo aprendizajes, `docs/lecciones-aprendidas.md`
+- [X] T079 [P] Revisar la accesibilidad de las vistas del PR 2 (incidentes, entregas y diálogos) y los hallazgos típicos de SonarCloud
+- [X] T080 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`, con cobertura de al menos 80 % en `IncidentService`, `DeliveryService`, `DeliveryItems` y los servicios del PR 1
 - [ ] T081 Recorrer los escenarios 9 a 14 de `specs/007-fase-ejecucion/quickstart.md` y la prueba "Base ya sembrada" sobre una base recién sembrada y sobre una ya sembrada
-- [ ] T082 Anotar en `specs/007-fase-ejecucion/plan.md` las desviaciones del PR 2 y actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` con las claves del PR 2
-- [ ] T083 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 2 avisando de los archivos compartidos (`routes/web.php`, `config/deliverables.php`, `AGENTS.md`, `README.md`) y de la 003 que se toca
+- [X] T082 Anotar en `specs/007-fase-ejecucion/plan.md` las desviaciones del PR 2 y actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` con las claves del PR 2
+- [X] T083 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 2 avisando de los archivos compartidos (`routes/web.php`, `config/deliverables.php`, `AGENTS.md`, `README.md`) y de la 003 que se toca
 
 ---
 
