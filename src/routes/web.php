@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\EvidenceDownloadController;
+use App\Http\Controllers\ExecutionController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
 use App\Http\Controllers\PlanningController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use App\Models\Communication;
@@ -38,7 +40,9 @@ use App\Models\QualityCriterion;
 use App\Models\Risk;
 use App\Models\RiskCategory;
 use App\Models\Stakeholder;
+use App\Models\Task;
 use App\Models\TeamMember;
+use App\Models\WorkLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Route as RouteDefinition;
 use Illuminate\Support\Facades\Auth;
@@ -127,6 +131,16 @@ foreach (['member' => TeamMember::class, 'risk' => Risk::class, 'communication' 
 }
 Route::bind('category', static fn (string $value): RiskCategory => RiskCategory::query()->findOrFail($value));
 
+// Spec 007: los recursos hijo de la ejecución se limitan a su proyecto; uno de otro proyecto responde 404.
+foreach (['task' => Task::class, 'log' => WorkLog::class] as $parameter => $model) {
+    Route::bind($parameter, static function (string $value, RouteDefinition $route) use ($model): object {
+        $project = $route->parameter('project');
+        $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
+
+        return $model::query()->where('project_id', $projectId)->findOrFail($value);
+    });
+}
+
 Route::bind('stakeholder', static function (string $value, RouteDefinition $route): Stakeholder {
     $project = $route->parameter('project');
     $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
@@ -210,4 +224,15 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::put('/configuracion/categorias-riesgo/{category}', [RiskCategoryController::class, 'update'])->name('risk-categories.update');
     Route::patch('/configuracion/categorias-riesgo/{category}/desactivar', [RiskCategoryController::class, 'deactivate'])->name('risk-categories.deactivate');
     Route::patch('/configuracion/categorias-riesgo/{category}/reactivar', [RiskCategoryController::class, 'reactivate'])->name('risk-categories.reactivate');
+});
+
+// Spec 007: fase de Ejecución (contracts/rutas.md).
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/proyectos/{project}/ejecucion', [ExecutionController::class, 'show'])->name('execution.show');
+
+    Route::get('/proyectos/{project}/ejecucion/tablero', [TaskController::class, 'index'])->name('tasks.index');
+    Route::post('/proyectos/{project}/ejecucion/tareas', [TaskController::class, 'store'])->name('tasks.store');
+    Route::put('/proyectos/{project}/ejecucion/tareas/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::patch('/proyectos/{project}/ejecucion/tareas/{task}/estado', [TaskController::class, 'move'])->name('tasks.move');
+    Route::delete('/proyectos/{project}/ejecucion/tareas/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 });

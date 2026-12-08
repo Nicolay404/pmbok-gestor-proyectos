@@ -105,7 +105,7 @@
 
 ### Tests de la historia 1
 
-- [ ] T018 [P] [US1] Test de feature de tareas (escenarios de la historia 1):
+- [X] T018 [P] [US1] Test de feature de tareas (escenarios de la historia 1):
   - crear una tarea desde una actividad propone el nombre y las fechas y queda en "Por hacer" con 0 %;
   - mover con `PATCH .../estado` aplica `TaskRules` y las fechas reales;
   - editar con `status` y `progress` incoherentes se rechaza junto al campo;
@@ -117,18 +117,18 @@
   - el tope `limits.tasks` se rechaza con `ExecutionLimitReached`.
 
   Archivo: `src/tests/Feature/Execution/TaskTest.php`
-- [ ] T019 [P] [US1] Test de la sección "Ejecución" y del tablero: antes de Ejecución muestra el mensaje de que se habilita en esa fase; en Ejecución y en Seguimiento y control es editable; en Cierre es de solo lectura; el aviso de actividades y de elementos de backlog sin tarea ofrece "Crear tarea" con `?crear=actividad:{id}`; el diálogo único se abre con `?tarea={id}`; el Superadmin ve sin botones. Archivo: `src/tests/Feature/Execution/BoardPageTest.php`
-- [ ] T020 [P] [US1] Test de volumen: con 200 tareas, el tablero se genera en menos de 2 s (SC-003) y solo hay un diálogo de edición en la página. Archivo: `src/tests/Feature/Execution/BoardVolumeTest.php`
+- [X] T019 [P] [US1] Test de la sección "Ejecución" y del tablero: antes de Ejecución muestra el mensaje de que se habilita en esa fase; en Ejecución y en Seguimiento y control es editable; en Cierre es de solo lectura; el aviso de actividades y de elementos de backlog sin tarea ofrece "Crear tarea" con `?crear=actividad:{id}`; el diálogo único se abre con `?tarea={id}`; el Superadmin ve sin botones. Archivo: `src/tests/Feature/Execution/BoardPageTest.php`
+- [X] T020 [P] [US1] Test de volumen: con 200 tareas, el tablero se genera en menos de 2 s (SC-003) y solo hay un diálogo de edición en la página. Archivo: `src/tests/Feature/Execution/BoardVolumeTest.php`
 
 ### Implementación de la historia 1
 
-- [ ] T021 [US1] Crear `app/Services/TaskService.php` con `forProject()`, `board()`, `create()`, `update()`, `move()` y `delete()`: validan los vínculos (`Task.activity_id` y `Task.backlog_item_id`, según [data-model.md](data-model.md)) contra `PlanningService::forProject()`, el responsable (`Task.assignee`, según [data-model.md](data-model.md)) contra `TeamService::activeFor()`, aplican `TaskRules`, respetan `limits.tasks`, escriben en la auditoría con `AuditLogger` y llaman a `ExecutionDeliverableSync::sync()`
-- [ ] T022 [P] [US1] Crear `StoreTaskRequest` y `MoveTaskRequest` en `app/Http/Requests/` con los campos y los topes de [data-model.md](data-model.md) (`Task.name` 120, `Task.description` 1000, `Task.planned_end` no anterior a `Task.planned_start`, `Task.progress` coherente con `Task.status`) y la autorización con `TaskPolicy::manage`
-- [ ] T023 [US1] Crear `ExecutionController` (resumen) y `TaskController` en `app/Http/Controllers/`, delgados, con `HandlesPlanningActions`
-- [ ] T024 [US1] Añadir las rutas `execution.show`, `tasks.index`, `tasks.store`, `tasks.update`, `tasks.move` y `tasks.destroy` y el `Route::bind('task', ...)` limitado al proyecto en `src/routes/web.php` (cambio mínimo, a avisar en el PR) según [contracts/rutas.md](contracts/rutas.md)
-- [ ] T025 [US1] Crear las vistas `resources/views/projects/execution/{show,board}.blade.php` y `partials/task-dialog.blade.php`: columnas con listas de tarjetas, "Mover a" con `select` y botón, un solo diálogo por query, avisos de actividades sin tarea y de tareas sin vínculo o sin responsable activo, ids únicos con el índice del bucle, sin `tabindex`, `autofocus` ni `role="status"`
-- [ ] T026 [P] [US1] Añadir la sección "Ejecución" a `src/resources/views/components/project-nav.blade.php` y, si hace falta, un icono en `components/icon.blade.php`
-- [ ] T027 [P] [US1] Crear `resources/js/kanban.js`, mejora progresiva de arrastre entre columnas sin dependencias, que envía el mismo formulario de "Mover a"; cargarlo solo en el tablero. Es opcional y retirable (plan, riesgos)
+- [X] T021 [US1] Crear `app/Services/TaskService.php` con `forProject()`, `board()`, `create()`, `update()`, `move()` y `delete()`: validan los vínculos (`Task.activity_id` y `Task.backlog_item_id`, según [data-model.md](data-model.md)) contra `PlanningService::forProject()`, el responsable (`Task.assignee`, según [data-model.md](data-model.md)) contra `TeamService::activeFor()`, aplican `TaskRules`, respetan `limits.tasks`, escriben en la auditoría con `AuditLogger` y llaman a `ExecutionDeliverableSync::sync()`
+- [X] T022 [P] [US1] Crear `StoreTaskRequest` y `MoveTaskRequest` en `app/Http/Requests/` con los campos y los topes de [data-model.md](data-model.md) (`Task.name` 120, `Task.description` 1000, `Task.planned_end` no anterior a `Task.planned_start`, `Task.progress` coherente con `Task.status`) y la autorización con `TaskPolicy::manage`
+- [X] T023 [US1] Crear `ExecutionController` (resumen) y `TaskController` en `app/Http/Controllers/`, delgados, con `HandlesPlanningActions`
+- [X] T024 [US1] Añadir las rutas `execution.show`, `tasks.index`, `tasks.store`, `tasks.update`, `tasks.move` y `tasks.destroy` y el `Route::bind('task', ...)` limitado al proyecto en `src/routes/web.php` (cambio mínimo, a avisar en el PR) según [contracts/rutas.md](contracts/rutas.md)
+- [X] T025 [US1] Crear las vistas `resources/views/projects/execution/{show,board}.blade.php` y `partials/task-dialog.blade.php`: columnas con listas de tarjetas, "Mover a" con `select` y botón, un solo diálogo por query, avisos de actividades sin tarea y de tareas sin vínculo o sin responsable activo, ids únicos con el índice del bucle, sin `tabindex`, `autofocus` ni `role="status"`
+- [X] T026 [P] [US1] Añadir la sección "Ejecución" a `src/resources/views/components/project-nav.blade.php` y, si hace falta, un icono en `components/icon.blade.php`
+- [X] T027 [P] [US1] Crear `resources/js/kanban.js`, mejora progresiva de arrastre entre columnas sin dependencias, que envía el mismo formulario de "Mover a"; cargarlo solo en el tablero. Es opcional y retirable (plan, riesgos)
 
 **Punto de control**: `task_board` queda completo al crear la primera tarea y el tablero funciona con el teclado.
 
