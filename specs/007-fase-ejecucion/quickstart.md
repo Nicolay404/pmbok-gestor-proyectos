@@ -31,7 +31,7 @@ docker compose exec app composer analyse
 docker compose exec app composer test:coverage
 ```
 
-Resultado esperado: todo en verde y cobertura de al menos 80 % en `TaskService`, `WorkLogService`, `ExecutionProgress`, `ExecutionDeliverableSync`, `ExecutionPolicy` y, en el PR 2, `IncidentService` y `DeliveryService`.
+Resultado esperado: todo en verde y cobertura de al menos 80 % en `TaskService`, `WorkLogService`, `ExecutionProgress`, `ExecutionDeliverableSync`, `TaskPolicy` y, en el PR 2, `IncidentService` y `DeliveryService`.
 
 ## Escenarios manuales
 
@@ -48,7 +48,7 @@ Resultado esperado: todo en verde y cobertura de al menos 80 % en `TaskService`,
 | 9 | (PR 2) Abre **Incidentes** y registra uno de prioridad alta con responsable. Intenta pasarlo a "Resuelto" sin resolución. | El incidente queda "Abierto"; sin resolución, el sistema lo rechaza. Con resolución, queda "Resuelto" con su fecha. | FR-011, historia 3 |
 | 10 | (PR 2) Con un incidente sin resolver, usa **Sin incidentes por ahora**. | El sistema lo rechaza e indica cuántos quedan abiertos. Con todos resueltos, la declaración se acepta. | FR-012 |
 | 11 | (PR 2) Filtra los incidentes por estado y por prioridad. | Solo se ven los que cumplen; la prioridad se lee con texto y no solo con color. | FR-013 |
-| 12 | (PR 2) Abre **Entregas**. Intenta presentar un entregable con una tarea sin terminar; luego termina todas sus tareas y preséntalo. | Primero el sistema indica las tareas que faltan; después queda "Presentado" con sus criterios de calidad a la vista. | FR-014, FR-015, historia 4 |
+| 12 | (PR 2) Abre **Entregables**. Intenta presentar un entregable con una tarea sin terminar; luego termina todas sus tareas y preséntalo. | Primero el sistema indica las tareas que faltan; después queda "Presentado" con sus criterios de calidad a la vista. | FR-014, FR-015, historia 4 |
 | 13 | (PR 2) Rechaza el entregable con un motivo; observa su tarea en el tablero. Termina las tareas, preséntalo y acéptalo con un interesado. | Con el rechazo vuelve a "En trabajo", sus tareas pasan a "En curso" con 99 % y el motivo queda en el historial. Al aceptarlo, no se pueden mover sus tareas. | FR-016, SC-007 |
 | 14 | (PR 2) Acepta todos los entregables y revisa el Resumen. Luego rechaza uno. | `client_acceptance` queda completo al aceptar el último y vuelve a pendiente al rechazar. `issue_log` queda completo con los incidentes resueltos. | FR-017, FR-018 |
 

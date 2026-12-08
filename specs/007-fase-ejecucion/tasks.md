@@ -62,14 +62,14 @@
   - marca las tareas con un responsable dado de baja como "sin responsable activo".
 
   Archivo: `src/tests/Unit/KanbanBoardTest.php`
-- [ ] T006 [P] Test de `ExecutionPolicy::manage()` y de `view`:
+- [ ] T006 [P] Test de `TaskPolicy::manage()` y de `view`:
   - el gerente asignado con el proyecto Activo lo logra en Ejecución y en Seguimiento y control;
   - se deniega en Inicio, Planificación y Cierre;
   - se deniega con el proyecto En pausa o Cerrado;
   - el Superadmin solo ve, un gerente ajeno no ve ni gestiona;
   - un Administrador inactivo no gestiona.
 
-  Archivo: `src/tests/Feature/Policies/ExecutionPolicyTest.php`
+  Archivo: `src/tests/Feature/Policies/TaskPolicyTest.php`
 - [ ] T007 [P] Test de `ExecutionDeliverableSync` para `task_board` y `actuals_log` (research R7):
   - sin tareas ni registros, ambos quedan pendientes;
   - con una tarea, `task_board` pasa a completo con la evidencia como enlace al tablero;
@@ -90,9 +90,8 @@
 - [ ] T013 Crear la migración de índices de `tasks` y `work_logs` en `database/migrations/2026_12_10_000001_create_spec007_task_indexes.php`, idempotente
 - [ ] T014 [P] Crear `app/Services/Execution/TaskRules.php` con `transition(array $task, TaskStatus $to, ?int $progress, CarbonInterface $today): array` y `validateCoherence(TaskStatus, int)` ([research.md](research.md) R3; `Task.progress`, `Task.actual_start`, `Task.actual_end`)
 - [ ] T015 [P] Crear `app/Services/Execution/KanbanBoard.php` con `build(array $plan, Collection $tasks, Collection $members): array` ([research.md](research.md) R2 y R6)
-- [ ] T016 Crear `app/Policies/ExecutionPolicy.php` con `manage()` según [research.md](research.md) R9 y registrarla como está registrada `ProjectPlanPolicy`
+- [ ] T016 Crear `app/Policies/TaskPolicy.php` con `manage()` según [research.md](research.md) R9. Se descubre sola por el modelo `Task`; los controladores y Form Requests autorizan con `Gate::authorize('manage', [Task::class, $project])`, como la 006 con `ProjectPlan`, sin tocar `AppServiceProvider`
 - [ ] T017 Crear `app/Services/ExecutionDeliverableSync.php` con `sync(Project, User)` para `task_board` y `actuals_log` ([research.md](research.md) R7), con el mismo patrón que `PlanningDeliverableSync`
-- [ ] T018 Añadir `task_board` y `actuals_log` a `managed_keys` de `src/config/deliverables.php`, con sus rutas `tasks.index` y `worklogs.index` y los textos de enlace
 
 **Punto de control**: los tests de la base pasan.
 
@@ -106,7 +105,7 @@
 
 ### Tests de la historia 1
 
-- [ ] T019 [P] [US1] Test de feature de tareas (escenarios de la historia 1):
+- [ ] T018 [P] [US1] Test de feature de tareas (escenarios de la historia 1):
   - crear una tarea desde una actividad propone el nombre y las fechas y queda en "Por hacer" con 0 %;
   - mover con `PATCH .../estado` aplica `TaskRules` y las fechas reales;
   - editar con `status` y `progress` incoherentes se rechaza junto al campo;
@@ -118,18 +117,18 @@
   - el tope `limits.tasks` se rechaza con `ExecutionLimitReached`.
 
   Archivo: `src/tests/Feature/Execution/TaskTest.php`
-- [ ] T020 [P] [US1] Test de la sección "Ejecución" y del tablero: antes de Ejecución muestra el mensaje de que se habilita en esa fase; en Ejecución y en Seguimiento y control es editable; en Cierre es de solo lectura; el aviso de actividades y de elementos de backlog sin tarea ofrece "Crear tarea" con `?crear=actividad:{id}`; el diálogo único se abre con `?tarea={id}`; el Superadmin ve sin botones. Archivo: `src/tests/Feature/Execution/BoardPageTest.php`
-- [ ] T021 [P] [US1] Test de volumen: con 200 tareas, el tablero se genera en menos de 2 s (SC-003) y solo hay un diálogo de edición en la página. Archivo: `src/tests/Feature/Execution/BoardVolumeTest.php`
+- [ ] T019 [P] [US1] Test de la sección "Ejecución" y del tablero: antes de Ejecución muestra el mensaje de que se habilita en esa fase; en Ejecución y en Seguimiento y control es editable; en Cierre es de solo lectura; el aviso de actividades y de elementos de backlog sin tarea ofrece "Crear tarea" con `?crear=actividad:{id}`; el diálogo único se abre con `?tarea={id}`; el Superadmin ve sin botones. Archivo: `src/tests/Feature/Execution/BoardPageTest.php`
+- [ ] T020 [P] [US1] Test de volumen: con 200 tareas, el tablero se genera en menos de 2 s (SC-003) y solo hay un diálogo de edición en la página. Archivo: `src/tests/Feature/Execution/BoardVolumeTest.php`
 
 ### Implementación de la historia 1
 
-- [ ] T022 [US1] Crear `app/Services/TaskService.php` con `forProject()`, `board()`, `create()`, `update()`, `move()` y `delete()`: validan los vínculos contra `PlanningService::forProject()`, el responsable contra `TeamService::activeFor()`, aplican `TaskRules`, respetan `limits.tasks`, escriben en la auditoría con `AuditLogger` y llaman a `ExecutionDeliverableSync::sync()`
-- [ ] T023 [P] [US1] Crear `StoreTaskRequest` y `MoveTaskRequest` en `app/Http/Requests/` con los campos y los topes de [data-model.md](data-model.md) (`Task.name` 120, `Task.description` 1000, `Task.planned_end` no anterior a `Task.planned_start`, `Task.progress` coherente con `Task.status`) y la autorización con `ExecutionPolicy::manage`
-- [ ] T024 [US1] Crear `ExecutionController` (resumen) y `TaskController` en `app/Http/Controllers/`, delgados, con `HandlesPlanningActions`
-- [ ] T025 [US1] Añadir las rutas `execution.show`, `tasks.index`, `tasks.store`, `tasks.update`, `tasks.move` y `tasks.destroy` y el `Route::bind('task', ...)` limitado al proyecto en `src/routes/web.php` (cambio mínimo, a avisar en el PR) según [contracts/rutas.md](contracts/rutas.md)
-- [ ] T026 [US1] Crear las vistas `resources/views/projects/execution/{show,board}.blade.php` y `partials/task-dialog.blade.php`: columnas con listas de tarjetas, "Mover a" con `select` y botón, un solo diálogo por query, avisos de actividades sin tarea y de tareas sin vínculo o sin responsable activo, ids únicos con el índice del bucle, sin `tabindex`, `autofocus` ni `role="status"`
-- [ ] T027 [P] [US1] Añadir la sección "Ejecución" a `src/resources/views/components/project-nav.blade.php` y, si hace falta, un icono en `components/icon.blade.php`
-- [ ] T028 [P] [US1] Crear `resources/js/kanban.js`, mejora progresiva de arrastre entre columnas sin dependencias, que envía el mismo formulario de "Mover a"; cargarlo solo en el tablero. Es opcional y retirable (plan, riesgos)
+- [ ] T021 [US1] Crear `app/Services/TaskService.php` con `forProject()`, `board()`, `create()`, `update()`, `move()` y `delete()`: validan los vínculos (`Task.activity_id` y `Task.backlog_item_id`, según [data-model.md](data-model.md)) contra `PlanningService::forProject()`, el responsable (`Task.assignee`, según [data-model.md](data-model.md)) contra `TeamService::activeFor()`, aplican `TaskRules`, respetan `limits.tasks`, escriben en la auditoría con `AuditLogger` y llaman a `ExecutionDeliverableSync::sync()`
+- [ ] T022 [P] [US1] Crear `StoreTaskRequest` y `MoveTaskRequest` en `app/Http/Requests/` con los campos y los topes de [data-model.md](data-model.md) (`Task.name` 120, `Task.description` 1000, `Task.planned_end` no anterior a `Task.planned_start`, `Task.progress` coherente con `Task.status`) y la autorización con `TaskPolicy::manage`
+- [ ] T023 [US1] Crear `ExecutionController` (resumen) y `TaskController` en `app/Http/Controllers/`, delgados, con `HandlesPlanningActions`
+- [ ] T024 [US1] Añadir las rutas `execution.show`, `tasks.index`, `tasks.store`, `tasks.update`, `tasks.move` y `tasks.destroy` y el `Route::bind('task', ...)` limitado al proyecto en `src/routes/web.php` (cambio mínimo, a avisar en el PR) según [contracts/rutas.md](contracts/rutas.md)
+- [ ] T025 [US1] Crear las vistas `resources/views/projects/execution/{show,board}.blade.php` y `partials/task-dialog.blade.php`: columnas con listas de tarjetas, "Mover a" con `select` y botón, un solo diálogo por query, avisos de actividades sin tarea y de tareas sin vínculo o sin responsable activo, ids únicos con el índice del bucle, sin `tabindex`, `autofocus` ni `role="status"`
+- [ ] T026 [P] [US1] Añadir la sección "Ejecución" a `src/resources/views/components/project-nav.blade.php` y, si hace falta, un icono en `components/icon.blade.php`
+- [ ] T027 [P] [US1] Crear `resources/js/kanban.js`, mejora progresiva de arrastre entre columnas sin dependencias, que envía el mismo formulario de "Mover a"; cargarlo solo en el tablero. Es opcional y retirable (plan, riesgos)
 
 **Punto de control**: `task_board` queda completo al crear la primera tarea y el tablero funciona con el teclado.
 
@@ -143,7 +142,7 @@
 
 ### Tests de la historia 2
 
-- [ ] T029 [P] [US2] Test de feature de registros de trabajo:
+- [ ] T028 [P] [US2] Test de feature de registros de trabajo:
   - crear, corregir y eliminar recalcula las horas y el costo real de la tarea y del proyecto con suma exacta;
   - `WorkLog.hours` y `WorkLog.amount_cents` sin valor (ambos 0), negativos o fuera de rango se rechazan junto al campo;
   - un registro solo de costo (horas 0, monto mayor que 0) es válido y el monto 0 con horas se acepta;
@@ -154,7 +153,7 @@
   - Superadmin 403, gerente ajeno 403 o 404, tope `limits.work_logs`.
 
   Archivo: `src/tests/Feature/Execution/WorkLogTest.php`
-- [ ] T030 [P] [US2] Test de `ExecutionProgress::forProject()` con casos numéricos conocidos:
+- [ ] T029 [P] [US2] Test de `ExecutionProgress::forProject()` con casos numéricos conocidos:
   - horas y costo por tarea, por actividad, por elemento de backlog y total;
   - avance de actividad como promedio simple de sus tareas, 0 sin tareas;
   - las tareas sin vínculo en `unlinked` y fuera de las actividades;
@@ -165,12 +164,12 @@
 
 ### Implementación de la historia 2
 
-- [ ] T031 [US2] Crear `app/Services/WorkLogService.php` con `forProject()`, `create()`, `update()` y `delete()`: convierte el monto con `CharterData::budgetToCents()` salvo vacío o cero, valida horas, fecha y miembro, respeta `limits.work_logs`, audita y llama a la sincronización
-- [ ] T032 [P] [US2] Crear `StoreWorkLogRequest` con los campos de [data-model.md](data-model.md) (`WorkLog.note` 500, `WorkLog.hours` y `WorkLog.amount_cents`) y la autorización con `ExecutionPolicy::manage`
-- [ ] T033 [US2] Crear `app/Services/ExecutionProgress.php` con `forProject()` según [contracts/ejecucion-y-motor.md](contracts/ejecucion-y-motor.md)
-- [ ] T034 [US2] Crear `WorkLogController` y añadir las rutas `worklogs.index`, `worklogs.store`, `worklogs.update` y `worklogs.destroy` y el `Route::bind('log', ...)` en `src/routes/web.php`
-- [ ] T035 [US2] Crear la vista `resources/views/projects/execution/work-logs.blade.php` y `partials/work-log-dialog.blade.php`: registros con filtro por tarea, horas y costo por tarea y total, un solo diálogo por query (`?registro=`), montos con 2 decimales
-- [ ] T036 [US2] Mostrar en el resumen de Ejecución (`show.blade.php`) los totales de horas, costo real y avance de `ExecutionProgress`, y el estado de los cuatro entregables con su enlace
+- [ ] T030 [US2] Crear `app/Services/WorkLogService.php` con `forProject()`, `create()`, `update()` y `delete()`: convierte el monto con `CharterData::budgetToCents()` salvo vacío o cero, valida `WorkLog.hours`, `WorkLog.worked_on`, `WorkLog.member` y `WorkLog.task_id` (según [data-model.md](data-model.md)), respeta `limits.work_logs`, audita y llama a la sincronización
+- [ ] T031 [P] [US2] Crear `StoreWorkLogRequest` con los campos de [data-model.md](data-model.md) (`WorkLog.note` 500, `WorkLog.hours` y `WorkLog.amount_cents`) y la autorización con `TaskPolicy::manage`
+- [ ] T032 [US2] Crear `app/Services/ExecutionProgress.php` con `forProject()` según [contracts/ejecucion-y-motor.md](contracts/ejecucion-y-motor.md)
+- [ ] T033 [US2] Crear `WorkLogController` y añadir las rutas `worklogs.index`, `worklogs.store`, `worklogs.update` y `worklogs.destroy` y el `Route::bind('log', ...)` en `src/routes/web.php`
+- [ ] T034 [US2] Crear la vista `resources/views/projects/execution/work-logs.blade.php` y `partials/work-log-dialog.blade.php`: registros con filtro por tarea, horas y costo por tarea y total, un solo diálogo por query (`?registro=`), montos con 2 decimales
+- [ ] T035 [US2] Mostrar en el resumen de Ejecución (`show.blade.php`) los totales de horas, costo real y avance de `ExecutionProgress`, y el estado de los cuatro entregables con su enlace
 
 **Punto de control**: los totales coinciden con la suma de los registros, incluido tras corregir y eliminar.
 
@@ -182,12 +181,13 @@
 
 ### Tests
 
-- [ ] T037 [P] Test de `task_board` y `actuals_log` como entregables gestionados: `DeliverableService::complete()` y `reopen()` lanzan `DeliverableManagedByArtifact`; `completeByKey()` y `reopenByKey()` funcionan; la tabla de entregables de Ejecución enlaza a "Ir al tablero" y "Ir a los registros" y no ofrece "Marcar como completo". Archivo: `src/tests/Feature/Execution/ManagedExecutionDeliverablesTest.php`
-- [ ] T038 [P] Test de la migración que reabre `task_board` y `actuals_log` completados a mano: solo en proyectos Activos en Ejecución, con actor nulo, sin tocar los de otras fases ni los pendientes, e idempotente. Archivo: `src/tests/Feature/Execution/ReopenManualMigrationTest.php`
-- [ ] T039 [P] Test de `ExecutionDemoSeeder` (parte P1): el proyecto en Ejecución recibe tareas en distintos estados y registros de trabajo; los que ya pasaron por Ejecución, tareas "Hechas" con sus registros; Inicio y Planificación, nada; una segunda ejecución no duplica. Archivo: `src/tests/Feature/Seeders/ExecutionDemoSeederTest.php`
+- [ ] T036 [P] Test de `task_board` y `actuals_log` como entregables gestionados: `DeliverableService::complete()` y `reopen()` lanzan `DeliverableManagedByArtifact`; `completeByKey()` y `reopenByKey()` funcionan; la tabla de entregables de Ejecución enlaza a "Ir al tablero" y "Ir a los registros" y no ofrece "Marcar como completo". Archivo: `src/tests/Feature/Execution/ManagedExecutionDeliverablesTest.php`
+- [ ] T037 [P] Test de la migración que reabre `task_board` y `actuals_log` completados a mano: solo en proyectos Activos en Ejecución, con actor nulo, sin tocar los de otras fases ni los pendientes, e idempotente. Archivo: `src/tests/Feature/Execution/ReopenManualMigrationTest.php`
+- [ ] T038 [P] Test de `ExecutionDemoSeeder` (parte P1): el proyecto en Ejecución recibe tareas en distintos estados y registros de trabajo; los que ya pasaron por Ejecución, tareas "Hechas" con sus registros; Inicio y Planificación, nada; una segunda ejecución no duplica. Archivo: `src/tests/Feature/Seeders/ExecutionDemoSeederTest.php`
 
 ### Implementación
 
+- [ ] T039 Añadir `task_board` y `actuals_log` a `managed_keys` de `src/config/deliverables.php`, con sus rutas `tasks.index` y `worklogs.index` y los textos de enlace. Va después de crear esas rutas (T024 y T033), para que la tabla de entregables pueda generar sus enlaces
 - [ ] T040 Crear la migración `database/migrations/2026_12_10_000002_reopen_spec007_manual_deliverables.php` (claves `task_board` y `actuals_log`, proyectos Activos en Ejecución, `reopenByKey(..., null)`), siguiendo `2026_12_09_000004_reopen_spec006_register_deliverables.php`
 - [ ] T041 Crear `database/seeders/ExecutionDemoSeeder.php` con `tasksFor(Project, bool $complete)` estático (tareas desde las actividades del plan, responsables del equipo y registros de trabajo) y un `run()` que siembra los proyectos que ya tienen plan y no tienen tareas, y llama a la sincronización para el que sigue en Ejecución ([research.md](research.md) R11)
 - [ ] T042 Ajustar `database/seeders/DemoProjectSeeder.php` y `DatabaseSeeder.php` (spec 003): llamar a `ExecutionDemoSeeder::tasksFor()` y a la sincronización, y dejar de completar a mano `task_board` y `actuals_log`; `issue_log` y `client_acceptance` siguen a mano hasta el PR 2
@@ -199,7 +199,7 @@
 
 - [ ] T044 [P] Anotar las claves gestionadas por la 007 en `specs/003-portafolio-fases/contracts/motor-fases.md` y poner la fila 007 de `docs/equipo/responsables.md` en "En implementación"
 - [ ] T045 [P] Revisar la accesibilidad de las vistas del PR 1 en `src/resources/views/projects/execution/` (tablero con teclado, estados con texto e icono, diálogo único) y los hallazgos típicos de SonarCloud (ids únicos en bucles, sin `tabindex`, sin `autofocus`, sin `role="status"` donde `output` sirva)
-- [ ] T046 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `TaskService`, `WorkLogService`, `ExecutionProgress`, `ExecutionDeliverableSync`, `ExecutionPolicy`, `TaskRules` y `KanbanBoard`
+- [ ] T046 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `TaskService`, `WorkLogService`, `ExecutionProgress`, `ExecutionDeliverableSync`, `TaskPolicy`, `TaskRules` y `KanbanBoard`
 - [ ] T047 Recorrer los escenarios 1 a 8 de `specs/007-fase-ejecucion/quickstart.md` y la prueba "Base ya sembrada" sobre una base recién sembrada y sobre una ya sembrada
 - [ ] T048 Anotar en `specs/007-fase-ejecucion/plan.md` las desviaciones del PR 1
 - [ ] T049 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos (`routes/web.php`, `project-nav`, `config/deliverables.php`) y de la 003 que se toca. Si supera unos 70 archivos, avisarlo en la descripción
@@ -250,6 +250,7 @@
   - `Incident.assignee` solo acepta miembros activos y `Incident.task_id` debe ser del proyecto;
   - los filtros `estado` y `prioridad` y su combinación;
   - "Sin incidentes por ahora" se rechaza con incidentes sin resolver (con el número), se acepta sin ellos y la elimina un incidente nuevo;
+  - eliminar una tarea con incidentes asociados (`Incident.task_id`) se rechaza con `TaskInUse`;
   - Superadmin 403, gerente ajeno 403 o 404, tope `limits.incidents`.
 
   Archivo: `src/tests/Feature/Execution/IncidentTest.php`
@@ -257,7 +258,7 @@
 
 ### Implementación de la historia 3
 
-- [ ] T059 [US3] Crear `app/Services/IncidentService.php` con `forProject()`, `create()`, `update()`, `changeStatus()`, `delete()` y `declareNone()` ([research.md](research.md) R8): audita y llama a la sincronización
+- [ ] T059 [US3] Crear `app/Services/IncidentService.php` con `forProject()`, `create()`, `update()`, `changeStatus()`, `delete()` y `declareNone()` ([research.md](research.md) R8; [data-model.md](data-model.md), `Incident.assignee`, `Incident.task_id`, `Incident.reported_on` y `Incident.resolved_on`): audita y llama a la sincronización
 - [ ] T060 [P] [US3] Crear `StoreIncidentRequest` y `ChangeIncidentStatusRequest` con los campos de [data-model.md](data-model.md) (`Incident.title` 160, `Incident.description` 2000, `Incident.priority`, `Incident.resolution`)
 - [ ] T061 [US3] Crear `IncidentController` y añadir las rutas `incidents.*` y el `Route::bind('incident', ...)` en `src/routes/web.php`
 - [ ] T062 [US3] Crear las vistas `resources/views/projects/execution/incidents.blade.php` y `partials/incident-dialog.blade.php`: lista con filtros, prioridad con texto e icono, un solo diálogo por query (`?incidente=`) y la acción "Sin incidentes por ahora"
@@ -281,7 +282,8 @@
   - aceptar registra al interesado activo, la fecha y deja el entregable "Aceptado";
   - rechazar sin `DeliveryEvent.reason` se rechaza; con motivo vuelve a "En trabajo", las tareas "Hechas" pasan a "En curso" con avance 99 y conservan sus horas y costos;
   - repetir el rechazo no duplica el evento (`DeliveryEvent.id`) y termina de reabrir las tareas que quedaron "Hechas";
-  - mover una tarea de un entregable aceptado se rechaza;
+  - mover o eliminar una tarea de un entregable aceptado se rechaza (`DeliveryAccepted`);
+  - cambiar el estado, reabrir, añadir o eliminar una tarea de un entregable presentado lo devuelve a "En trabajo" con un evento `returned` en su historial (FR-025);
   - el interesado debe ser activo y del proyecto; `{delivery}` que no es entregable responde 404;
   - la auditoría guarda cada presentación y decisión;
   - Superadmin 403, gerente ajeno 403 o 404.
@@ -291,11 +293,11 @@
 
 ### Implementación de la historia 4
 
-- [ ] T066 [US4] Crear `app/Services/DeliveryService.php` con `items()`, `present()` y `decide()` ([research.md](research.md) R5): rechazo idempotente con el id del evento fijado por el servicio, una escritura por tarea, auditoría y sincronización
+- [ ] T066 [US4] Crear `app/Services/DeliveryService.php` con `items()`, `present()` y `decide()` ([research.md](research.md) R5): rechazo idempotente con el id del evento fijado por el servicio, una escritura por tarea, auditoría y sincronización (`DeliveryItem.status`, `DeliveryEvent.id`, `DeliveryEvent.kind`, `DeliveryEvent.on`, `DeliveryEvent.by` y `DeliveryEvent.stakeholder`, según [data-model.md](data-model.md))
 - [ ] T067 [P] [US4] Crear `DecideDeliveryRequest` con `decision`, `stakeholder_id`, `decided_on` y `reason` ([data-model.md](data-model.md), `DeliveryEvent.reason` 1000)
 - [ ] T068 [US4] Crear `DeliveryController` y añadir las rutas `deliveries.*` y el `Route::bind('delivery', ...)` que devuelve 404 si no es un entregable del proyecto, en `src/routes/web.php`
-- [ ] T069 [US4] Crear las vistas `resources/views/projects/execution/deliveries.blade.php` y `partials/decision-dialog.blade.php`: entregables con estado en texto e icono, tareas que faltan, criterios, historial de decisiones y un solo diálogo (`?entrega=`)
-- [ ] T070 [US4] Hacer que `TaskService::move()` y `update()` rechacen cambiar el estado de una tarea cuyo entregable está aceptado, con `DeliveryAccepted`
+- [ ] T069 [US4] Crear las vistas `resources/views/projects/execution/deliveries.blade.php` y `partials/decision-dialog.blade.php`, tituladas "Entregables" (la ruta sigue siendo `entregas`): entregables con estado en texto e icono, tareas que faltan, criterios, historial de decisiones y un solo diálogo (`?entrega=`)
+- [ ] T070 [US4] Ampliar `TaskService` con `DeliveryService`: `create()`, `update()`, `move()` y `delete()` devuelven a "En trabajo" (evento `returned`) el entregable presentado de la tarea afectada, rechazan con `DeliveryAccepted` mover o eliminar una tarea de un entregable aceptado y `delete()` rechaza con `TaskInUse` si la tarea tiene incidentes asociados (FR-007 y FR-025)
 - [ ] T071 [US4] Ampliar `ExecutionDeliverableSync` con `client_acceptance` y añadirlo a `managed_keys` con la ruta `deliveries.index`
 
 **Punto de control**: `client_acceptance` queda completo al aceptar el último entregable y se reabre al rechazar uno.
@@ -306,7 +308,7 @@
 
 ### Tests
 
-- [ ] T072 [P] Ampliar `ManagedExecutionDeliverablesTest` con `issue_log` y `client_acceptance`: ya no se completan a mano y la tabla enlaza a "Ir a los incidentes" y "Ir a las entregas"
+- [ ] T072 [P] Ampliar `ManagedExecutionDeliverablesTest` con `issue_log` y `client_acceptance`: ya no se completan a mano y la tabla enlaza a "Ir a los incidentes" y "Ir a los entregables"
 - [ ] T073 [P] Test de la migración que reabre `issue_log` y `client_acceptance` completados a mano en proyectos Activos en Ejecución. Archivo: `src/tests/Feature/Execution/ReopenIncidentMigrationTest.php`
 - [ ] T074 [P] Ampliar `ExecutionDemoSeederTest` con incidentes y entregas: los proyectos que pasaron por Ejecución, incidentes resueltos y entregables aceptados; el de Ejecución, un incidente abierto, entregables sin aceptar y uno rechazado con su historial; sin duplicar
 
@@ -349,8 +351,8 @@
 
 - Fase 1: T002 y T003.
 - Fase 2: T004 a T008 (tests); T009 a T012, T014 y T015 (archivos distintos).
-- US1 y US2: T019 a T021 y T029 y T030 (tests); T023, T027 y T028; T032.
-- Fase 5: T037 a T039.
+- US1 y US2: T018 a T020 y T028 y T029 (tests); T022, T026 y T027; T031.
+- Fase 5: T036 a T038.
 - Fase 7: T050 y T051; T052 a T054 y T056.
 - US3 y US4 en paralelo, salvo T070.
 - Fase 10: T072 a T074.

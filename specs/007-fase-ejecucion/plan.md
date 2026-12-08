@@ -50,7 +50,7 @@ La 007 solo lee el plan de la 006 (actividades, elementos de alcance, equipo y c
 | Principio | Cómo lo cumple el plan | Estado |
 |---|---|---|
 | I. PMBOK 7 | Cubre los dominios de Trabajo del proyecto (tareas e incidentes), Entrega (aceptación del cliente), Equipo (responsables) y Medición (avance y costo real para la 008). Terminología de la 7.ª edición. No se estructura por procesos ni áreas de la 6.ª. | Cumple |
-| II. Aislamiento | `ExecutionPolicy` se apoya en `ProjectPolicy::view` y `work`. Toda consulta filtra por `project_id`; la vinculación de rutas rechaza un recurso de otro proyecto (404). Tests de SA en lectura, gerente asignado y gerente ajeno en cada ruta. | Cumple |
+| II. Aislamiento | `TaskPolicy` se apoya en `ProjectPolicy::view` y `work`. Toda consulta filtra por `project_id`; la vinculación de rutas rechaza un recurso de otro proyecto (404). Tests de SA en lectura, gerente asignado y gerente ajeno en cada ruta. | Cumple |
 | III. Trazabilidad | Auditoría de cada creación, cambio, movimiento, eliminación, presentación y decisión con el valor anterior y el nuevo. La 007 no toca las líneas base; si el trabajo real las desborda, se tramita con la 008. | Cumple |
 | IV. Test-first | `tasks.md` pondrá los tests antes de cada implementación. Casos de borde: avance 99 % y 100 %, vuelta a "Por hacer", baja de un miembro, registro solo de costo, fecha futura, rechazo con reapertura de tareas, entregable sin tareas, declaración "sin incidentes" que deja de valer, suma exacta de horas y centavos. Cobertura de al menos 80 % en servicios y Policy. | Cumple |
 | V. Calidad continua | Pipeline sin cambios. El diseño evita los hallazgos de SonarCloud de los PR #16 y #21 (ids duplicados en bucles, `tabindex`, `autofocus`, `role="status"`) y repite el diálogo único por query para no pasar de 2 s con 200 tareas. | Cumple |
@@ -74,7 +74,7 @@ flowchart LR
   U[Gerente o Superadmin] --> R[routes/web.php<br/>auth, active]
   R --> C[Controllers<br/>ExecutionController, TaskController<br/>WorkLogController<br/>IncidentController, DeliveryController]
   C --> FR[Form Requests]
-  C --> P[ExecutionPolicy<br/>sobre ProjectPolicy 003]
+  C --> P[TaskPolicy<br/>sobre ProjectPolicy 003]
   C --> S
   subgraph S[Services 007]
     TS[TaskService]
@@ -111,7 +111,7 @@ flowchart LR
 **Flujo de un cambio** (por ejemplo, mover una tarea):
 
 1. `PATCH /proyectos/{project}/ejecucion/tareas/{task}/estado` pasa por `MoveTaskRequest`, que valida `status` y, si es de "En curso" o "En revisión", `progress`.
-2. `ExecutionPolicy::manage` autoriza (gerente asignado, proyecto Activo y fase de Ejecución o de Seguimiento y control).
+2. `TaskPolicy::manage` autoriza (gerente asignado, proyecto Activo y fase de Ejecución o de Seguimiento y control).
 3. `TaskService::move()` carga la tarea, comprueba que su entregable no esté aceptado y aplica `TaskRules::transition()`, que ajusta el avance y las fechas reales.
 4. Guarda con una actualización de un solo documento (`tasks`) y escribe la auditoría con `AuditLogger::record()`.
 5. `ExecutionDeliverableSync::sync()` completa o reabre `task_board`, `actuals_log`, `issue_log` y `client_acceptance` según el estado de sus artefactos.
@@ -154,7 +154,7 @@ specs/007-fase-ejecucion/
 | `app/Services/ExecutionProgress.php` | 1 | Lectura para la 008: avance y costo real por tarea, por actividad y total. |
 | `app/Services/ExecutionDeliverableSync.php` | 1 y 2 | Deriva los cuatro entregables de sus artefactos (dos por PR). |
 | `app/Services/Execution/{TaskRules,KanbanBoard,DeliveryItems}.php` | 1 y 2 | Ayudantes puros. |
-| `app/Policies/ExecutionPolicy.php` | 1 | `manage`. |
+| `app/Policies/TaskPolicy.php` | 1 | `manage`. |
 | `app/Http/Requests/{StoreTask,MoveTask,StoreWorkLog}Request.php` | 1 | Validación. |
 | `app/Http/Requests/{StoreIncident,ChangeIncidentStatus,DecideDelivery}Request.php` | 2 | Validación. |
 | `app/Http/Controllers/{Execution,Task,WorkLog}Controller.php` | 1 | Delgados; usan `HandlesPlanningActions`. |
@@ -164,7 +164,7 @@ specs/007-fase-ejecucion/
 | `resources/js/kanban.js` | 1 | Mejora progresiva de arrastre, sin dependencias. |
 | `database/seeders/ExecutionDemoSeeder.php` | 1 y 2 | Tareas, registros, incidentes y entregas de demostración. |
 | `database/factories/{Task,WorkLog,Incident,DeliveryItem}Factory.php` | 1 y 2 | Para los tests. |
-| `tests/Unit/…`, `tests/Feature/Execution/…`, `tests/Feature/Policies/ExecutionPolicyTest.php`, `tests/Feature/Seeders/ExecutionDemoSeederTest.php` | 1 y 2 | Primero los tests. |
+| `tests/Unit/…`, `tests/Feature/Execution/…`, `tests/Feature/Policies/TaskPolicyTest.php`, `tests/Feature/Seeders/ExecutionDemoSeederTest.php` | 1 y 2 | Primero los tests. |
 
 ### Cambios en archivos compartidos o de otras specs
 

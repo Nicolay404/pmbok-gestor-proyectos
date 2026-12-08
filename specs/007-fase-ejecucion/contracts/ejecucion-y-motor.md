@@ -53,9 +53,9 @@ Qué ofrece la spec 007 a las specs 008 a 012 y qué cambia en el [contrato del 
 | `task_board` | existe al menos una tarea | se elimina la última | 1 |
 | `actuals_log` | existe al menos un registro de trabajo | se elimina el último | 1 |
 | `issue_log` | no hay incidentes sin resolver y hay al menos uno o la declaración | se registra o reabre un incidente sin resolver | 2 |
-| `client_acceptance` | hay al menos un entregable y todos están aceptados | un entregable vuelve a trabajo o aparece uno nuevo sin aceptar | 2 |
+| `client_acceptance` | hay al menos un entregable y todos están aceptados | un entregable vuelve a trabajo (rechazo o cambio en sus tareas) o aparece uno nuevo sin aceptar | 2 |
 
-`ExecutionDeliverableSync::sync(Project $p, User $by)` es idempotente y solo actúa con el proyecto Activo en Ejecución. Lo llaman los servicios de escritura de la 007 después de cada cambio. La evidencia es un enlace a la sección correspondiente.
+`ExecutionDeliverableSync::sync(Project $p, User $by)` es idempotente y solo actúa con el proyecto Activo en Ejecución. En Seguimiento y control no actúa: los cuatro entregables de Ejecución conservan su estado (FR-018). Lo llaman los servicios de escritura de la 007 después de cada cambio. La evidencia es un enlace a la sección correspondiente.
 
 ## Reglas para las specs siguientes
 

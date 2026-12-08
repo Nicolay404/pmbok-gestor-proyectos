@@ -40,7 +40,7 @@ Mismas convenciones que los contratos de rutas de las specs [003](../../003-port
 | `PATCH /proyectos/{project}/ejecucion/incidentes/{incident}/estado` | `incidents.status` | G, Activo, Ejecución o Seguimiento | `status` (`open`, `resolving` o `resolved`) y `resolution` (obligatoria al resolver). |
 | `DELETE /proyectos/{project}/ejecucion/incidentes/{incident}` | `incidents.destroy` | G, Activo, Ejecución o Seguimiento | Pide confirmación. |
 | `POST /proyectos/{project}/ejecucion/incidentes/sin-incidentes` | `incidents.none` | G, Activo, Ejecución o Seguimiento | Declara "Sin incidentes por ahora". Rechaza si hay incidentes sin resolver, con el número. |
-| `GET /proyectos/{project}/ejecucion/entregas` | `deliveries.index` | SA, G | Entregables con su estado, las tareas que faltan, los criterios de calidad y de aceptación y su historial de decisiones. `entrega={id}` abre el diálogo de decisión. |
+| `GET /proyectos/{project}/ejecucion/entregas` | `deliveries.index` | SA, G | Vista y menú titulados "Entregables". Entregables con su estado, las tareas que faltan, los criterios de calidad y de aceptación y su historial de decisiones. `entrega={id}` abre el diálogo de decisión. |
 | `POST /proyectos/{project}/ejecucion/entregas/{delivery}/presentar` | `deliveries.present` | G, Activo, Ejecución o Seguimiento | Presenta el entregable. Rechaza con las tareas que faltan si alguna no está "Hecha". |
 | `POST /proyectos/{project}/ejecucion/entregas/{delivery}/decision` | `deliveries.decide` | G, Activo, Ejecución o Seguimiento | `decision` (`accepted` o `rejected`), `stakeholder_id` (interesado activo del proyecto), `decided_on` (no futura) y `reason` (obligatorio si se rechaza). |
 
@@ -48,6 +48,7 @@ Mismas convenciones que los contratos de rutas de las specs [003](../../003-port
 
 ## Reglas comunes de error
 
+- Cambiar el estado, reabrir, añadir o eliminar una tarea de un entregable presentado lo devuelve a "En trabajo" y anota el motivo en su historial. Eliminar una tarea de un entregable aceptado responde con el mismo error que moverla.
 - Una acción sobre un entregable aceptado que mueva una de sus tareas responde con "Ese entregable ya fue aceptado por el cliente: no se pueden mover sus tareas." y no cambia nada.
 - Un responsable dado de baja responde 422 con el error junto al campo.
 - Un id de actividad, elemento, tarea o interesado que no pertenece al proyecto responde 404.

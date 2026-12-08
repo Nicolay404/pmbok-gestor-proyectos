@@ -18,6 +18,8 @@
 - Q: ¿En qué fases se pueden crear y editar tareas, registros, incidentes y decisiones? → A: En Ejecución y en Seguimiento y control, con el proyecto Activo, porque el trabajo continúa mientras se mide. En Cierre quedan de solo lectura.
 - Q: ¿Cuándo se considera completo el entregable "Registro de incidentes"? → A: Cuando todos los incidentes están resueltos y hay al menos uno o el gerente usó "Sin incidentes por ahora", que deja de valer al registrar un incidente nuevo.
 - Q: ¿Qué pasa con las tareas de un entregable rechazado? → A: Las tareas "Hechas" vuelven a "En curso" con un avance máximo de 99 %, conservando horas y costos, y el avance se refleja en el valor ganado.
+- Q: ¿Qué pasa con un entregable presentado cuando cambian sus tareas? (análisis) → A: Si se cambia el estado, se reabre, se añade o se elimina una de sus tareas, el entregable vuelve a "En trabajo" y se anota el motivo en su historial. Eliminar una tarea de un entregable aceptado se rechaza.
+- Q: ¿Cambian los entregables de Ejecución mientras el proyecto está en Seguimiento y control? (análisis) → A: No. Pertenecen a una fase ya superada: se siguen editando las tareas, los registros, los incidentes y las entregas, pero los cuatro entregables conservan su estado.
 - Q: ¿Qué cuenta como entregable para la aceptación del cliente? → A: Los paquetes de trabajo y los elementos del backlog que tienen al menos una tarea. Lo que aún no tiene tareas solo genera un aviso, sin bloquear la fase.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
@@ -37,7 +39,7 @@ El gerente convierte el trabajo planificado en tareas y las sigue en un tablero 
 3. **Dado** una tarea, **cuando** el gerente cambia su estado desde su formulario o desde un control "Mover a" con el teclado, **entonces** el resultado es el mismo que arrastrando la tarjeta; ninguna acción obliga a arrastrar.
 4. **Dado** una tarea que pasa a "En curso" por primera vez, **cuando** se guarda, **entonces** la fecha real de inicio queda registrada con la fecha de ese día; al pasar a "Hecha", queda la fecha real de fin.
 5. **Dado** un miembro del equipo dado de baja, **cuando** el gerente asigna una tarea nueva, **entonces** ese miembro no aparece entre los responsables posibles; las tareas que ya tenía se mantienen con su nombre y el tablero las marca como "sin responsable activo" hasta reasignarlas.
-6. **Dado** una tarea con horas o costos registrados, **cuando** el gerente intenta eliminarla, **entonces** el sistema lo impide y le indica que debe corregir antes sus registros.
+6. **Dado** una tarea con horas o costos registrados, **cuando** el gerente intenta eliminarla, **entonces** el sistema lo impide y le indica que debe corregir antes sus registros; lo mismo ocurre si tiene incidentes asociados.
 7. **Dado** una actividad o un elemento del backlog sin tareas, **cuando** el gerente abre el tablero, **entonces** ve el aviso con la lista de lo que falta y puede crear la tarea desde ese mismo aviso.
 8. **Dado** un proyecto que todavía está en Inicio o en Planificación, **cuando** el gerente abre el tablero, **entonces** ve un mensaje que explica que se habilita al llegar a Ejecución; en Cierre el tablero queda de solo lectura.
 9. **Dado** el Superadmin o un gerente de otro proyecto, **cuando** intenta crear o mover una tarea, **entonces** el sistema lo impide; el Superadmin ve el tablero en modo lectura.
@@ -100,7 +102,7 @@ Un entregable es un paquete de trabajo de la EDT o un elemento del backlog que t
 4. **Dado** un entregable presentado, **cuando** el gerente registra el rechazo sin motivo, **entonces** el sistema lo rechaza; con motivo, el entregable vuelve a "En trabajo", sus tareas terminadas pasan a "En curso" y el motivo queda en su historial.
 5. **Dado** un entregable aceptado, **cuando** el gerente intenta cambiar su tarea a otra columna, **entonces** el sistema lo impide y le indica que el entregable ya fue aceptado.
 6. **Dado** que solo se puede elegir como cliente a un interesado registrado del proyecto, **cuando** el gerente abre el formulario de decisión, **entonces** ve la lista de interesados activos con su nombre y su rol.
-7. **Dado** que todos los entregables están aceptados, **cuando** se registra la última aceptación, **entonces** el entregable "Entregables con aceptación del cliente" queda completo; si un entregable vuelve a trabajo, deja de estarlo.
+7. **Dado** un proyecto en Ejecución en el que todos los entregables están aceptados, **cuando** se registra la última aceptación, **entonces** el entregable "Entregables con aceptación del cliente" queda completo; si un entregable vuelve a trabajo, deja de estarlo.
 8. **Dado** el Superadmin o un gerente de otro proyecto, **cuando** intenta presentar o decidir un entregable, **entonces** el sistema lo impide; el Superadmin los ve en modo lectura.
 
 ---
@@ -110,12 +112,12 @@ Un entregable es un paquete de trabajo de la EDT o un elemento del backlog que t
 - Un miembro del equipo se da de baja con tareas abiertas: sus tareas siguen visibles con su nombre y se marcan como "sin responsable activo" hasta que el gerente las reasigne.
 - Dos personas mueven la misma tarjeta casi a la vez: prevalece la última escritura y ambas quedan en la auditoría con el valor anterior y el nuevo.
 - Una tarea sin vínculo con una actividad ni con un elemento del backlog: es válida, pero su costo real y su avance no entran en el valor ganado de ninguna actividad y el tablero lo indica.
-- Un entregable cuyas tareas se eliminan o se reabren después de presentarlo: vuelve a "En trabajo" y se anota el motivo en su historial.
+- Un entregable cuyas tareas se eliminan, se reabren o se añaden después de presentarlo: vuelve a "En trabajo" y se anota el motivo en su historial (FR-025).
 - Un entregable sin ninguna tarea: no aparece como entregable presentable; el tablero avisa de los paquetes de trabajo y elementos del backlog sin tareas.
 - Un proyecto de demostración que pasó por Ejecución antes de esta spec y tiene los cuatro entregables completados a mano: sus datos de demostración se completan sin duplicarse.
 - Un proyecto con 200 tareas: el tablero y las listas se muestran de forma fluida y sin que nada se pierda.
 - Un monto muy grande o unas horas fuera de rango: el sistema las rechaza con un mensaje claro junto al campo.
-- Un proyecto que pasa a Seguimiento y control: las tareas y los registros siguen editables; en Cierre quedan de solo lectura.
+- Un proyecto que pasa a Seguimiento y control: las tareas y los registros siguen editables, pero los cuatro entregables de Ejecución conservan su estado; en Cierre quedan de solo lectura.
 
 ## Requisitos *(obligatorio)*
 
@@ -127,8 +129,8 @@ Un entregable es un paquete de trabajo de la EDT o un elemento del backlog que t
 - **FR-004**: El sistema DEBE registrar la fecha real de inicio al pasar una tarea a "En curso" por primera vez y la fecha real de fin al pasar a "Hecha".
 - **FR-005**: El sistema DEBE permitir como responsable de una tarea solo a miembros activos del equipo de la spec 006. Las tareas de un miembro dado de baja DEBEN conservar su nombre y marcarse "sin responsable activo".
 - **FR-006**: El sistema DEBE avisar, sin bloquear, de las actividades y los elementos del backlog sin tareas y permitir crear la tarea desde el aviso, con el nombre y las fechas propuestos.
-- **FR-007**: El sistema DEBE impedir eliminar una tarea con horas o costos registrados, indicando qué hacer.
-- **FR-008**: El sistema DEBE permitir registrar, corregir y eliminar registros de trabajo por tarea, con fecha, miembro, horas, monto en dinero y nota opcional. Un registro DEBE tener horas o monto mayores que cero, ningún valor negativo, fecha que no sea futura y horas dentro de un rango razonable.
+- **FR-007**: El sistema DEBE impedir eliminar una tarea con horas o costos registrados o con incidentes asociados, indicando qué hacer.
+- **FR-008**: El sistema DEBE permitir registrar, corregir y eliminar registros de trabajo por tarea, con fecha, miembro, horas, monto en dinero y nota opcional. Un registro DEBE tener horas o monto mayores que cero, ningún valor negativo, fecha que no sea futura y horas de 0 a 24 por registro, en múltiplos de 0,25.
 - **FR-009**: El sistema DEBE calcular las horas y el costo real acumulados por tarea y por proyecto como la suma exacta de los registros, y recalcularlos al corregir o eliminar un registro.
 - **FR-010**: El sistema DEBE exponer a otras specs, mediante un servicio de lectura, el avance y el costo real por tarea y por actividad del cronograma, unidos por los ids estables de la spec 006, y el total del proyecto.
 - **FR-011**: El sistema DEBE permitir registrar incidentes con título, descripción, prioridad (baja, media, alta, crítica), responsable (miembro activo del equipo), fecha de reporte, tarea afectada opcional y estado ("Abierto", "En resolución", "Resuelto"). Para resolver, DEBE exigir un texto de resolución y registrar la fecha de resolución.
@@ -138,13 +140,14 @@ Un entregable es un paquete de trabajo de la EDT o un elemento del backlog que t
 - **FR-015**: El sistema DEBE permitir registrar la decisión del cliente sobre un entregable presentado: aceptado o rechazado, el interesado activo del proyecto que decidió, la fecha y, en un rechazo, un motivo obligatorio. Al presentarlo, DEBE mostrar sus criterios de calidad y de aceptación de la planificación.
 - **FR-016**: El sistema DEBE devolver un entregable rechazado a "En trabajo", pasar sus tareas "Hechas" a "En curso" con un avance máximo de 99 % conservando sus horas y costos, y conservar el historial de decisiones y motivos. Un entregable aceptado DEBE impedir mover sus tareas.
 - **FR-017**: El sistema DEBE completar y reabrir los entregables "Tareas con responsable y avance", "Registro de horas y costos reales", "Registro de incidentes" y "Entregables con aceptación del cliente" a partir de sus artefactos, mediante el contrato del motor de fases. Las cuatro claves (`task_board`, `actuals_log`, `issue_log` y `client_acceptance`) DEJAN de completarse a mano, y la tabla de entregables enlaza a cada artefacto.
-- **FR-018**: El sistema DEBE completar `task_board` con al menos una tarea, `actuals_log` con al menos un registro, `issue_log` cuando todos los incidentes estén resueltos y exista al menos uno o la declaración "Sin incidentes por ahora", y `client_acceptance` cuando exista al menos un entregable y todos estén aceptados. Cuando una condición deja de cumplirse, el entregable DEBE volver a pendiente.
+- **FR-018**: El sistema DEBE completar `task_board` con al menos una tarea, `actuals_log` con al menos un registro, `issue_log` cuando todos los incidentes estén resueltos y exista al menos uno o la declaración "Sin incidentes por ahora", y `client_acceptance` cuando exista al menos un entregable y todos estén aceptados. Cuando una condición deja de cumplirse, el entregable DEBE volver a pendiente. En Seguimiento y control, los cuatro entregables de Ejecución DEBEN conservar su estado aunque se sigan editando sus artefactos.
 - **FR-019**: El sistema DEBE ofrecer las secciones de Ejecución en la carpeta del proyecto: antes de Ejecución, con un mensaje de que se habilitan al llegar a esa fase; en Ejecución y en Seguimiento y control, editables; en Cierre, de solo lectura.
 - **FR-020**: Solo el gerente asignado al proyecto DEBE poder crear, editar, mover o eliminar tareas, registros, incidentes y decisiones. El Superadmin DEBE tener acceso de lectura. Un gerente de otro proyecto DEBE recibir una denegación sin ver datos. Cada acción DEBE validarse en el servidor con una Policy.
 - **FR-021**: El sistema DEBE guardar en la bitácora de auditoría cada creación, cambio, movimiento, eliminación, presentación y decisión, con quién, cuándo y los valores anterior y nuevo.
 - **FR-022**: Los datos de demostración DEBEN incluir tareas, registros de horas y costos, incidentes y entregables presentados, aceptados y rechazados para los proyectos que ya pasaron por Ejecución, y tareas y registros parciales para el que está en Ejecución. DEBEN poder aplicarse sobre bases ya sembradas sin duplicarse.
 - **FR-023**: El sistema DEBE reabrir, mediante una migración, los entregables de Ejecución que se hubieran completado a mano en proyectos que siguen en Ejecución, para que se completen desde sus artefactos, sin modificar los de proyectos que ya salieron de esa fase.
 - **FR-024**: Todas las vistas DEBEN cumplir WCAG 2.2 AA: contraste, foco visible, teclado, etiquetas en los controles, y ningún estado ni prioridad comunicado solo con color. Las vistas DEBEN ser responsive y estar en español.
+- **FR-025**: El sistema DEBE devolver un entregable presentado a "En trabajo", anotando el motivo en su historial, cuando se cambia el estado, se reabre, se añade o se elimina una de sus tareas, y DEBE impedir eliminar una tarea de un entregable aceptado.
 
 ### Entidades clave
 

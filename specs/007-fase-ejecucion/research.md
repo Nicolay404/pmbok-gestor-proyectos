@@ -54,6 +54,8 @@ Decisiones técnicas de la spec 007, con su motivo y las alternativas descartada
 
 El rechazo escribe el evento en el historial (con el id del evento fijado por el servicio) y luego devuelve cada tarea "Hecha" a "En curso" con avance 99, una escritura por tarea. Sin transacciones, repetir la acción tras un fallo no duplica el evento y termina de reabrir las tareas que quedaron "Hechas".
 
+Un cambio de estado, una reapertura, un alta o una eliminación de una tarea de un entregable presentado lo devuelve a "En trabajo" con un evento `returned` en el historial (FR-025); en un entregable aceptado, mover o eliminar sus tareas se rechaza con `DeliveryAccepted`. `TaskService` lo resuelve con `DeliveryService`, de modo que la regla vive en un solo lugar.
+
 **Motivo:** el plan está congelado en la Ejecución, así que el conjunto de elementos no cambia y derivar es suficiente; solo el estado de la entrega es dato nuevo. El historial va embebido porque se lee siempre junto al entregable y crece poco.
 
 **Alternativas descartadas:**
@@ -81,7 +83,7 @@ El rechazo escribe el evento en el historial (con el id del evento fijado por el
 | `issue_log` | no hay incidentes sin resolver y existe al menos uno o la declaración "sin incidentes" | 2 |
 | `client_acceptance` | existe al menos un entregable y todos están aceptados | 2 |
 
-En Seguimiento y control las ediciones siguen permitidas pero no cambian los entregables, porque los de Ejecución ya forman parte de una fase superada. Las cuatro claves se añaden a `managed_keys` de `config/deliverables.php`, dos en cada PR.
+En Seguimiento y control las ediciones siguen permitidas pero no cambian los entregables (FR-018), porque los de Ejecución ya forman parte de una fase superada. Las cuatro claves se añaden a `managed_keys` de `config/deliverables.php`, dos en cada PR.
 
 **Motivo:** reutiliza el contrato del motor sin cambiarlo (la 003 no se modifica) y deja la evidencia como un enlace a la sección correspondiente.
 
@@ -99,7 +101,7 @@ En Seguimiento y control las ediciones siguen permitidas pero no cambian los ent
 
 ## R9. Autorización y fases en que se edita
 
-**Decisión:** `ExecutionPolicy::manage(User, Project)` es verdadera si `ProjectPolicy::work` lo es (gerente asignado con el proyecto Activo) y la fase actual es Ejecución o Seguimiento y control. Ver usa `ProjectPolicy::view`. La vinculación de rutas rechaza con 404 un recurso de otro proyecto. Antes de Ejecución, la página explica que la sección se habilita en esa fase; en Cierre es de solo lectura.
+**Decisión:** `TaskPolicy::manage(User, Project)` es verdadera si `ProjectPolicy::work` lo es (gerente asignado con el proyecto Activo) y la fase actual es Ejecución o Seguimiento y control. Ver usa `ProjectPolicy::view`. Se autoriza como en la 006, con `Gate::authorize('manage', [Task::class, $project])`; la Policy se descubre sola por el nombre del modelo `Task`, así que no hace falta tocar `AppServiceProvider` (archivo compartido). La vinculación de rutas rechaza con 404 un recurso de otro proyecto. Antes de Ejecución, la página explica que la sección se habilita en esa fase; en Cierre es de solo lectura.
 
 **Motivo:** coincide con la clarificación del 2026-12-07 y con el patrón de `ProjectPlanPolicy`.
 

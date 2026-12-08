@@ -108,11 +108,11 @@ Guarda solo los entregables que ya se presentaron al menos una vez.
 | Campo | Tipo | Notas |
 |---|---|---|
 | `id` | string | Lo fija el servicio, para que repetir una acción no duplique el evento. |
-| `kind` | string | `presented`, `accepted` o `rejected`. |
+| `kind` | string | `presented`, `accepted`, `rejected` o `returned`. `returned` lo registra el sistema cuando un cambio en las tareas de un entregable presentado lo devuelve a trabajo (FR-025). |
 | `on` | fecha | Fecha del evento (la de la decisión, no la de registro). |
-| `by` | string | Id del usuario que lo registró. |
+| `by` | string | Id del usuario que lo registró (en `returned`, quien cambió la tarea). |
 | `stakeholder` | `{id, name}` o null | Interesado que decidió; nulo en `presented`. |
-| `reason` | string o null | Obligatorio en `rejected`, hasta 1000 caracteres. |
+| `reason` | string o null | Obligatorio en `rejected`, hasta 1000 caracteres; en `returned`, un texto automático con el cambio de la tarea. |
 
 **Índice:** `{project_id: 1, scope_item_id: 1}`, único.
 
@@ -124,9 +124,10 @@ stateDiagram-v2
   EnTrabajo --> Presentado: todas las tareas Hechas
   Presentado --> Aceptado: decisión favorable
   Presentado --> EnTrabajo: rechazo con motivo
+  Presentado --> EnTrabajo: cambio en sus tareas
 ```
 
-Un entregable aceptado impide mover sus tareas. Un rechazo devuelve las tareas "Hechas" a "En curso" con avance 99.
+Un entregable aceptado impide mover o eliminar sus tareas. Un rechazo devuelve las tareas "Hechas" a "En curso" con avance 99.
 
 ### Máquina de estados de una tarea
 
