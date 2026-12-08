@@ -93,4 +93,20 @@ trait CleansMongoCollections
             $database->selectCollection($collection)->deleteMany([]);
         }
     }
+
+    /**
+     * Limpia las colecciones de las specs 002 a 008 (cortes EVM, solicitudes de cambio, declaraciones y lecciones).
+     */
+    protected function cleanSpec008Collections(): void
+    {
+        $this->cleanSpec007Collections();
+
+        /** @var Connection $connection */
+        $connection = DB::connection('mongodb');
+        $database = $connection->getDatabase();
+
+        foreach (['evm_snapshots', 'change_requests', 'change_declarations', 'lessons_learned'] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    }
 }

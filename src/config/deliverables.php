@@ -25,5 +25,8 @@ return [
         'actuals_log' => ['artifact' => 'los registros de trabajo de la ejecución', 'route' => 'worklogs.index', 'link' => 'Ir a los registros'],
         'issue_log' => ['artifact' => 'el registro de incidentes de la ejecución', 'route' => 'incidents.index', 'link' => 'Ir a los incidentes'],
         'client_acceptance' => ['artifact' => 'los entregables de la ejecución', 'route' => 'deliveries.index', 'link' => 'Ir a los entregables'],
+        'earned_value_report' => ['artifact' => 'el informe de valor ganado', 'route' => 'evm.index', 'link' => 'Ir a valor ganado'],
+        'change_log' => ['artifact' => 'el registro de solicitudes de cambio', 'route' => 'changes.index', 'link' => 'Ir a cambios'],
+        'risk_followup' => ['artifact' => 'el seguimiento de riesgos y lecciones', 'route' => 'risk-tracking.index', 'link' => 'Ir a seguimiento'],
     ],
 ];
