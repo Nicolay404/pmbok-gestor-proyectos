@@ -142,7 +142,7 @@
 
 ### Tests de la historia 2
 
-- [ ] T028 [P] [US2] Test de feature de registros de trabajo:
+- [X] T028 [P] [US2] Test de feature de registros de trabajo:
   - crear, corregir y eliminar recalcula las horas y el costo real de la tarea y del proyecto con suma exacta;
   - `WorkLog.hours` y `WorkLog.amount_cents` sin valor (ambos 0), negativos o fuera de rango se rechazan junto al campo;
   - un registro solo de costo (horas 0, monto mayor que 0) es válido y el monto 0 con horas se acepta;
@@ -153,7 +153,7 @@
   - Superadmin 403, gerente ajeno 403 o 404, tope `limits.work_logs`.
 
   Archivo: `src/tests/Feature/Execution/WorkLogTest.php`
-- [ ] T029 [P] [US2] Test de `ExecutionProgress::forProject()` con casos numéricos conocidos:
+- [X] T029 [P] [US2] Test de `ExecutionProgress::forProject()` con casos numéricos conocidos:
   - horas y costo por tarea, por actividad, por elemento de backlog y total;
   - avance de actividad como promedio simple de sus tareas, 0 sin tareas;
   - las tareas sin vínculo en `unlinked` y fuera de las actividades;
@@ -164,12 +164,12 @@
 
 ### Implementación de la historia 2
 
-- [ ] T030 [US2] Crear `app/Services/WorkLogService.php` con `forProject()`, `create()`, `update()` y `delete()`: convierte el monto con `CharterData::budgetToCents()` salvo vacío o cero, valida `WorkLog.hours`, `WorkLog.worked_on`, `WorkLog.member` y `WorkLog.task_id` (según [data-model.md](data-model.md)), respeta `limits.work_logs`, audita y llama a la sincronización
-- [ ] T031 [P] [US2] Crear `StoreWorkLogRequest` con los campos de [data-model.md](data-model.md) (`WorkLog.note` 500, `WorkLog.hours` y `WorkLog.amount_cents`) y la autorización con `TaskPolicy::manage`
-- [ ] T032 [US2] Crear `app/Services/ExecutionProgress.php` con `forProject()` según [contracts/ejecucion-y-motor.md](contracts/ejecucion-y-motor.md)
-- [ ] T033 [US2] Crear `WorkLogController` y añadir las rutas `worklogs.index`, `worklogs.store`, `worklogs.update` y `worklogs.destroy` y el `Route::bind('log', ...)` en `src/routes/web.php`
-- [ ] T034 [US2] Crear la vista `resources/views/projects/execution/work-logs.blade.php` y `partials/work-log-dialog.blade.php`: registros con filtro por tarea, horas y costo por tarea y total, un solo diálogo por query (`?registro=`), montos con 2 decimales
-- [ ] T035 [US2] Mostrar en el resumen de Ejecución (`show.blade.php`) los totales de horas, costo real y avance de `ExecutionProgress`, y el estado de los cuatro entregables con su enlace
+- [X] T030 [US2] Crear `app/Services/WorkLogService.php` con `forProject()`, `create()`, `update()` y `delete()`: convierte el monto con `CharterData::budgetToCents()` salvo vacío o cero, valida `WorkLog.hours`, `WorkLog.worked_on`, `WorkLog.member` y `WorkLog.task_id` (según [data-model.md](data-model.md)), respeta `limits.work_logs`, audita y llama a la sincronización
+- [X] T031 [P] [US2] Crear `StoreWorkLogRequest` con los campos de [data-model.md](data-model.md) (`WorkLog.note` 500, `WorkLog.hours` y `WorkLog.amount_cents`) y la autorización con `TaskPolicy::manage`
+- [X] T032 [US2] Crear `app/Services/ExecutionProgress.php` con `forProject()` según [contracts/ejecucion-y-motor.md](contracts/ejecucion-y-motor.md)
+- [X] T033 [US2] Crear `WorkLogController` y añadir las rutas `worklogs.index`, `worklogs.store`, `worklogs.update` y `worklogs.destroy` y el `Route::bind('log', ...)` en `src/routes/web.php`
+- [X] T034 [US2] Crear la vista `resources/views/projects/execution/work-logs.blade.php` y `partials/work-log-dialog.blade.php`: registros con filtro por tarea, horas y costo por tarea y total, un solo diálogo por query (`?registro=`), montos con 2 decimales
+- [X] T035 [US2] Mostrar en el resumen de Ejecución (`show.blade.php`) los totales de horas, costo real y avance de `ExecutionProgress`, y el estado de los cuatro entregables con su enlace
 
 **Punto de control**: los totales coinciden con la suma de los registros, incluido tras corregir y eliminar.
 

@@ -34,6 +34,7 @@ use App\Http\Controllers\StatusController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WorkLogController;
 use App\Models\Communication;
 use App\Models\Project;
 use App\Models\QualityCriterion;
@@ -235,4 +236,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::put('/proyectos/{project}/ejecucion/tareas/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::patch('/proyectos/{project}/ejecucion/tareas/{task}/estado', [TaskController::class, 'move'])->name('tasks.move');
     Route::delete('/proyectos/{project}/ejecucion/tareas/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
+    Route::get('/proyectos/{project}/ejecucion/registros', [WorkLogController::class, 'index'])->name('worklogs.index');
+    Route::post('/proyectos/{project}/ejecucion/tareas/{task}/registros', [WorkLogController::class, 'store'])->name('worklogs.store');
+    Route::put('/proyectos/{project}/ejecucion/registros/{log}', [WorkLogController::class, 'update'])->name('worklogs.update');
+    Route::delete('/proyectos/{project}/ejecucion/registros/{log}', [WorkLogController::class, 'destroy'])->name('worklogs.destroy');
 });

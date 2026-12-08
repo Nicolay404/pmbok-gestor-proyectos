@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\ExecutionProgress;
 use App\Models\User;
+use App\Services\ExecutionProgress;
 use Tests\Concerns\CleansMongoCollections;
 
 uses(CleansMongoCollections::class);
@@ -64,4 +64,12 @@ it('no mezcla tareas ni registros de otro proyecto', function (): void {
     createWorkLogFor($foreign, ['hours' => 5.0, 'amount_cents' => 100]);
 
     expect(app(ExecutionProgress::class)->forProject($this->project)['totals']['tasks_count'])->toBe(0);
+});
+
+it('muestra los totales de avance, horas y costo real en el resumen de Ejecución', function (): void {
+    $task = createTaskFor($this->project, ['progress' => 50, 'status' => 'in_progress']);
+    createWorkLogFor($task, ['hours' => 3.0, 'amount_cents' => 12345]);
+
+    $this->actingAs($this->manager)->get(route('execution.show', $this->project))
+        ->assertOk()->assertSee('50,0 %')->assertSee('3,00')->assertSee('US$ 123,45');
 });

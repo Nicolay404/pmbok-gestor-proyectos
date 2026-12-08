@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @php
+    use App\Data\CharterData;
+
     $statusSetting = $statuses[$project->status->value];
     $links = ['task_board' => 'tasks.index', 'actuals_log' => 'worklogs.index', 'issue_log' => 'incidents.index', 'client_acceptance' => 'deliveries.index'];
 @endphp
@@ -24,6 +26,28 @@
                 <p>La ejecución se habilita al llegar a Ejecución. Fase actual: <strong>{{ $project->current_phase->label() }}</strong>.</p>
             </div>
         @endif
+
+        <section aria-labelledby="avance-titulo" class="rounded-tarjeta border border-borde bg-superficie p-5 sm:p-6">
+            <h2 id="avance-titulo" class="text-xl font-bold text-texto">Avance y costo real</h2>
+            <dl class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-tarjeta border border-borde bg-fondo/50 p-4">
+                    <dt class="text-sm text-texto-secundario">Avance promedio</dt>
+                    <dd class="mt-1 font-mono text-2xl font-bold text-texto">{{ number_format($totals['progress'], 1, ',', '.') }} %</dd>
+                </div>
+                <div class="rounded-tarjeta border border-borde bg-fondo/50 p-4">
+                    <dt class="text-sm text-texto-secundario">Tareas</dt>
+                    <dd class="mt-1 font-mono text-2xl font-bold text-texto">{{ $totals['tasks_count'] }}</dd>
+                </div>
+                <div class="rounded-tarjeta border border-borde bg-fondo/50 p-4">
+                    <dt class="text-sm text-texto-secundario">Horas registradas</dt>
+                    <dd class="mt-1 font-mono text-2xl font-bold text-texto">{{ number_format($totals['hours'], 2, ',', '.') }}</dd>
+                </div>
+                <div class="rounded-tarjeta border border-borde bg-fondo/50 p-4">
+                    <dt class="text-sm text-texto-secundario">Costo real</dt>
+                    <dd class="mt-1 font-mono text-2xl font-bold text-texto">{{ CharterData::formatBudget($totals['actual_cost_cents']) }}</dd>
+                </div>
+            </dl>
+        </section>
 
         <section aria-labelledby="ejecucion-titulo" class="rounded-tarjeta border border-borde bg-superficie p-5 sm:p-6">
             <h2 id="ejecucion-titulo" class="text-xl font-bold text-texto">Entregables de la fase de Ejecución</h2>
