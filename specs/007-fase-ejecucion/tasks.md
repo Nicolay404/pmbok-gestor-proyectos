@@ -197,11 +197,11 @@
 
 ## Fase 6: Cierre del PR 1
 
-- [ ] T044 [P] Anotar las claves gestionadas por la 007 en `specs/003-portafolio-fases/contracts/motor-fases.md` y poner la fila 007 de `docs/equipo/responsables.md` en "En implementación"
-- [ ] T045 [P] Revisar la accesibilidad de las vistas del PR 1 en `src/resources/views/projects/execution/` (tablero con teclado, estados con texto e icono, diálogo único) y los hallazgos típicos de SonarCloud (ids únicos en bucles, sin `tabindex`, sin `autofocus`, sin `role="status"` donde `output` sirva)
-- [ ] T046 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `TaskService`, `WorkLogService`, `ExecutionProgress`, `ExecutionDeliverableSync`, `TaskPolicy`, `TaskRules` y `KanbanBoard`
+- [X] T044 [P] Anotar las claves gestionadas por la 007 en `specs/003-portafolio-fases/contracts/motor-fases.md` y poner la fila 007 de `docs/equipo/responsables.md` en "En implementación"
+- [X] T045 [P] Revisar la accesibilidad de las vistas del PR 1 en `src/resources/views/projects/execution/` (tablero con teclado, estados con texto e icono, diálogo único) y los hallazgos típicos de SonarCloud (ids únicos en bucles, sin `tabindex`, sin `autofocus`, sin `role="status"` donde `output` sirva)
+- [X] T046 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`. Corregir hasta tener todo en verde y cobertura de al menos 80 % en `TaskService`, `WorkLogService`, `ExecutionProgress`, `ExecutionDeliverableSync`, `TaskPolicy`, `TaskRules` y `KanbanBoard`
 - [ ] T047 Recorrer los escenarios 1 a 8 de `specs/007-fase-ejecucion/quickstart.md` y la prueba "Base ya sembrada" sobre una base recién sembrada y sobre una ya sembrada
-- [ ] T048 Anotar en `specs/007-fase-ejecucion/plan.md` las desviaciones del PR 1
+- [X] T048 Anotar en `specs/007-fase-ejecucion/plan.md` las desviaciones del PR 1
 - [ ] T049 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 1 avisando de los archivos compartidos (`routes/web.php`, `project-nav`, `config/deliverables.php`) y de la 003 que se toca. Si supera unos 70 archivos, avisarlo en la descripción
 
 ---
