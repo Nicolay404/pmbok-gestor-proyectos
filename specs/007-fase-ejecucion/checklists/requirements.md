@@ -13,7 +13,7 @@
 
 ## Completitud de los requisitos
 
-- [x] No quedan marcas `[NEEDS CLARIFICATION]`
+- [x] No quedan marcas de aclaración pendientes
 - [x] Los requisitos son comprobables y no ambiguos
 - [x] Los criterios de éxito son medibles
 - [x] Los criterios de éxito no dependen de la tecnología
