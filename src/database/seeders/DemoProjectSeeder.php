@@ -130,6 +130,12 @@ class DemoProjectSeeder extends Seeder
                 $project = $project->fresh() ?? $project;
             }
 
+            if ($phase === Phase::Closing && $passes) {
+                // Spec 009: el informe final, la consolidación de lecciones y la aceptación se completan desde sus artefactos.
+                ClosingDemoSeeder::closeFor($project, $manager);
+                $project = $project->fresh() ?? $project;
+            }
+
             if (! $passes) {
                 // Fase actual: deja el primer obligatorio completo para que la demo muestre avance parcial.
                 $first = $this->firstManual($project);

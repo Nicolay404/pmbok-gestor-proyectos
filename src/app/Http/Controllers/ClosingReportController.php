@@ -8,6 +8,7 @@ use App\Http\Requests\StoreClosingReportRequest;
 use App\Models\Project;
 use App\Models\ProjectStatusSetting;
 use App\Services\Closing\ClosingReportBuilder;
+use App\Services\ClosingDeliverableSync;
 use App\Services\ClosingReportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,7 @@ class ClosingReportController extends Controller
     public function __construct(
         private readonly ClosingReportService $reports,
         private readonly ClosingReportBuilder $builder,
+        private readonly ClosingDeliverableSync $sync,
     ) {}
 
     public function index(Project $project): View
@@ -63,6 +65,7 @@ class ClosingReportController extends Controller
 
         return $this->attempt($request, $project, 'closing.report', function ($actor) use ($request, $project): string {
             $report = $this->reports->save($project, (string) $request->input('conclusion'), $actor);
+            $this->sync->sync($project, $actor);
 
             return 'Informe final guardado como versión '.$report->version.'.';
         });

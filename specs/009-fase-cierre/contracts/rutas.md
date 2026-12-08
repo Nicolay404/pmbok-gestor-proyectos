@@ -9,7 +9,8 @@ Todas bajo `auth`, con `{project}` acotado al proyecto (404 si no existe o no se
 | POST | `/proyectos/{project}/cierre/informe` | `closing.report.store` | Escribir. Guarda una versión. |
 | GET | `/proyectos/{project}/cierre/informe/{version}` | `closing.report.show` | Ver. |
 | GET | `/proyectos/{project}/cierre/lecciones` | `closing.lessons` | Ver. Lecciones agrupadas. |
+| POST | `/proyectos/{project}/cierre/lecciones` | `closing.lessons.store` | Escribir. Registra una lección durante el cierre. |
 | POST | `/proyectos/{project}/cierre/lecciones/consolidacion` | `closing.lessons.confirm` | Escribir. |
 | GET | `/lecciones` | `lessons.library` | Cualquier usuario activo. Filtros por dominio, categoría y texto. |
 
-La aprobación del cierre usa la ruta existente `phases.approve`.
+La aprobación del cierre usa la ruta existente `phases.approve`. Las acciones de escritura fuera de la fase de Cierre, o con el proyecto no Activo, responden 403.

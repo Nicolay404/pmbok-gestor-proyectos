@@ -72,13 +72,13 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 **Goal**: cerrar el proyecto con aval de un interesado y dejarlo archivado; todo auditado y aislado.
 **Independent Test**: aprobación completa pasa a Cerrado; con condiciones incumplidas se impide; rechazo conserva la fase.
 
-- [ ] T023 [US4] Pruebas de `ClosingDeliverableSync` (completa y reabre los tres entregables, idempotente, no actúa fuera de Cierre, reabre por cambio pendiente nuevo, por entrega rechazada y por lección nueva tras confirmar) en `tests/Unit/Closing/ClosingDeliverableSyncTest.php`
-- [ ] T024 [US4] Implementar `ClosingDeliverableSync` en `app/Services/ClosingDeliverableSync.php` y llamarlo desde `ClosingReportService`, `LessonConsolidationService` y las páginas de cierre
-- [ ] T025 [US4] Pruebas de aprobación del Cierre (aprobar con todo cumplido pasa a `Closed`, bloqueo por entregas o cambios pendientes, sin informe, sin consolidación, rechazo conserva Cierre y se puede reintentar, aprobación concurrente, auditoría) en `tests/Feature/Closing/ClosingApprovalTest.php`
-- [ ] T026 [US4] Cambio mínimo en `app/Services/PhaseApprovalService.php`: sincronizar los entregables de Cierre antes de registrar una aprobación favorable con el proyecto en Cierre; mostrar el diálogo de aprobación en `closing/index.blade.php` reutilizando `projects.partials.approval-dialog`
-- [ ] T027 [US6] Pruebas de aislamiento y auditoría de toda la fase (404 en cruces, 403 de escritura del Superadmin, `closing_report.created`, `lesson_consolidation.confirmed`) en `tests/Feature/Closing/ClosingSecurityTest.php`
-- [ ] T028 [US4] Aviso visible de proyecto archivado en solo lectura en el layout del proyecto Cerrado (`resources/views/components/project-folder.blade.php` o la vista de fase) con prueba en `tests/Feature/Closing/ArchivedBannerTest.php`
-- [ ] T029 Migración y pruebas de la reapertura de entregables (T003) en `tests/Feature/Closing/ClosingMigrationTest.php`
+- [X] T023 [US4] Pruebas de `ClosingDeliverableSync` (completa y reabre los tres entregables, idempotente, no actúa fuera de Cierre, reabre por cambio pendiente nuevo, por entrega rechazada y por lección nueva tras confirmar) en `tests/Unit/Closing/ClosingDeliverableSyncTest.php`
+- [X] T024 [US4] Implementar `ClosingDeliverableSync` en `app/Services/ClosingDeliverableSync.php` y llamarlo desde `ClosingReportService`, `LessonConsolidationService` y las páginas de cierre
+- [X] T025 [US4] Pruebas de aprobación del Cierre (aprobar con todo cumplido pasa a `Closed`, bloqueo por entregas o cambios pendientes, sin informe, sin consolidación, rechazo conserva Cierre y se puede reintentar, aprobación concurrente, auditoría) en `tests/Feature/Closing/ClosingApprovalTest.php`
+- [X] T026 [US4] Cambio mínimo en `app/Services/PhaseApprovalService.php`: sincronizar los entregables de Cierre antes de registrar una aprobación favorable con el proyecto en Cierre; mostrar el diálogo de aprobación en `closing/index.blade.php` reutilizando `projects.partials.approval-dialog`
+- [X] T027 [US6] Pruebas de aislamiento y auditoría de toda la fase (404 en cruces, 403 de escritura del Superadmin, `closing_report.created`, `lesson_consolidation.confirmed`) en `tests/Feature/Closing/ClosingSecurityTest.php`
+- [X] T028 [US4] Aviso visible de proyecto archivado en solo lectura en el layout del proyecto Cerrado (`resources/views/components/project-folder.blade.php` o la vista de fase) con prueba en `tests/Feature/Closing/ArchivedBannerTest.php`
+- [X] T029 Migración y pruebas de la reapertura de entregables (T003) en `tests/Feature/Closing/ClosingMigrationTest.php`
 - [ ] T030 PR 1: ejecutar `composer test`, `composer lint`, `composer analyse` y `python scripts/spec.py pre-pr`; marcar tareas, actualizar `plan.md` con desviaciones
 
 ---

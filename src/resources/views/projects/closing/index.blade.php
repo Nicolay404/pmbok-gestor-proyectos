@@ -28,6 +28,25 @@
                 <x-icon :name="$conditions['can_close'] ? 'check-circle' : 'alert-triangle'" size="size-4" />
                 {{ $conditions['can_close'] ? 'Las condiciones de cierre se cumplen' : 'No se puede aprobar el cierre todavía' }}
             </p>
+
+            @if($missing !== [])
+                <div class="mt-4 text-sm text-texto">
+                    <p class="font-semibold">Entregables obligatorios de la fase que faltan:</p>
+                    <ul class="mt-1 list-disc space-y-0.5 pl-5">
+                        @foreach($missing as $item)
+                            <li>{{ $item['name'] }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @if($canManage)
+                <button type="button" data-open-dialog="dlg-approval"
+                        class="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primario px-5 text-sm font-semibold text-white transition hover:bg-primario-hover">
+                    <x-icon name="check-circle" size="size-4" />
+                    <span>Registrar aprobación del cierre</span>
+                </button>
+            @endif
         </section>
 
         <section aria-labelledby="entregables-titulo" class="rounded-tarjeta border border-borde bg-superficie p-5 sm:p-6">
@@ -108,4 +127,8 @@
             @endif
         </section>
     </div>
+
+    @if($canManage)
+        @include('projects.partials.approval-dialog', ['project' => $project, 'activeStakeholders' => $activeStakeholders])
+    @endif
 @endsection

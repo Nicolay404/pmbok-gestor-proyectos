@@ -20,9 +20,9 @@
 | Dimensión | Planificado | Real | Estado |
 |---|---|---|---|
 | Alcance | Entregables del plan (`DeliveryService::items()`) | Entregables aceptados, con rechazos del historial | Verde si todos aceptados, Rojo si no |
-| Cronograma | Fin de la línea base de cronograma vigente | Mayor `actual_end` de las tareas (o `null`) | SPI final de `EarnedValueService` |
+| Cronograma | Fin de la línea base de cronograma vigente | Mayor `actual_end` de las tareas (o `null`) | Razón duración planificada / duración real, con los umbrales de `config/monitoring.php` |
 | Costo | BAC de la línea base de costo vigente | AC final y EAC | CPI final de `EarnedValueService` |
-| Calidad | Criterios de calidad definidos | Criterios de entregables aceptados e incidentes resueltos frente a abiertos | Verde sin incidentes abiertos, Ámbar con abiertos, "Sin datos" sin criterios |
+| Calidad | Criterios de calidad definidos | Incidentes resueltos frente a abiertos | Verde sin incidentes abiertos, Ámbar con abiertos, "Sin datos" sin criterios |
 
 Los umbrales son los ya centralizados en `config/monitoring.php`. Un valor no calculable es "Sin datos".
 

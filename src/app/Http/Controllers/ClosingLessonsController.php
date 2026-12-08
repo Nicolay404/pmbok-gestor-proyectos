@@ -11,6 +11,7 @@ use App\Http\Controllers\Concerns\HandlesPlanningActions;
 use App\Http\Requests\StoreLessonLearnedRequest;
 use App\Models\Project;
 use App\Models\ProjectStatusSetting;
+use App\Services\ClosingDeliverableSync;
 use App\Services\LessonConsolidationService;
 use App\Services\LessonLearnedService;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +30,7 @@ class ClosingLessonsController extends Controller
     public function __construct(
         private readonly LessonConsolidationService $consolidation,
         private readonly LessonLearnedService $lessons,
+        private readonly ClosingDeliverableSync $sync,
     ) {}
 
     public function index(Project $project): View
@@ -59,6 +61,8 @@ class ClosingLessonsController extends Controller
                 abort(403, $exception->getMessage());
             }
 
+            $this->sync->sync($project, $actor);
+
             return 'Lección aprendida registrada.';
         });
     }
@@ -69,6 +73,7 @@ class ClosingLessonsController extends Controller
 
         return $this->attempt($request, $project, 'closing.lessons', function ($actor) use ($project): string {
             $consolidation = $this->consolidation->confirm($project, $actor);
+            $this->sync->sync($project, $actor);
 
             return 'Consolidación confirmada con '.$consolidation->lessons_count.' lección(es).';
         });

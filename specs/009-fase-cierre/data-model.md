@@ -12,7 +12,7 @@ Todas las colecciones llevan `project_id` (referencia) y marcas de tiempo.
 | `created_by` | string | Usuario. |
 | `report_date` | date | Fecha del informe. |
 
-`figures`: `scope {planned, accepted, rejected_events, status}`, `schedule {planned_end, actual_end, variance_days, spi, status}`, `cost {bac_cents, ac_cents, eac_cents, cpi, status}`, `quality {criteria, accepted_deliveries, incidents_open, incidents_resolved, status}`, `evm {pv_cents, ev_cents, cv_cents, sv_cents, etc_cents, vac_cents}`, `baseline_versions {scope, schedule, cost}`.
+`figures`: `scope {planned, accepted, rejected_events, status}`, `schedule {planned_start, planned_end, actual_end, planned_days, actual_days, variance_days, status}`, `cost {bac_cents, ac_cents, eac_cents, cpi, status}`, `quality {criteria, incidents_open, incidents_resolved, status}`, `evm {pv_cents, ev_cents, cv_cents, sv_cents, etc_cents, vac_cents}`, `baseline_versions {scope, schedule, cost}`.
 
 **Índices**: único `(project_id, version)`.
 

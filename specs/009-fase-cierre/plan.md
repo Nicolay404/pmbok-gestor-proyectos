@@ -97,3 +97,12 @@ tests/Feature/Closing/, tests/Unit/Closing/
 
 - **PR 1**: condiciones de cierre, informe final, consolidación, sincronización de entregables, aprobación del cierre y estado Cerrado en la interfaz (historias 1 a 4 y 6).
 - **PR 2**: biblioteca de lecciones, barrido de solo lectura sobre todas las rutas de escritura, datos de demostración y documentación (historia 5 y cierre de la spec).
+
+## Desviaciones del PR 1
+
+- **Cronograma del informe**: en vez del SPI final (que siempre vale 1 con el trabajo terminado), el estado compara la duración planificada con la real (fin real de las tareas menos inicio) y se evalúa con los umbrales de la spec 008. Ver `research.md`, R4.
+- **Calidad del informe**: se informan criterios definidos, incidentes resueltos y abiertos; sin criterios es "Sin datos", con incidentes abiertos es Ámbar.
+- **Lecciones en el cierre**: ruta propia `closing.lessons.store` para volver a la pantalla de cierre, en lugar de reutilizar `lessons.store`.
+- **Guardado del informe**: formulario en línea en vez de diálogo.
+- **Aprobación**: `PhaseApprovalService` sincroniza los entregables de Cierre antes de decidir y acepta la versión enviada solo si era la leída al empezar la petición; la verificación (`closing.index`) también sincroniza al abrirse.
+- **Aviso de archivo**: va dentro de `x-project-nav`, así aparece en todas las pantallas del proyecto cerrado.
