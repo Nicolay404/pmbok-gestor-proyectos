@@ -32,4 +32,4 @@
 ## Notas
 
 - Decisiones del usuario (sesión 2026-12-07): costo real como monto por registro, cliente como interesado registrado, una spec con dos PR.
-- Supuestos que conviene confirmar en `clarify`: fases en las que se edita (Ejecución y Seguimiento y control), regla de completitud de `issue_log` con la declaración "Sin incidentes por ahora", y que un entregable solo existe si tiene tareas.
+- Sesión de `clarify` (2026-12-07): se confirmaron las fases en las que se edita, la regla de completitud de `issue_log`, el efecto del rechazo en las tareas y qué cuenta como entregable. No quedan supuestos abiertos.

@@ -15,6 +15,10 @@
 - Q: ¿Cómo se calcula el costo real (AC) de una tarea? → A: Cada registro de trabajo lleva sus horas y un monto en dinero que escribe quien lo registra. El costo real es la suma de los montos. No hay tarifa por hora ni cambios en el equipo de la spec 006.
 - Q: ¿Quién es "el cliente" que acepta o rechaza un entregable? → A: Un interesado registrado del proyecto (spec 004). El gerente registra la decisión eligiendo qué interesado la tomó, como en las aprobaciones de paso. No hay un rol de usuario nuevo.
 - Q: ¿Cómo se entrega una spec de este tamaño? → A: Una sola spec con dos entregas: la primera (P1) cubre el tablero Kanban y el registro de horas y costos reales; la segunda (P2) cubre los incidentes y la aceptación del cliente (constitución VIII).
+- Q: ¿En qué fases se pueden crear y editar tareas, registros, incidentes y decisiones? → A: En Ejecución y en Seguimiento y control, con el proyecto Activo, porque el trabajo continúa mientras se mide. En Cierre quedan de solo lectura.
+- Q: ¿Cuándo se considera completo el entregable "Registro de incidentes"? → A: Cuando todos los incidentes están resueltos y hay al menos uno o el gerente usó "Sin incidentes por ahora", que deja de valer al registrar un incidente nuevo.
+- Q: ¿Qué pasa con las tareas de un entregable rechazado? → A: Las tareas "Hechas" vuelven a "En curso" con un avance máximo de 99 %, conservando horas y costos, y el avance se refleja en el valor ganado.
+- Q: ¿Qué cuenta como entregable para la aceptación del cliente? → A: Los paquetes de trabajo y los elementos del backlog que tienen al menos una tarea. Lo que aún no tiene tareas solo genera un aviso, sin bloquear la fase.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -168,7 +172,7 @@ Un entregable es un paquete de trabajo de la EDT o un elemento del backlog que t
 
 - **Dependencia de la spec 006:** las tareas leen las actividades, los elementos de alcance y del backlog con su `id` estable, el equipo activo (`TeamService`) y los criterios de calidad (`QualityService`). La spec 007 no escribe en el plan ni en las líneas base: si el trabajo real exige un cambio de alcance, cronograma o costo, se tramita con la spec 008.
 - **Dependencia de la spec 004:** el "cliente" es un interesado registrado del proyecto; el gerente registra su decisión, como en las aprobaciones de paso. No se crean usuarios nuevos ni se cambia el modelo de roles.
-- **Fases en las que se edita:** las tareas, los registros, los incidentes y las decisiones se editan en Ejecución y en Seguimiento y control (el trabajo continúa mientras se mide), siempre con el proyecto Activo; en Cierre quedan de solo lectura. Es una decisión propuesta que se confirma en la fase de aclaración.
+- **Fases en las que se edita:** las tareas, los registros, los incidentes y las decisiones se editan en Ejecución y en Seguimiento y control (el trabajo continúa mientras se mide), siempre con el proyecto Activo; en Cierre quedan de solo lectura.
 - **Costo real:** se escribe en dinero en cada registro. Las horas son un dato propio del registro y no generan costo por sí solas. No hay tarifas por hora.
 - **Vínculo de las tareas:** el vínculo con una actividad o con un elemento del backlog es opcional, igual que el de las actividades con el alcance en la spec 006. Sin vínculo, la tarea no alimenta el valor ganado de ninguna actividad.
 - **Las tareas de un entregable** son las vinculadas directamente a su elemento del backlog o, en un paquete de trabajo, a las actividades que lo tienen como alcance.
