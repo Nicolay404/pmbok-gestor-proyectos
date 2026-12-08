@@ -315,7 +315,7 @@ class DeliveryService
      */
     private function nextEventId(string $scopeItemId, string $kind, ?DeliveryItem $document, string $content = ''): string
     {
-        return md5($scopeItemId.'|'.$kind.'|'.($document !== null ? count($document->history) : 0).'|'.$content);
+        return substr(hash('sha256', $scopeItemId.'|'.$kind.'|'.($document !== null ? count($document->history) : 0).'|'.$content), 0, 32);
     }
 
     /**
