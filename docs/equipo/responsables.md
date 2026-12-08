@@ -13,7 +13,7 @@ Reparto propuesto en [ADR-002 D7](../decisions/ADR-002-decisiones-iniciales.md) 
 | 004 | `004-fase-inicio` | 1 | 003 | mpguallo | Nicolay | Integrada | #15, #16 |
 | 005 | `005-cmi-basico` | 1 | 004 | rafapalacios5 | mpguallo | En revisión | |
 | 006 | `006-fase-planificacion` | 2 | 004 | mpguallo | Nicolay | Integrada | #19, #21, #22 |
-| 007 | `007-fase-ejecucion` | 2 | 006 | mpguallo | Nicolay | En revisión | #24, #25 |
+| 007 | `007-fase-ejecucion` | 2 | 006 | mpguallo | Nicolay | En revisión | #24, #25, #26 |
 | 008 | `008-seguimiento-control` | 3 | 007 | rafapalacios5 | mpguallo | Pendiente | |
 | 009 | `009-fase-cierre` | 3 | 008 | mpguallo | Nicolay | Pendiente | |
 | 010 | `010-cmi-completo` | 4 | 005, 008 | rafapalacios5 | mpguallo | Pendiente | |
