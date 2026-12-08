@@ -18,7 +18,7 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property string $id
  * @property string $scope_item_id
  * @property DeliveryStatus $status
- * @property list<array{id: string, kind: string, on: Carbon|string, by: string|null, stakeholder: array{id: string, name: string}|null, reason: string|null}> $history
+ * @property list<array{id: string, kind: string, on: string, by: string|null, stakeholder: array{id: string, name: string}|null, reason: string|null}> $history
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

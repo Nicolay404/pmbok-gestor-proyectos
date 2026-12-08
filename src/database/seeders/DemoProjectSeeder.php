@@ -117,6 +117,7 @@ class DemoProjectSeeder extends Seeder
                 // Spec 007: el tablero, los registros de horas y costos y los incidentes se completan desde sus artefactos.
                 ExecutionDemoSeeder::tasksFor($project, $passes);
                 ExecutionDemoSeeder::incidentsFor($project, $passes);
+                ExecutionDemoSeeder::deliveriesFor($project, $passes);
                 app(ExecutionDeliverableSync::class)->sync($project, $manager);
                 $project = $project->fresh() ?? $project;
             }

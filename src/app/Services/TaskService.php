@@ -27,6 +27,7 @@ class TaskService
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly DeliveryService $deliveries,
         private readonly ExecutionDeliverableSync $sync,
         private readonly PlanningService $planning,
         private readonly TeamService $team,
@@ -88,7 +89,11 @@ class TaskService
             throw new ExecutionLimitReached('Se alcanzó el máximo de tareas del proyecto.');
         }
 
-        $task = Task::query()->create($this->attributes($project, $data) + [
+        $attributes = $this->attributes($project, $data);
+        $deliveryId = $this->deliveries->scopeItemFor($project, $attributes['activity_id'], $attributes['backlog_item_id']);
+        $this->deliveries->assertEditable($project, $deliveryId, 'Ese entregable ya fue aceptado por el cliente: no se pueden añadir tareas.');
+
+        $task = Task::query()->create($attributes + [
             'project_id' => $project->getProjectId(),
             'status' => TaskStatus::Todo->value,
             'progress' => 0,
@@ -98,6 +103,7 @@ class TaskService
             'updated_by' => (string) $actor->getKey(),
         ]);
 
+        $this->deliveries->taskChanged($project, [$deliveryId], "Se añadió la tarea «{$task->name}».", $actor);
         $this->audit->record('task.created', 'task', (string) $task->getKey(), null, $this->auditView($task), $actor);
         $this->sync->sync($project, $actor);
 
@@ -117,7 +123,21 @@ class TaskService
         $status = isset($data['status']) && $data['status'] !== '' ? TaskStatus::from((string) $data['status']) : $task->status;
         $progress = isset($data['progress']) && $data['progress'] !== '' ? (int) $data['progress'] : null;
 
-        $task->fill($this->attributes($project, $data) + $this->progressFields($task, $status, $progress) + ['updated_by' => (string) $actor->getKey()])->save();
+        $attributes = $this->attributes($project, $data);
+        $oldId = $this->deliveries->scopeItemFor($project, $task->activity_id, $task->backlog_item_id);
+        $newId = $this->deliveries->scopeItemFor($project, $attributes['activity_id'], $attributes['backlog_item_id']);
+        $affects = $status !== $task->status || $oldId !== $newId;
+
+        if ($affects) {
+            $this->deliveries->assertEditable($project, $oldId);
+            $this->deliveries->assertEditable($project, $newId);
+        }
+
+        $task->fill($attributes + $this->progressFields($task, $status, $progress) + ['updated_by' => (string) $actor->getKey()])->save();
+
+        if ($affects) {
+            $this->deliveries->taskChanged($project, [$oldId, $newId], "Cambió la tarea «{$task->name}».", $actor);
+        }
 
         $this->audit->record('task.updated', 'task', (string) $task->getKey(), $before, $this->auditView($task), $actor);
         $this->sync->sync($project, $actor);
@@ -133,7 +153,15 @@ class TaskService
         $project = $this->projectOf($task);
         $before = $this->auditView($task);
 
+        $deliveryId = $this->deliveries->scopeItemFor($project, $task->activity_id, $task->backlog_item_id);
+        $this->deliveries->assertEditable($project, $deliveryId);
+
+        $moved = $status !== $task->status;
         $task->fill($this->progressFields($task, $status, $progress) + ['updated_by' => (string) $actor->getKey()])->save();
+
+        if ($moved) {
+            $this->deliveries->taskChanged($project, [$deliveryId], "Se movió la tarea «{$task->name}» a «{$task->status->label()}».", $actor);
+        }
 
         $this->audit->record('task.moved', 'task', (string) $task->getKey(), $before, $this->auditView($task), $actor);
         $this->sync->sync($project, $actor);
@@ -156,8 +184,12 @@ class TaskService
             throw new TaskInUse;
         }
 
+        $deliveryId = $this->deliveries->scopeItemFor($project, $task->activity_id, $task->backlog_item_id);
+        $this->deliveries->assertEditable($project, $deliveryId);
+
         $before = $this->auditView($task);
         $task->delete();
+        $this->deliveries->taskChanged($project, [$deliveryId], "Se eliminó la tarea «{$task->name}».", $actor);
 
         $this->audit->record('task.deleted', 'task', $id, $before, null, $actor);
         $this->sync->sync($project, $actor);

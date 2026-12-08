@@ -50,7 +50,7 @@ class DeliveryItemFactory extends Factory
         return array_merge([
             'id' => (string) new ObjectId,
             'kind' => $kind,
-            'on' => now()->subDay()->startOfDay(),
+            'on' => now()->subDay()->toDateString(),
             'by' => null,
             'stakeholder' => null,
             'reason' => null,

@@ -10,6 +10,7 @@ use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
+use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\ExecutionController;
 use App\Http\Controllers\IncidentController;
@@ -46,6 +47,7 @@ use App\Models\Stakeholder;
 use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\WorkLog;
+use App\Services\DeliveryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Route as RouteDefinition;
 use Illuminate\Support\Facades\Auth;
@@ -143,6 +145,14 @@ foreach (['task' => Task::class, 'log' => WorkLog::class, 'incident' => Incident
         return $model::query()->where('project_id', $projectId)->findOrFail($value);
     });
 }
+
+// Spec 007: `{delivery}` es el id de un paquete de trabajo o de un elemento de backlog con tareas; si no, 404.
+Route::bind('delivery', static function (string $value, RouteDefinition $route): string {
+    $project = $route->parameter('project');
+    $project = $project instanceof Project ? $project : Project::query()->findOrFail((string) $project);
+
+    return app(DeliveryService::class)->find($project, $value) ?? abort(404);
+});
 
 Route::bind('stakeholder', static function (string $value, RouteDefinition $route): Stakeholder {
     $project = $route->parameter('project');
@@ -250,4 +260,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::put('/proyectos/{project}/ejecucion/incidentes/{incident}', [IncidentController::class, 'update'])->name('incidents.update');
     Route::patch('/proyectos/{project}/ejecucion/incidentes/{incident}/estado', [IncidentController::class, 'status'])->name('incidents.status');
     Route::delete('/proyectos/{project}/ejecucion/incidentes/{incident}', [IncidentController::class, 'destroy'])->name('incidents.destroy');
+
+    Route::get('/proyectos/{project}/ejecucion/entregas', [DeliveryController::class, 'index'])->name('deliveries.index');
+    Route::post('/proyectos/{project}/ejecucion/entregas/{delivery}/presentar', [DeliveryController::class, 'present'])->name('deliveries.present');
+    Route::post('/proyectos/{project}/ejecucion/entregas/{delivery}/decision', [DeliveryController::class, 'decide'])->name('deliveries.decide');
 });
