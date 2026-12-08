@@ -382,7 +382,7 @@ class ChangeRequestService
         return [
             'path' => (string) $path,
             'original_name' => $file->getClientOriginalName(),
-            'mime' => (string) ($file->getClientMimeType() ?? 'application/octet-stream'),
+            'mime' => $file->getClientMimeType(),
             'size' => (int) $file->getSize(),
         ];
     }

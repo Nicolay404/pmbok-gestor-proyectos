@@ -330,7 +330,7 @@ class BaselineChangeApplier
         try {
             ScheduleRules::validate($others, $candidate);
         } catch (InvalidSchedule $exception) {
-            throw new InvalidChangeProposal($exception->getMessage(), 0, $exception);
+            throw new InvalidChangeProposal($exception->getMessage());
         }
     }
 

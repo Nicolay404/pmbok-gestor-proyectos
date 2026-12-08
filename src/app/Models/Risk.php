@@ -87,7 +87,7 @@ class Risk extends Model implements ProjectScoped
      */
     public function followupHistory(): array
     {
-        return is_array($this->followups) ? array_values($this->followups) : [];
+        return is_array($this->followups) ? $this->followups : [];
     }
 
     /**

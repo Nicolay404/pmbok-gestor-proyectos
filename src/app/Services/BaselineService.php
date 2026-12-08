@@ -167,7 +167,8 @@ class BaselineService
         $updatedFields = $applier->apply($plan, $kind, $changes);
 
         $currentBaseline = $this->current($project, $kind);
-        $nextVersion = ($currentBaseline?->version ?? 0) + 1;
+        $previousVersion = $currentBaseline !== null ? $currentBaseline->version : 0;
+        $nextVersion = $previousVersion + 1;
 
         $applied = $plan->applyAtomicUpdate(
             ['version' => $plan->version, 'status' => PlanStatus::Frozen->value],
@@ -204,7 +205,7 @@ class BaselineService
             'baseline.version_created',
             'plan_baseline',
             (string) $newBaseline->getKey(),
-            ['kind' => $kind->value, 'version' => $currentBaseline?->version ?? 0],
+            ['kind' => $kind->value, 'version' => $previousVersion],
             ['kind' => $kind->value, 'version' => $nextVersion, 'change_request_id' => $changeRequestId],
             $by,
         );
