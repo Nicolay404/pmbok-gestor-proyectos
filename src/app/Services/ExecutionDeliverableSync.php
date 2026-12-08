@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Data\Evidence;
+use App\Enums\IncidentStatus;
 use App\Enums\Phase;
+use App\Models\Incident;
+use App\Models\IncidentDeclaration;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
@@ -19,6 +22,8 @@ class ExecutionDeliverableSync
     public const string TASK_BOARD = 'task_board';
 
     public const string ACTUALS_LOG = 'actuals_log';
+
+    public const string ISSUE_LOG = 'issue_log';
 
     public function __construct(
         private readonly DeliverableService $deliverables,
@@ -36,6 +41,7 @@ class ExecutionDeliverableSync
         $desired = [
             self::TASK_BOARD => [Task::query()->where('project_id', $projectId)->exists(), $base.'/tablero'],
             self::ACTUALS_LOG => [WorkLog::query()->where('project_id', $projectId)->exists(), $base.'/registros'],
+            self::ISSUE_LOG => [$this->issuesDone($projectId), $base.'/incidentes'],
         ];
 
         foreach ($desired as $key => [$completed, $url]) {
@@ -67,5 +73,21 @@ class ExecutionDeliverableSync
         }
 
         return null;
+    }
+
+    /**
+     * Sin incidentes sin resolver y, o bien al menos un incidente, o bien la declaración "Sin incidentes por ahora".
+     */
+    private function issuesDone(string $projectId): bool
+    {
+        $unresolved = Incident::query()->where('project_id', $projectId)
+            ->whereIn('status', [IncidentStatus::Open->value, IncidentStatus::Resolving->value])->exists();
+
+        if ($unresolved) {
+            return false;
+        }
+
+        return Incident::query()->where('project_id', $projectId)->exists()
+            || IncidentDeclaration::query()->where('project_id', $projectId)->exists();
     }
 }

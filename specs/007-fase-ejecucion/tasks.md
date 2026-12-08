@@ -243,7 +243,7 @@
 
 ### Tests de la historia 3
 
-- [ ] T057 [P] [US3] Test de feature de incidentes:
+- [X] T057 [P] [US3] Test de feature de incidentes:
   - crear deja el incidente "Abierto" con la fecha de reporte de hoy;
   - `Incident.resolution` es obligatoria para pasar a "Resuelto" y fija `Incident.resolved_on`;
   - reabrir devuelve a "En resolución", borra `Incident.resolved_on` y conserva el valor anterior en la auditoría;
@@ -254,15 +254,15 @@
   - Superadmin 403, gerente ajeno 403 o 404, tope `limits.incidents`.
 
   Archivo: `src/tests/Feature/Execution/IncidentTest.php`
-- [ ] T058 [P] [US3] Ampliar `ExecutionDeliverableSyncTest` con `issue_log`: completo con todo resuelto y al menos un incidente o la declaración; vuelve a pendiente al registrar o reabrir uno sin resolver; la declaración deja de valer al crear un incidente
+- [X] T058 [P] [US3] Ampliar `ExecutionDeliverableSyncTest` con `issue_log`: completo con todo resuelto y al menos un incidente o la declaración; vuelve a pendiente al registrar o reabrir uno sin resolver; la declaración deja de valer al crear un incidente
 
 ### Implementación de la historia 3
 
-- [ ] T059 [US3] Crear `app/Services/IncidentService.php` con `forProject()`, `create()`, `update()`, `changeStatus()`, `delete()` y `declareNone()` ([research.md](research.md) R8; [data-model.md](data-model.md), `Incident.assignee`, `Incident.task_id`, `Incident.reported_on` y `Incident.resolved_on`): audita y llama a la sincronización
-- [ ] T060 [P] [US3] Crear `StoreIncidentRequest` y `ChangeIncidentStatusRequest` con los campos de [data-model.md](data-model.md) (`Incident.title` 160, `Incident.description` 2000, `Incident.priority`, `Incident.resolution`)
-- [ ] T061 [US3] Crear `IncidentController` y añadir las rutas `incidents.*` y el `Route::bind('incident', ...)` en `src/routes/web.php`
-- [ ] T062 [US3] Crear las vistas `resources/views/projects/execution/incidents.blade.php` y `partials/incident-dialog.blade.php`: lista con filtros, prioridad con texto e icono, un solo diálogo por query (`?incidente=`) y la acción "Sin incidentes por ahora"
-- [ ] T063 [US3] Ampliar `ExecutionDeliverableSync` con `issue_log` y añadirlo a `managed_keys` en `src/config/deliverables.php` con la ruta `incidents.index`
+- [X] T059 [US3] Crear `app/Services/IncidentService.php` con `forProject()`, `create()`, `update()`, `changeStatus()`, `delete()` y `declareNone()` ([research.md](research.md) R8; [data-model.md](data-model.md), `Incident.assignee`, `Incident.task_id`, `Incident.reported_on` y `Incident.resolved_on`): audita y llama a la sincronización
+- [X] T060 [P] [US3] Crear `StoreIncidentRequest` y `ChangeIncidentStatusRequest` con los campos de [data-model.md](data-model.md) (`Incident.title` 160, `Incident.description` 2000, `Incident.priority`, `Incident.resolution`)
+- [X] T061 [US3] Crear `IncidentController` y añadir las rutas `incidents.*` y el `Route::bind('incident', ...)` en `src/routes/web.php`
+- [X] T062 [US3] Crear las vistas `resources/views/projects/execution/incidents.blade.php` y `partials/incident-dialog.blade.php`: lista con filtros, prioridad con texto e icono, un solo diálogo por query (`?incidente=`) y la acción "Sin incidentes por ahora"
+- [X] T063 [US3] Ampliar `ExecutionDeliverableSync` con `issue_log` y añadirlo a `managed_keys` en `src/config/deliverables.php` con la ruta `incidents.index`
 
 **Punto de control**: `issue_log` queda completo con los incidentes resueltos o con la declaración.
 

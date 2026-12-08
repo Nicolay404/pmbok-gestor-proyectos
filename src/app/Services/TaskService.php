@@ -8,6 +8,7 @@ use App\Exceptions\Execution\InvalidTaskLink;
 use App\Exceptions\Execution\MemberNotAssignable;
 use App\Exceptions\Execution\TaskInUse;
 use App\Exceptions\Phases\ProjectNotActive;
+use App\Models\Incident;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\TeamMember;
@@ -148,7 +149,10 @@ class TaskService
         $project = $this->projectOf($task);
         $id = (string) $task->getKey();
 
-        if (WorkLog::query()->where('project_id', $project->getProjectId())->where('task_id', $id)->exists()) {
+        if (
+            WorkLog::query()->where('project_id', $project->getProjectId())->where('task_id', $id)->exists()
+            || Incident::query()->where('project_id', $project->getProjectId())->where('task_id', $id)->exists()
+        ) {
             throw new TaskInUse;
         }
 
