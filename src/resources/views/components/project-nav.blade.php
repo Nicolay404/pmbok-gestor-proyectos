@@ -9,8 +9,12 @@
         'planning' => ['label' => 'Planificación', 'icon' => 'clipboard', 'url' => route('planning.show', $project)],
         'execution' => ['label' => 'Ejecución', 'icon' => 'play', 'url' => route('execution.show', $project)],
         'monitoring' => ['label' => 'Seguimiento', 'icon' => 'activity', 'url' => route('monitoring.show', $project)],
+        'closing' => ['label' => 'Cierre', 'icon' => 'check-circle', 'url' => route('closing.index', $project)],
         'scorecard' => ['label' => 'Cuadro de mando', 'icon' => 'bar-chart', 'url' => route('projects.scorecard', $project)],
     ];
+    if ($project->current_phase !== \App\Enums\Phase::Closing) {
+        unset($sections['closing']);
+    }
 @endphp
 
 <nav aria-label="Secciones del proyecto" {{ $attributes->merge(['class' => 'flex flex-wrap gap-2']) }}>

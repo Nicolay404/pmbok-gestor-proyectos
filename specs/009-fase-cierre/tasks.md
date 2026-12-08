@@ -40,10 +40,10 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 **Goal**: ver en vivo qué condiciones se cumplen y qué falta.
 **Independent Test**: proyecto con todo cumplido y variantes que incumplen cada condición.
 
-- [ ] T009 [US1] Pruebas de `ClosingConditions` (entregas sin aceptar o rechazadas, cambio pendiente, incidentes abiertos como advertencia, recálculo, enlaces) en `tests/Unit/Closing/ClosingConditionsTest.php`
-- [ ] T010 [US1] Implementar `ClosingConditions` en `app/Services/Closing/ClosingConditions.php` usando `DeliveryService::items()`, `ChangeRequestService::hasPending()` e `IncidentService`
-- [ ] T011 [US1] Pruebas de `ClosingController::index` (200 gerente y Superadmin en Cierre y también con el proyecto Cerrado, 404 ajeno, 404 si el proyecto aún no llegó a Cierre) en `tests/Feature/Closing/ClosingPageTest.php`
-- [ ] T012 [US1] (incluye revisar contraste y foco visible de las pantallas de Cierre, SC-007) Implementar `ClosingController`, rutas `closing.index` en `routes/web.php`, vista `resources/views/projects/closing/index.blade.php` y componente `closing-nav` (estado con texto e icono, enlaces a lo pendiente)
+- [X] T009 [US1] Pruebas de `ClosingConditions` (entregas sin aceptar o rechazadas, cambio pendiente, incidentes abiertos como advertencia, recálculo, enlaces) en `tests/Unit/Closing/ClosingConditionsTest.php`
+- [X] T010 [US1] Implementar `ClosingConditions` en `app/Services/Closing/ClosingConditions.php` usando `DeliveryService::items()`, `ChangeRequestService::hasPending()` e `IncidentService`
+- [X] T011 [US1] Pruebas de `ClosingController::index` (200 gerente y Superadmin en Cierre y también con el proyecto Cerrado, 404 ajeno, 404 si el proyecto aún no llegó a Cierre) en `tests/Feature/Closing/ClosingPageTest.php`
+- [X] T012 [US1] (incluye revisar contraste y foco visible de las pantallas de Cierre, SC-007) Implementar `ClosingController`, rutas `closing.index` en `routes/web.php`, vista `resources/views/projects/closing/index.blade.php` y componente `closing-nav` (estado con texto e icono, enlaces a lo pendiente)
 
 ## Phase 4: US2 Informe final (P1, PR 1)
 

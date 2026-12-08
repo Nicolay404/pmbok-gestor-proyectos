@@ -8,6 +8,7 @@ use App\Http\Controllers\BaselineHistoryController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\CharterAttachmentController;
+use App\Http\Controllers\ClosingController;
 use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
@@ -296,4 +297,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/proyectos/{project}/seguimiento/lecciones', [LessonLearnedController::class, 'store'])->name('lessons.store');
     Route::put('/proyectos/{project}/seguimiento/lecciones/{lesson}', [LessonLearnedController::class, 'update'])->name('lessons.update');
     Route::delete('/proyectos/{project}/seguimiento/lecciones/{lesson}', [LessonLearnedController::class, 'destroy'])->name('lessons.destroy');
+
+    // Spec 009: fase de Cierre (contracts/rutas.md).
+    Route::get('/proyectos/{project}/cierre', [ClosingController::class, 'index'])->name('closing.index');
 });
