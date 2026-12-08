@@ -28,7 +28,7 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 
 ## Phase 2: Foundational (PR 1)
 
-- [X] T005 [P] Crear excepciones `ClosingConditionsUnmet`, `ClosingReportRequired`, `LessonsRequired`, `NotInClosingPhase` en `app/Exceptions/Closing/` (extienden `PlanningException`)
+- [X] T005 [P] Crear excepciones `LessonsRequired` y `NotInClosingPhase` (las otras dos las cubre el bloqueo del motor por entregables obligatorios) en `app/Exceptions/Closing/` (extienden `PlanningException`)
 - [X] T006 Pruebas unitarias de `ClosingPolicy` (gerente asignado, ajeno, Superadmin solo lectura, proyecto no Activo; ver permitido en Cierre y Cerrado, escribir solo Activo y en Cierre) en `tests/Unit/Closing/ClosingPolicyTest.php`
 - [X] T007 Implementar `ClosingPolicy` en `app/Policies/ClosingPolicy.php` (delega en `ProjectPolicy`) y Gates `closing.view` y `closing.manage` en `app/Providers/AppServiceProvider.php`
 - [X] T008 [P] Modelos `ClosingReport` y `LessonConsolidation` (con `ProjectScoped`) y factories en `app/Models/` y `database/factories/`
