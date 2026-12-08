@@ -28,5 +28,8 @@ return [
         'earned_value_report' => ['artifact' => 'el informe de valor ganado', 'route' => 'evm.index', 'link' => 'Ir a valor ganado'],
         'change_log' => ['artifact' => 'el registro de solicitudes de cambio', 'route' => 'changes.index', 'link' => 'Ir a cambios'],
         'risk_followup' => ['artifact' => 'el seguimiento de riesgos y lecciones', 'route' => 'risk-tracking.index', 'link' => 'Ir a seguimiento'],
+        'formal_acceptance' => ['artifact' => 'la verificación de cierre', 'route' => 'closing.index', 'link' => 'Ir al cierre'],
+        'final_report' => ['artifact' => 'el informe final del cierre', 'route' => 'closing.report', 'link' => 'Ir al informe'],
+        'lessons_learned' => ['artifact' => 'la consolidación de lecciones del cierre', 'route' => 'closing.lessons', 'link' => 'Ir a las lecciones'],
     ],
 ];

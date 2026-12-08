@@ -21,17 +21,17 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 
 ## Phase 1: Setup (PR 1)
 
-- [ ] T001 Registrar las claves gestionadas `formal_acceptance`, `final_report` y `lessons_learned` en `config/deliverables.php` (rutas `closing.index`, `closing.report`, `closing.lessons`)
-- [ ] T002 [P] Migración de índices únicos `closing_reports (project_id, version)` y `lesson_consolidations (project_id)` en `database/migrations/2026_12_13_000001_create_spec009_indexes.php`
-- [ ] T003 [P] Migración que reabre `formal_acceptance`, `final_report` y `lessons_learned` completados a mano en proyectos activos en `database/migrations/2026_12_13_000002_reopen_spec009_closing_deliverables.php`
-- [ ] T004 [P] Añadir `cleanSpec009Collections()` en `tests/Concerns/CleansMongoCollections.php` y helpers de la spec 009 con nombres únicos en `tests/Pest.php` (proyecto en Cierre con líneas base, entregas y lecciones)
+- [X] T001 Registrar las claves gestionadas `formal_acceptance`, `final_report` y `lessons_learned` en `config/deliverables.php` (rutas `closing.index`, `closing.report`, `closing.lessons`)
+- [X] T002 [P] Migración de índices únicos `closing_reports (project_id, version)` y `lesson_consolidations (project_id)` en `database/migrations/2026_12_13_000001_create_spec009_indexes.php`
+- [X] T003 [P] Migración que reabre `formal_acceptance`, `final_report` y `lessons_learned` completados a mano en proyectos activos en `database/migrations/2026_12_13_000002_reopen_spec009_closing_deliverables.php`
+- [X] T004 [P] Añadir `cleanSpec009Collections()` en `tests/Concerns/CleansMongoCollections.php` y helpers de la spec 009 con nombres únicos en `tests/Pest.php` (proyecto en Cierre con líneas base, entregas y lecciones)
 
 ## Phase 2: Foundational (PR 1)
 
-- [ ] T005 [P] Crear excepciones `ClosingConditionsUnmet`, `ClosingReportRequired`, `LessonsRequired`, `NotInClosingPhase` en `app/Exceptions/Closing/` (extienden `PlanningException`)
-- [ ] T006 Pruebas unitarias de `ClosingPolicy` (gerente asignado, ajeno, Superadmin solo lectura, proyecto no Activo; ver permitido en Cierre y Cerrado, escribir solo Activo y en Cierre) en `tests/Unit/Closing/ClosingPolicyTest.php`
-- [ ] T007 Implementar `ClosingPolicy` en `app/Policies/ClosingPolicy.php` (delega en `ProjectPolicy`) y Gates `closing.view` y `closing.manage` en `app/Providers/AppServiceProvider.php`
-- [ ] T008 [P] Modelos `ClosingReport` y `LessonConsolidation` (con `ProjectScoped`) y factories en `app/Models/` y `database/factories/`
+- [X] T005 [P] Crear excepciones `ClosingConditionsUnmet`, `ClosingReportRequired`, `LessonsRequired`, `NotInClosingPhase` en `app/Exceptions/Closing/` (extienden `PlanningException`)
+- [X] T006 Pruebas unitarias de `ClosingPolicy` (gerente asignado, ajeno, Superadmin solo lectura, proyecto no Activo; ver permitido en Cierre y Cerrado, escribir solo Activo y en Cierre) en `tests/Unit/Closing/ClosingPolicyTest.php`
+- [X] T007 Implementar `ClosingPolicy` en `app/Policies/ClosingPolicy.php` (delega en `ProjectPolicy`) y Gates `closing.view` y `closing.manage` en `app/Providers/AppServiceProvider.php`
+- [X] T008 [P] Modelos `ClosingReport` y `LessonConsolidation` (con `ProjectScoped`) y factories en `app/Models/` y `database/factories/`
 
 ---
 

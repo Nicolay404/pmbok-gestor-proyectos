@@ -109,4 +109,20 @@ trait CleansMongoCollections
             $database->selectCollection($collection)->deleteMany([]);
         }
     }
+
+    /**
+     * Limpia las colecciones de las specs 002 a 009 (informes finales y consolidaciones de lecciones).
+     */
+    protected function cleanSpec009Collections(): void
+    {
+        $this->cleanSpec008Collections();
+
+        /** @var Connection $connection */
+        $connection = DB::connection('mongodb');
+        $database = $connection->getDatabase();
+
+        foreach (['closing_reports', 'lesson_consolidations'] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    }
 }
