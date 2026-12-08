@@ -214,7 +214,7 @@
 
 ### Tests de la base
 
-- [ ] T050 [P] Test unitario de `DeliveryItems::derive()`:
+- [X] T050 [P] Test unitario de `DeliveryItems::derive()`:
   - un paquete de trabajo con una actividad vinculada que tiene tareas es entregable;
   - un elemento de backlog con una tarea directa es entregable;
   - un elemento sin tareas no lo es;
@@ -223,15 +223,15 @@
   - las tareas sin vínculo no pertenecen a ningún entregable.
 
   Archivo: `src/tests/Unit/DeliveryItemsTest.php`
-- [ ] T051 [P] Test de los índices de `incidents`, `incident_declarations` y `delivery_items`, incluidos los únicos `{project_id}` y `{project_id, scope_item_id}`. Archivo: `src/tests/Feature/Execution/Spec007IncidentIndexesTest.php`
+- [X] T051 [P] Test de los índices de `incidents`, `incident_declarations` y `delivery_items`, incluidos los únicos `{project_id}` y `{project_id, scope_item_id}`. Archivo: `src/tests/Feature/Execution/Spec007IncidentIndexesTest.php`
 
 ### Implementación de la base
 
-- [ ] T052 [P] Crear `app/Enums/{IncidentPriority,IncidentStatus,DeliveryStatus}.php` con etiquetas en español, orden de prioridad e iconos ([data-model.md](data-model.md), `Incident.priority`, `Incident.status`, `DeliveryItem.status`)
-- [ ] T053 [P] Crear las excepciones de P2 en `app/Exceptions/Execution/`: `ResolutionRequired`, `OpenIncidentsRemain`, `DeliveryNotReady`, `DeliveryAccepted`, `InvalidDecision` y `NotADelivery`
-- [ ] T054 [P] Crear los modelos `Incident`, `IncidentDeclaration` y `DeliveryItem` en `app/Models/` y sus factories ([data-model.md](data-model.md), `Incident`, `IncidentDeclaration`, `DeliveryItem`, `DeliveryEvent`)
-- [ ] T055 Crear la migración de índices en `database/migrations/2026_12_11_000001_create_spec007_incident_indexes.php`, idempotente
-- [ ] T056 [P] Crear `app/Services/Execution/DeliveryItems.php` con `derive()` y `tasksOf()` ([research.md](research.md) R5)
+- [X] T052 [P] Crear `app/Enums/{IncidentPriority,IncidentStatus,DeliveryStatus}.php` con etiquetas en español, orden de prioridad e iconos ([data-model.md](data-model.md), `Incident.priority`, `Incident.status`, `DeliveryItem.status`)
+- [X] T053 [P] Crear las excepciones de P2 en `app/Exceptions/Execution/`: `ResolutionRequired`, `OpenIncidentsRemain`, `DeliveryNotReady`, `DeliveryAccepted`, `InvalidDecision` y `NotADelivery`
+- [X] T054 [P] Crear los modelos `Incident`, `IncidentDeclaration` y `DeliveryItem` en `app/Models/` y sus factories ([data-model.md](data-model.md), `Incident`, `IncidentDeclaration`, `DeliveryItem`, `DeliveryEvent`)
+- [X] T055 Crear la migración de índices en `database/migrations/2026_12_11_000001_create_spec007_incident_indexes.php`, idempotente
+- [X] T056 [P] Crear `app/Services/Execution/DeliveryItems.php` con `derive()` y `tasksOf()` ([research.md](research.md) R5)
 
 ---
 
