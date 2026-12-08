@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Schema;
-use MongoDB\Laravel\Schema\Blueprint;
 use Tests\Concerns\CleansMongoCollections;
 
 uses(CleansMongoCollections::class);
@@ -23,9 +22,7 @@ function executionIndexNames(): array
     $names = [];
 
     foreach (['tasks', 'work_logs'] as $collection) {
-        Schema::connection('mongodb')->table($collection, function (Blueprint $table) use ($collection, &$names): void {
-            $names[$collection] = array_column($table->getIndexes(), 'name');
-        });
+        $names[$collection] = array_column(Schema::connection('mongodb')->getIndexes($collection), 'name');
     }
 
     return $names;

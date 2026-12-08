@@ -44,7 +44,7 @@
 
 ### Tests de la base
 
-- [ ] T004 [P] Test unitario de `TaskRules::transition()`:
+- [X] T004 [P] Test unitario de `TaskRules::transition()`:
   - "Por hacer" fija `Task.progress` en 0 y borra `Task.actual_start` y `Task.actual_end`;
   - "Hecha" fija `Task.progress` en 100 y `Task.actual_end` en la fecha de hoy;
   - "En curso" y "En revisión" admiten de 0 a 99 de `Task.progress`, y 100 se rechaza;
@@ -54,7 +54,7 @@
   - el salto de "Por hacer" a "Hecha" fija ambas fechas reales.
 
   Archivo: `src/tests/Unit/TaskRulesTest.php`
-- [ ] T005 [P] Test unitario de `KanbanBoard`:
+- [X] T005 [P] Test unitario de `KanbanBoard`:
   - agrupa las tareas en las cuatro columnas de `Task.status` con su conteo;
   - lista las actividades que no son hito y no tienen tarea;
   - lista los elementos de backlog sin tarea y los paquetes de trabajo sin tareas;
@@ -62,7 +62,7 @@
   - marca las tareas con un responsable dado de baja como "sin responsable activo".
 
   Archivo: `src/tests/Unit/KanbanBoardTest.php`
-- [ ] T006 [P] Test de `TaskPolicy::manage()` y de `view`:
+- [X] T006 [P] Test de `TaskPolicy::manage()` y de `view`:
   - el gerente asignado con el proyecto Activo lo logra en Ejecución y en Seguimiento y control;
   - se deniega en Inicio, Planificación y Cierre;
   - se deniega con el proyecto En pausa o Cerrado;
@@ -70,7 +70,7 @@
   - un Administrador inactivo no gestiona.
 
   Archivo: `src/tests/Feature/Policies/TaskPolicyTest.php`
-- [ ] T007 [P] Test de `ExecutionDeliverableSync` para `task_board` y `actuals_log` (research R7):
+- [X] T007 [P] Test de `ExecutionDeliverableSync` para `task_board` y `actuals_log` (research R7):
   - sin tareas ni registros, ambos quedan pendientes;
   - con una tarea, `task_board` pasa a completo con la evidencia como enlace al tablero;
   - con un registro de trabajo, `actuals_log` pasa a completo con el enlace a los registros;
@@ -79,19 +79,19 @@
   - no actúa en Seguimiento y control ni con el proyecto no Activo.
 
   Archivo: `src/tests/Feature/Execution/ExecutionDeliverableSyncTest.php`
-- [ ] T008 [P] Test de los índices de `tasks` y `work_logs`: existen `{project_id, status}`, `{project_id, activity_id}`, `{project_id, backlog_item_id}`, `{project_id, task_id, worked_on}` y `{project_id, worked_on}`, y la migración es idempotente. Archivo: `src/tests/Feature/Execution/Spec007IndexesTest.php`
+- [X] T008 [P] Test de los índices de `tasks` y `work_logs`: existen `{project_id, status}`, `{project_id, activity_id}`, `{project_id, backlog_item_id}`, `{project_id, task_id, worked_on}` y `{project_id, worked_on}`, y la migración es idempotente. Archivo: `src/tests/Feature/Execution/Spec007IndexesTest.php`
 
 ### Implementación de la base
 
-- [ ] T009 [P] Crear `src/config/execution.php` con los topes (`limits.tasks` 500, `limits.work_logs` 10000, `limits.incidents` 500) y `max_hours` (24), según [data-model.md](data-model.md) (`WorkLog.hours`)
-- [ ] T010 [P] Crear `app/Enums/TaskStatus.php` con `todo`, `in_progress`, `in_review` y `done`, su `label()` en español, `column()` (orden del tablero) e `isOpen()` ([data-model.md](data-model.md), `Task.status`)
-- [ ] T011 [P] Crear las excepciones en `app/Exceptions/Execution/`, todas con mensaje en español, que extienden una base `ExecutionException` que a su vez extiende `PlanningException` para reutilizar `HandlesPlanningActions`: `InvalidTaskTransition`, `TaskInUse`, `MemberNotAssignable`, `InvalidTaskLink`, `InvalidWorkLog` y `ExecutionLimitReached`
-- [ ] T012 [P] Crear los modelos `Task` y `WorkLog` en `app/Models/` con `BelongsToProject`, `ProjectScoped`, los casts de fecha y de `TaskStatus`, y sus factories en `database/factories/` ([data-model.md](data-model.md), `Task`, `WorkLog`)
-- [ ] T013 Crear la migración de índices de `tasks` y `work_logs` en `database/migrations/2026_12_10_000001_create_spec007_task_indexes.php`, idempotente
-- [ ] T014 [P] Crear `app/Services/Execution/TaskRules.php` con `transition(array $task, TaskStatus $to, ?int $progress, CarbonInterface $today): array` y `validateCoherence(TaskStatus, int)` ([research.md](research.md) R3; `Task.progress`, `Task.actual_start`, `Task.actual_end`)
-- [ ] T015 [P] Crear `app/Services/Execution/KanbanBoard.php` con `build(array $plan, Collection $tasks, Collection $members): array` ([research.md](research.md) R2 y R6)
-- [ ] T016 Crear `app/Policies/TaskPolicy.php` con `manage()` según [research.md](research.md) R9. Se descubre sola por el modelo `Task`; los controladores y Form Requests autorizan con `Gate::authorize('manage', [Task::class, $project])`, como la 006 con `ProjectPlan`, sin tocar `AppServiceProvider`
-- [ ] T017 Crear `app/Services/ExecutionDeliverableSync.php` con `sync(Project, User)` para `task_board` y `actuals_log` ([research.md](research.md) R7), con el mismo patrón que `PlanningDeliverableSync`
+- [X] T009 [P] Crear `src/config/execution.php` con los topes (`limits.tasks` 500, `limits.work_logs` 10000, `limits.incidents` 500) y `max_hours` (24), según [data-model.md](data-model.md) (`WorkLog.hours`)
+- [X] T010 [P] Crear `app/Enums/TaskStatus.php` con `todo`, `in_progress`, `in_review` y `done`, su `label()` en español, `column()` (orden del tablero) e `isOpen()` ([data-model.md](data-model.md), `Task.status`)
+- [X] T011 [P] Crear las excepciones en `app/Exceptions/Execution/`, todas con mensaje en español, que extienden una base `ExecutionException` que a su vez extiende `PlanningException` para reutilizar `HandlesPlanningActions`: `InvalidTaskTransition`, `TaskInUse`, `MemberNotAssignable`, `InvalidTaskLink`, `InvalidWorkLog` y `ExecutionLimitReached`
+- [X] T012 [P] Crear los modelos `Task` y `WorkLog` en `app/Models/` con `BelongsToProject`, `ProjectScoped`, los casts de fecha y de `TaskStatus`, y sus factories en `database/factories/` ([data-model.md](data-model.md), `Task`, `WorkLog`)
+- [X] T013 Crear la migración de índices de `tasks` y `work_logs` en `database/migrations/2026_12_10_000001_create_spec007_task_indexes.php`, idempotente
+- [X] T014 [P] Crear `app/Services/Execution/TaskRules.php` con `transition(array $task, TaskStatus $to, ?int $progress, CarbonInterface $today): array` y `validateCoherence(TaskStatus, int)` ([research.md](research.md) R3; `Task.progress`, `Task.actual_start`, `Task.actual_end`)
+- [X] T015 [P] Crear `app/Services/Execution/KanbanBoard.php` con `build(array $plan, Collection $tasks, Collection $members): array` ([research.md](research.md) R2 y R6)
+- [X] T016 Crear `app/Policies/TaskPolicy.php` con `manage()` según [research.md](research.md) R9. Se descubre sola por el modelo `Task`; los controladores y Form Requests autorizan con `Gate::authorize('manage', [Task::class, $project])`, como la 006 con `ProjectPlan`, sin tocar `AppServiceProvider`
+- [X] T017 Crear `app/Services/ExecutionDeliverableSync.php` con `sync(Project, User)` para `task_board` y `actuals_log` ([research.md](research.md) R7), con el mismo patrón que `PlanningDeliverableSync`
 
 **Punto de control**: los tests de la base pasan.
 
