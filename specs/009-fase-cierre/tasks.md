@@ -62,10 +62,10 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 **Goal**: revisar, completar y confirmar las lecciones.
 **Independent Test**: lecciones agrupadas, alta durante el cierre, confirmación exige al menos una.
 
-- [ ] T019 [US3] Pruebas de `LessonConsolidationService` (confirmar, exigir al menos una, reconfirmar actualiza, desactualizada si cambia la cantidad, auditoría) en `tests/Unit/Closing/LessonConsolidationServiceTest.php`
-- [ ] T020 [US3] Implementar `LessonConsolidationService` en `app/Services/LessonConsolidationService.php`
-- [ ] T021 [US3] Pruebas HTTP de `closing.lessons` y `closing.lessons.confirm` (agrupadas, alta con `lessons.store` durante Cierre, confirmación, 403 y 404) en `tests/Feature/Closing/ClosingLessonsTest.php`
-- [ ] T022 [US3] `ClosingLessonsController`, rutas y vista `resources/views/projects/closing/lessons.blade.php` (agrupación por dominio y categoría, diálogo para nueva lección)
+- [X] T019 [US3] Pruebas de `LessonConsolidationService` (confirmar, exigir al menos una, reconfirmar actualiza, desactualizada si cambia la cantidad, auditoría) en `tests/Unit/Closing/LessonConsolidationServiceTest.php`
+- [X] T020 [US3] Implementar `LessonConsolidationService` en `app/Services/LessonConsolidationService.php`
+- [X] T021 [US3] Pruebas HTTP de `closing.lessons` y `closing.lessons.confirm` (agrupadas, alta con `lessons.store` durante Cierre, confirmación, 403 y 404) en `tests/Feature/Closing/ClosingLessonsTest.php`
+- [X] T022 [US3] `ClosingLessonsController`, rutas y vista `resources/views/projects/closing/lessons.blade.php` (agrupación por dominio y categoría, diálogo para nueva lección)
 
 ## Phase 6: US4 y US6 Aprobación, archivo y seguridad (P1, PR 1)
 

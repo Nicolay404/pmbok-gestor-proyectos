@@ -9,6 +9,7 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\ClosingController;
+use App\Http\Controllers\ClosingLessonsController;
 use App\Http\Controllers\ClosingReportController;
 use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
@@ -304,4 +305,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/proyectos/{project}/cierre/informe', [ClosingReportController::class, 'index'])->name('closing.report');
     Route::post('/proyectos/{project}/cierre/informe', [ClosingReportController::class, 'store'])->name('closing.report.store');
     Route::get('/proyectos/{project}/cierre/informe/{version}', [ClosingReportController::class, 'show'])->whereNumber('version')->name('closing.report.show');
+    Route::get('/proyectos/{project}/cierre/lecciones', [ClosingLessonsController::class, 'index'])->name('closing.lessons');
+    Route::post('/proyectos/{project}/cierre/lecciones', [ClosingLessonsController::class, 'store'])->name('closing.lessons.store');
+    Route::post('/proyectos/{project}/cierre/lecciones/consolidacion', [ClosingLessonsController::class, 'confirm'])->name('closing.lessons.confirm');
 });
