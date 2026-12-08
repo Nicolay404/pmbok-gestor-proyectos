@@ -50,12 +50,12 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 **Goal**: comparar alcance, cronograma, costo y calidad y guardar versiones.
 **Independent Test**: cifras de referencia calculadas a mano, versión 2 conserva la 1, bordes "Sin datos".
 
-- [ ] T013 [US2] Pruebas de `ClosingReportBuilder` con casos numéricos (R4 de research.md): todo aceptado, entrega rechazada, retraso en días, sin criterios, sin líneas base, EVM nulo en `tests/Unit/Closing/ClosingReportBuilderTest.php`
-- [ ] T014 [US2] Implementar `ClosingReportBuilder` en `app/Services/Closing/ClosingReportBuilder.php` (usa `EarnedValueService::calculate()`, `QualityService`, `IncidentService`)
-- [ ] T015 [US2] Pruebas de `ClosingReportService` (guardar versión 1 y 2, conserva cifras, conclusión obligatoria, auditoría `closing_report.created`, reintento por índice único, fuera de Cierre rechazado) en `tests/Unit/Closing/ClosingReportServiceTest.php`
-- [ ] T016 [US2] Implementar `ClosingReportService` (`latest`, `versions`, `save`) en `app/Services/ClosingReportService.php`
-- [ ] T017 [US2] Pruebas HTTP de informe (ver, guardar, validación, ver versión anterior, 403 Superadmin, 404 ajeno) en `tests/Feature/Closing/ClosingReportTest.php`
-- [ ] T018 [US2] `StoreClosingReportRequest`, `ClosingReportController`, rutas `closing.report*` y vista `resources/views/projects/closing/report.blade.php` con tabla accesible y diálogo de guardado
+- [X] T013 [US2] Pruebas de `ClosingReportBuilder` con casos numéricos (R4 de research.md): todo aceptado, entrega rechazada, retraso en días, sin criterios, sin líneas base, EVM nulo en `tests/Unit/Closing/ClosingReportBuilderTest.php`
+- [X] T014 [US2] Implementar `ClosingReportBuilder` en `app/Services/Closing/ClosingReportBuilder.php` (usa `EarnedValueService::calculate()`, `QualityService`, `IncidentService`)
+- [X] T015 [US2] Pruebas de `ClosingReportService` (guardar versión 1 y 2, conserva cifras, conclusión obligatoria, auditoría `closing_report.created`, reintento por índice único, fuera de Cierre rechazado) en `tests/Unit/Closing/ClosingReportServiceTest.php`
+- [X] T016 [US2] Implementar `ClosingReportService` (`latest`, `versions`, `save`) en `app/Services/ClosingReportService.php`
+- [X] T017 [US2] Pruebas HTTP de informe (ver, guardar, validación, ver versión anterior, 403 Superadmin, 404 ajeno) en `tests/Feature/Closing/ClosingReportTest.php`
+- [X] T018 [US2] `StoreClosingReportRequest`, `ClosingReportController`, rutas `closing.report*` y vista `resources/views/projects/closing/report.blade.php` con tabla accesible y diálogo de guardado
 
 ## Phase 5: US3 Consolidación de lecciones (P1, PR 1)
 

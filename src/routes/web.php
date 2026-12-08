@@ -9,6 +9,7 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\ClosingController;
+use App\Http\Controllers\ClosingReportController;
 use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
@@ -300,4 +301,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     // Spec 009: fase de Cierre (contracts/rutas.md).
     Route::get('/proyectos/{project}/cierre', [ClosingController::class, 'index'])->name('closing.index');
+    Route::get('/proyectos/{project}/cierre/informe', [ClosingReportController::class, 'index'])->name('closing.report');
+    Route::post('/proyectos/{project}/cierre/informe', [ClosingReportController::class, 'store'])->name('closing.report.store');
+    Route::get('/proyectos/{project}/cierre/informe/{version}', [ClosingReportController::class, 'show'])->whereNumber('version')->name('closing.report.show');
 });
