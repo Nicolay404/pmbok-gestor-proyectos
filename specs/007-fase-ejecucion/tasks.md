@@ -324,7 +324,7 @@
 
 - [X] T078 [P] Actualizar el "Estado actual" de `AGENTS.md` §1 y del `README.md`, la fila de la 007 en `docs/equipo/responsables.md` ("En revisión" con el número del PR) y, si hubo aprendizajes, `docs/lecciones-aprendidas.md`
 - [X] T079 [P] Revisar la accesibilidad de las vistas del PR 2 (incidentes, entregas y diálogos) y los hallazgos típicos de SonarCloud
-- [ ] T080 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`, con cobertura de al menos 80 % en `IncidentService`, `DeliveryService`, `DeliveryItems` y los servicios del PR 1
+- [X] T080 Ejecutar `composer lint`, `composer analyse` y `composer test:coverage`, con cobertura de al menos 80 % en `IncidentService`, `DeliveryService`, `DeliveryItems` y los servicios del PR 1
 - [ ] T081 Recorrer los escenarios 9 a 14 de `specs/007-fase-ejecucion/quickstart.md` y la prueba "Base ya sembrada" sobre una base recién sembrada y sobre una ya sembrada
 - [X] T082 Anotar en `specs/007-fase-ejecucion/plan.md` las desviaciones del PR 2 y actualizar `specs/003-portafolio-fases/contracts/motor-fases.md` con las claves del PR 2
 - [ ] T083 Ejecutar `python scripts/spec.py pre-pr` y abrir el PR 2 avisando de los archivos compartidos (`routes/web.php`, `config/deliverables.php`, `AGENTS.md`, `README.md`) y de la 003 que se toca
