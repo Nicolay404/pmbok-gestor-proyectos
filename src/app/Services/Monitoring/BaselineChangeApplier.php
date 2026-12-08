@@ -209,9 +209,14 @@ class BaselineChangeApplier
         $start = isset($change['start']) && $change['start'] !== ''
             ? Carbon::parse((string) $change['start'])->startOfDay()
             : $current['start'];
-        $end = $milestone
-            ? $start->copy()
-            : (isset($change['end']) && $change['end'] !== '' ? Carbon::parse((string) $change['end'])->startOfDay() : $current['end']);
+
+        if ($milestone) {
+            $end = $start->copy();
+        } elseif (isset($change['end']) && $change['end'] !== '') {
+            $end = Carbon::parse((string) $change['end'])->startOfDay();
+        } else {
+            $end = $current['end'];
+        }
 
         $candidate = array_merge($current, [
             'name' => trim((string) ($change['name'] ?? $current['name'])),

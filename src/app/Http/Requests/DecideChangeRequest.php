@@ -7,6 +7,11 @@ use Illuminate\Validation\Rule;
 
 class DecideChangeRequest extends FormRequest
 {
+    /**
+     * @var list<string>
+     */
+    public const array ATTACHMENT_RULES = ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,webp', 'max:5120'];
+
     public function authorize(): bool
     {
         return $this->user()?->can('monitoring.manage-changes', $this->route('project')) ?? false;
@@ -17,15 +22,12 @@ class DecideChangeRequest extends FormRequest
      */
     public function rules(): array
     {
-        $mimes = implode(',', (array) config('monitoring.attachment_mimes', ['pdf', 'png', 'jpg', 'jpeg', 'webp']));
-        $maxKb = (int) config('monitoring.attachment_max_kb', 5120);
-
         return [
             'decision' => ['required', 'string', Rule::in(['approve', 'reject'])],
             'stakeholder_id' => ['required', 'string'],
             'decided_on' => ['required', 'date'],
             'comment' => ['nullable', 'required_if:decision,reject', 'string', 'max:2000'],
-            'attachment' => ['nullable', 'file', 'mimes:'.$mimes, 'max:'.$maxKb],
+            'attachment' => self::ATTACHMENT_RULES,
         ];
     }
 

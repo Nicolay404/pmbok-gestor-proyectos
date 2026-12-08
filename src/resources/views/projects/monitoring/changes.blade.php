@@ -54,10 +54,10 @@
             </div>
 
             @if($hasNoChangesDeclaration)
-                <p role="status" class="mt-4 inline-flex items-center gap-2 rounded-full border border-salud-verde bg-salud-verde-fondo px-3.5 py-1.5 text-xs font-semibold text-salud-verde">
+                <output class="mt-4 inline-flex items-center gap-2 rounded-full border border-salud-verde bg-salud-verde-fondo px-3.5 py-1.5 text-xs font-semibold text-salud-verde">
                     <x-icon name="check-circle" size="size-4" />
                     <span>Declarado: sin solicitudes de cambio pendientes.</span>
-                </p>
+                </output>
             @endif
 
             <search aria-label="Filtrar solicitudes de cambio por estado" class="mt-4">
