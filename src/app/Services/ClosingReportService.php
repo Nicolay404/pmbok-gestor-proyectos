@@ -66,9 +66,10 @@ class ClosingReportService
 
         for ($attempt = 1; ; $attempt++) {
             try {
+                $latest = $this->latest($project);
                 $report = ClosingReport::query()->create([
                     'project_id' => $project->getProjectId(),
-                    'version' => ($this->latest($project)?->version ?? 0) + 1,
+                    'version' => $latest !== null ? $latest->version + 1 : 1,
                     'conclusion' => trim($conclusion),
                     'figures' => $figures,
                     'report_date' => $today,
