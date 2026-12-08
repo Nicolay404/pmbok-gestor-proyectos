@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\Stakeholder;
 use App\Models\User;
 use App\Services\DeliverableService;
+use App\Services\ExecutionDeliverableSync;
 use App\Services\PhaseApprovalService;
 use App\Services\PlanningDeliverableSync;
 use App\Services\ProjectCharterService;
@@ -109,6 +110,13 @@ class DemoProjectSeeder extends Seeder
                 PlanningDemoSeeder::planFor($project, $passes);
                 PlanningDemoSeeder::registersFor($project, $passes);
                 app(PlanningDeliverableSync::class)->sync($project, $manager);
+                $project = $project->fresh() ?? $project;
+            }
+
+            if ($phase === Phase::Execution) {
+                // Spec 007: el tablero y los registros de horas y costos se completan desde sus artefactos.
+                ExecutionDemoSeeder::tasksFor($project, $passes);
+                app(ExecutionDeliverableSync::class)->sync($project, $manager);
                 $project = $project->fresh() ?? $project;
             }
 

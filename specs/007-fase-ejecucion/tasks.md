@@ -181,17 +181,17 @@
 
 ### Tests
 
-- [ ] T036 [P] Test de `task_board` y `actuals_log` como entregables gestionados: `DeliverableService::complete()` y `reopen()` lanzan `DeliverableManagedByArtifact`; `completeByKey()` y `reopenByKey()` funcionan; la tabla de entregables de Ejecución enlaza a "Ir al tablero" y "Ir a los registros" y no ofrece "Marcar como completo". Archivo: `src/tests/Feature/Execution/ManagedExecutionDeliverablesTest.php`
-- [ ] T037 [P] Test de la migración que reabre `task_board` y `actuals_log` completados a mano: solo en proyectos Activos en Ejecución, con actor nulo, sin tocar los de otras fases ni los pendientes, e idempotente. Archivo: `src/tests/Feature/Execution/ReopenManualMigrationTest.php`
-- [ ] T038 [P] Test de `ExecutionDemoSeeder` (parte P1): el proyecto en Ejecución recibe tareas en distintos estados y registros de trabajo; los que ya pasaron por Ejecución, tareas "Hechas" con sus registros; Inicio y Planificación, nada; una segunda ejecución no duplica. Archivo: `src/tests/Feature/Seeders/ExecutionDemoSeederTest.php`
+- [X] T036 [P] Test de `task_board` y `actuals_log` como entregables gestionados: `DeliverableService::complete()` y `reopen()` lanzan `DeliverableManagedByArtifact`; `completeByKey()` y `reopenByKey()` funcionan; la tabla de entregables de Ejecución enlaza a "Ir al tablero" y "Ir a los registros" y no ofrece "Marcar como completo". Archivo: `src/tests/Feature/Execution/ManagedExecutionDeliverablesTest.php`
+- [X] T037 [P] Test de la migración que reabre `task_board` y `actuals_log` completados a mano: solo en proyectos Activos en Ejecución, con actor nulo, sin tocar los de otras fases ni los pendientes, e idempotente. Archivo: `src/tests/Feature/Execution/ReopenManualMigrationTest.php`
+- [X] T038 [P] Test de `ExecutionDemoSeeder` (parte P1): el proyecto en Ejecución recibe tareas en distintos estados y registros de trabajo; los que ya pasaron por Ejecución, tareas "Hechas" con sus registros; Inicio y Planificación, nada; una segunda ejecución no duplica. Archivo: `src/tests/Feature/Seeders/ExecutionDemoSeederTest.php`
 
 ### Implementación
 
-- [ ] T039 Añadir `task_board` y `actuals_log` a `managed_keys` de `src/config/deliverables.php`, con sus rutas `tasks.index` y `worklogs.index` y los textos de enlace. Va después de crear esas rutas (T024 y T033), para que la tabla de entregables pueda generar sus enlaces
-- [ ] T040 Crear la migración `database/migrations/2026_12_10_000002_reopen_spec007_manual_deliverables.php` (claves `task_board` y `actuals_log`, proyectos Activos en Ejecución, `reopenByKey(..., null)`), siguiendo `2026_12_09_000004_reopen_spec006_register_deliverables.php`
-- [ ] T041 Crear `database/seeders/ExecutionDemoSeeder.php` con `tasksFor(Project, bool $complete)` estático (tareas desde las actividades del plan, responsables del equipo y registros de trabajo) y un `run()` que siembra los proyectos que ya tienen plan y no tienen tareas, y llama a la sincronización para el que sigue en Ejecución ([research.md](research.md) R11)
-- [ ] T042 Ajustar `database/seeders/DemoProjectSeeder.php` y `DatabaseSeeder.php` (spec 003): llamar a `ExecutionDemoSeeder::tasksFor()` y a la sincronización, y dejar de completar a mano `task_board` y `actuals_log`; `issue_log` y `client_acceptance` siguen a mano hasta el PR 2
-- [ ] T043 Corregir los tests existentes que completaban a mano `task_board` o `actuals_log` (por ejemplo los de la 003): usar una clave que ninguna spec gestiona o los artefactos reales, y anotar el cambio en la descripción del PR
+- [X] T039 Añadir `task_board` y `actuals_log` a `managed_keys` de `src/config/deliverables.php`, con sus rutas `tasks.index` y `worklogs.index` y los textos de enlace. Va después de crear esas rutas (T024 y T033), para que la tabla de entregables pueda generar sus enlaces
+- [X] T040 Crear la migración `database/migrations/2026_12_10_000002_reopen_spec007_manual_deliverables.php` (claves `task_board` y `actuals_log`, proyectos Activos en Ejecución, `reopenByKey(..., null)`), siguiendo `2026_12_09_000004_reopen_spec006_register_deliverables.php`
+- [X] T041 Crear `database/seeders/ExecutionDemoSeeder.php` con `tasksFor(Project, bool $complete)` estático (tareas desde las actividades del plan, responsables del equipo y registros de trabajo) y un `run()` que siembra los proyectos que ya tienen plan y no tienen tareas, y llama a la sincronización para el que sigue en Ejecución ([research.md](research.md) R11)
+- [X] T042 Ajustar `database/seeders/DemoProjectSeeder.php` y `DatabaseSeeder.php` (spec 003): llamar a `ExecutionDemoSeeder::tasksFor()` y a la sincronización, y dejar de completar a mano `task_board` y `actuals_log`; `issue_log` y `client_acceptance` siguen a mano hasta el PR 2
+- [X] T043 Corregir los tests existentes que completaban a mano `task_board` o `actuals_log` (por ejemplo los de la 003): usar una clave que ninguna spec gestiona o los artefactos reales, y anotar el cambio en la descripción del PR
 
 ---
 

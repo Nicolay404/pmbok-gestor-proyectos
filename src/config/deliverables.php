@@ -21,5 +21,7 @@ return [
         'risk_register' => ['artifact' => 'el registro de riesgos de la planificación', 'route' => 'risks.index', 'link' => 'Ir a los riesgos'],
         'communications_plan' => ['artifact' => 'el plan de comunicaciones de la planificación', 'route' => 'communications.index', 'link' => 'Ir al plan'],
         'quality_criteria' => ['artifact' => 'los criterios de calidad de la planificación', 'route' => 'quality.index', 'link' => 'Ir a los criterios'],
+        'task_board' => ['artifact' => 'el tablero de la ejecución', 'route' => 'tasks.index', 'link' => 'Ir al tablero'],
+        'actuals_log' => ['artifact' => 'los registros de trabajo de la ejecución', 'route' => 'worklogs.index', 'link' => 'Ir a los registros'],
     ],
 ];
