@@ -8,6 +8,7 @@
         'charter' => ['label' => 'Acta de constitución', 'icon' => 'file-text', 'url' => route('charter.show', $project)],
         'planning' => ['label' => 'Planificación', 'icon' => 'clipboard', 'url' => route('planning.show', $project)],
         'execution' => ['label' => 'Ejecución', 'icon' => 'play', 'url' => route('execution.show', $project)],
+        'monitoring' => ['label' => 'Seguimiento', 'icon' => 'activity', 'url' => route('monitoring.show', $project)],
         'scorecard' => ['label' => 'Cuadro de mando', 'icon' => 'bar-chart', 'url' => route('projects.scorecard', $project)],
     ];
 @endphp

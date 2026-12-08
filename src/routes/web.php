@@ -4,16 +4,21 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BaselineController;
+use App\Http\Controllers\BaselineHistoryController;
 use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\CharterAttachmentController;
 use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\EarnedValueController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\ExecutionController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\LessonLearnedController;
+use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
 use App\Http\Controllers\PlanningController;
@@ -28,6 +33,7 @@ use App\Http\Controllers\QualityController;
 use App\Http\Controllers\RaciController;
 use App\Http\Controllers\RiskCategoryController;
 use App\Http\Controllers\RiskController;
+use App\Http\Controllers\RiskTrackingController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
@@ -37,8 +43,10 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkLogController;
+use App\Models\ChangeRequest;
 use App\Models\Communication;
 use App\Models\Incident;
+use App\Models\LessonLearned;
 use App\Models\Project;
 use App\Models\QualityCriterion;
 use App\Models\Risk;
@@ -137,7 +145,7 @@ foreach (['member' => TeamMember::class, 'risk' => Risk::class, 'communication' 
 Route::bind('category', static fn (string $value): RiskCategory => RiskCategory::query()->findOrFail($value));
 
 // Spec 007: los recursos hijo de la ejecución se limitan a su proyecto; uno de otro proyecto responde 404.
-foreach (['task' => Task::class, 'log' => WorkLog::class, 'incident' => Incident::class] as $parameter => $model) {
+foreach (['task' => Task::class, 'log' => WorkLog::class, 'incident' => Incident::class, 'changeRequest' => ChangeRequest::class, 'lesson' => LessonLearned::class] as $parameter => $model) {
     Route::bind($parameter, static function (string $value, RouteDefinition $route) use ($model): object {
         $project = $route->parameter('project');
         $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
@@ -264,4 +272,28 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/proyectos/{project}/ejecucion/entregas', [DeliveryController::class, 'index'])->name('deliveries.index');
     Route::post('/proyectos/{project}/ejecucion/entregas/{delivery}/presentar', [DeliveryController::class, 'present'])->name('deliveries.present');
     Route::post('/proyectos/{project}/ejecucion/entregas/{delivery}/decision', [DeliveryController::class, 'decide'])->name('deliveries.decide');
+});
+
+// Spec 008: fase de Seguimiento, control y cambios (contracts/rutas.md).
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/proyectos/{project}/seguimiento', [MonitoringController::class, 'show'])->name('monitoring.show');
+
+    Route::get('/proyectos/{project}/seguimiento/valor-ganado', [EarnedValueController::class, 'index'])->name('evm.index');
+    Route::post('/proyectos/{project}/seguimiento/valor-ganado', [EarnedValueController::class, 'store'])->name('evm.store');
+
+    Route::get('/proyectos/{project}/seguimiento/cambios', [ChangeRequestController::class, 'index'])->name('changes.index');
+    Route::post('/proyectos/{project}/seguimiento/cambios', [ChangeRequestController::class, 'store'])->name('changes.store');
+    Route::post('/proyectos/{project}/seguimiento/cambios/sin-cambios', [ChangeRequestController::class, 'declareNone'])->name('changes.none');
+    Route::post('/proyectos/{project}/seguimiento/cambios/{changeRequest}/decision', [ChangeRequestController::class, 'decide'])->name('changes.decide');
+    Route::get('/proyectos/{project}/seguimiento/cambios/{changeRequest}/adjunto', [ChangeRequestController::class, 'attachment'])->name('changes.attachment');
+
+    Route::get('/proyectos/{project}/seguimiento/versiones', [BaselineHistoryController::class, 'index'])->name('monitoring.baselines');
+
+    Route::get('/proyectos/{project}/seguimiento/riesgos', [RiskTrackingController::class, 'index'])->name('risk-tracking.index');
+    Route::post('/proyectos/{project}/seguimiento/riesgos/{risk}/seguimiento', [RiskTrackingController::class, 'store'])->name('risk-tracking.store');
+
+    Route::get('/proyectos/{project}/seguimiento/lecciones', [LessonLearnedController::class, 'index'])->name('lessons.index');
+    Route::post('/proyectos/{project}/seguimiento/lecciones', [LessonLearnedController::class, 'store'])->name('lessons.store');
+    Route::put('/proyectos/{project}/seguimiento/lecciones/{lesson}', [LessonLearnedController::class, 'update'])->name('lessons.update');
+    Route::delete('/proyectos/{project}/seguimiento/lecciones/{lesson}', [LessonLearnedController::class, 'destroy'])->name('lessons.destroy');
 });

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\ProjectScoped;
+use App\Policies\MonitoringPolicy;
 use App\Policies\ProjectScopePolicy;
 use App\Policies\ScorecardPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('cmi.view-index', [ScorecardPolicy::class, 'viewIndex']);
         Gate::define('cmi.view-portfolio', [ScorecardPolicy::class, 'viewPortfolio']);
         Gate::define('cmi.view-project', [ScorecardPolicy::class, 'viewProject']);
+
+        Gate::define('monitoring.view', [MonitoringPolicy::class, 'view']);
+        Gate::define('monitoring.manage-evm', [MonitoringPolicy::class, 'manageEvm']);
+        Gate::define('monitoring.manage-changes', [MonitoringPolicy::class, 'manageChanges']);
+        Gate::define('monitoring.manage-risks', [MonitoringPolicy::class, 'manageRiskFollowup']);
+        Gate::define('monitoring.manage-lessons', [MonitoringPolicy::class, 'manageLessons']);
 
         Gate::guessPolicyNamesUsing(static function (string $modelClass): array {
             $classDirname = str_replace('/', '\\', dirname(str_replace('\\', '/', $modelClass)));

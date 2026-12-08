@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Enums\BaselineKind;
 use App\Enums\Phase;
 use App\Enums\PlanStatus;
+use App\Exceptions\Monitoring\BaselineNotFrozen;
 use App\Exceptions\Planning\PlanFreezing;
 use App\Exceptions\Planning\StalePlan;
 use App\Models\PlanBaseline;
 use App\Models\Project;
 use App\Models\ProjectPlan;
 use App\Models\User;
+use App\Services\Monitoring\BaselineChangeApplier;
 use App\Services\Planning\BudgetSummary;
 use App\Services\Planning\ScopeTree;
 use Closure;
@@ -28,6 +30,7 @@ class BaselineService
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly ?BaselineChangeApplier $changeApplier = null,
     ) {}
 
     /**
@@ -142,14 +145,72 @@ class BaselineService
     }
 
     /**
-     * Para la spec 008: crea la versión `n + 1` de una línea base a partir de una solicitud de cambio aprobada y aplica
-     * el cambio al plan vivo con escritura condicional por versión. Se documenta aquí la firma; la implementa la 008.
+     * Crea la versión `n + 1` de una línea base a partir de una solicitud de cambio aprobada y aplica
+     * el cambio al plan vivo con escritura condicional por versión (spec 008, ADR-006).
      *
      * @param  array<string, mixed>  $changes
+     *
+     * @throws BaselineNotFrozen
+     * @throws StalePlan
      */
     public function applyApprovedChange(Project $project, BaselineKind $kind, array $changes, string $changeRequestId, User $by): PlanBaseline
     {
-        throw new \LogicException('La spec 008 implementa los cambios de línea base aprobados.');
+        $this->reconcile($project);
+        $plan = ProjectPlan::query()->where('project_id', $project->getProjectId())->first();
+
+        if ($plan === null || ! $plan->isFrozen()) {
+            throw new BaselineNotFrozen;
+        }
+
+        $sourceMeta = is_array($changes['source_meta'] ?? null) ? $changes['source_meta'] : [];
+        $applier = $this->changeApplier ?? new BaselineChangeApplier;
+        $updatedFields = $applier->apply($plan, $kind, $changes);
+
+        $currentBaseline = $this->current($project, $kind);
+        $previousVersion = $currentBaseline !== null ? $currentBaseline->version : 0;
+        $nextVersion = $previousVersion + 1;
+
+        $applied = $plan->applyAtomicUpdate(
+            ['version' => $plan->version, 'status' => PlanStatus::Frozen->value],
+            [
+                '$set' => array_merge($updatedFields, [
+                    'baseline_version' => max($plan->baseline_version, $nextVersion),
+                    'updated_by' => (string) $by->getKey(),
+                ]),
+                '$inc' => ['version' => 1],
+            ],
+        );
+
+        if (! $applied) {
+            throw new StalePlan;
+        }
+
+        $freshPlan = $plan->fresh() ?? $plan;
+        $source = array_merge($sourceMeta, [
+            'type' => 'change_request',
+            'change_request_id' => $changeRequestId,
+        ]);
+
+        $newBaseline = PlanBaseline::query()->create([
+            'project_id' => $project->getProjectId(),
+            'kind' => $kind->value,
+            'version' => $nextVersion,
+            'snapshot' => $this->snapshot($freshPlan, $kind),
+            'source' => $source,
+            'frozen_by' => (string) $by->getKey(),
+            'frozen_at' => now(),
+        ]);
+
+        $this->audit->record(
+            'baseline.version_created',
+            'plan_baseline',
+            (string) $newBaseline->getKey(),
+            ['kind' => $kind->value, 'version' => $previousVersion],
+            ['kind' => $kind->value, 'version' => $nextVersion, 'change_request_id' => $changeRequestId],
+            $by,
+        );
+
+        return $newBaseline;
     }
 
     /**

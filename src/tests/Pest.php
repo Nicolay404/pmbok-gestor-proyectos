@@ -4,6 +4,7 @@ use App\Enums\Phase;
 use App\Enums\ProjectStatus;
 use App\Models\Incident;
 use App\Models\IncidentDeclaration;
+use App\Models\PlanBaseline;
 use App\Models\Project;
 use App\Models\ProjectCharter;
 use App\Models\ProjectPlan;
@@ -12,6 +13,7 @@ use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Models\WorkLog;
+use App\Services\Planning\ScopeTree;
 use App\Services\ProjectService;
 use Database\Factories\ProjectFactory;
 use Database\Seeders\DeliverableTemplateSeeder;
@@ -334,4 +336,90 @@ function declareNoIncidentsFor(Project $project, User $by): IncidentDeclaration
         'declared_by' => (string) $by->getKey(),
         'declared_at' => now(),
     ]);
+}
+
+/*
+| Ayudas de la spec 008: proyectos en Seguimiento y control y líneas base congeladas listas para EVM y cambios.
+*/
+
+/**
+ * Proyecto en Seguimiento y control con los 3 entregables obligatorios de la plantilla.
+ *
+ * @param  array<string, string>  $statuses
+ */
+function monitoringProject(User $manager, array $statuses = [], ProjectStatus $status = ProjectStatus::Active, Phase $phase = Phase::MonitoringControl): Project
+{
+    $names = [
+        'earned_value_report' => 'Informe de valor ganado',
+        'change_log' => 'Registro de solicitudes de cambio',
+        'risk_followup' => 'Seguimiento de riesgos y lecciones',
+    ];
+
+    $deliverables = [];
+    $order = 0;
+    foreach ($names as $key => $name) {
+        $deliverables[] = ProjectFactory::deliverable(Phase::MonitoringControl, true, $statuses[$key] ?? 'pending', [
+            'key' => $key,
+            'name' => $name,
+            'order' => ++$order,
+        ]);
+    }
+
+    return Project::factory()->managedBy($manager)->inPhase($phase)->withStatus($status)->withDeliverables($deliverables)->create();
+}
+
+/**
+ * Estado de cada entregable de Seguimiento y control por su clave.
+ *
+ * @return array<string, string>
+ */
+function monitoringStatuses(Project $project): array
+{
+    return collect($project->fresh()->deliverablesFor(Phase::MonitoringControl))->mapWithKeys(
+        fn (array $item): array => [$item['key'] => $item['status']],
+    )->all();
+}
+
+/**
+ * Crea un plan congelado con sus 3 líneas base v1 (`scope`, `schedule`, `cost`) usando fechas y montos exactos.
+ *
+ * @param  list<array<string, mixed>>  $scopeItems
+ * @param  list<array<string, mixed>>  $activities
+ * @param  list<array<string, mixed>>  $budgetLines
+ */
+function frozenBaselinesFor(Project $project, array $scopeItems, array $activities, array $budgetLines, string $approach = 'predictive'): ProjectPlan
+{
+    $storedActivities = ProjectPlan::storeActivities($activities);
+    $plan = ProjectPlan::factory()->forProject($project)->frozen()->create([
+        'approach' => $approach,
+        'approach_rationale' => 'Enfoque de prueba para seguimiento y control.',
+        'scope_statement' => ['included' => 'Alcance base.', 'excluded' => 'Exclusiones base.'],
+        'scope_items' => $scopeItems,
+        'activities' => $storedActivities,
+        'budget_lines' => $budgetLines,
+        'baseline_version' => 1,
+    ]);
+
+    $totalCents = array_sum(array_map(static fn (array $line): int => (int) $line['amount_cents'], $budgetLines));
+    $source = ['type' => 'phase_approval', 'transition_id' => 't-plan', 'approved_on' => now()->toDateString(), 'approver' => ['name' => 'Sponsor', 'role' => 'Patrocinador']];
+    $codes = ScopeTree::codes($scopeItems);
+    $codedItems = array_map(static fn (array $item): array => $item + ['code' => $codes[$item['id']] ?? null], $scopeItems);
+
+    foreach ([
+        'scope' => ['approach' => $approach, 'approach_rationale' => $plan->approach_rationale, 'scope_statement' => $plan->scope_statement, 'items' => $codedItems],
+        'schedule' => ['activities' => $storedActivities],
+        'cost' => ['lines' => $budgetLines, 'total_cents' => $totalCents],
+    ] as $kind => $snapshot) {
+        PlanBaseline::query()->create([
+            'project_id' => $project->getProjectId(),
+            'kind' => $kind,
+            'version' => 1,
+            'snapshot' => $snapshot,
+            'source' => $source,
+            'frozen_by' => $project->getProjectManagerId(),
+            'frozen_at' => now(),
+        ]);
+    }
+
+    return $plan;
 }

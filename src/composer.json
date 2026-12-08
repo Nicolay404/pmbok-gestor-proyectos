@@ -72,7 +72,7 @@
         ],
         "lint": "pint --test",
         "analyse": "phpstan analyse --memory-limit=1G --no-progress",
-        "test:coverage": "pest --coverage --coverage-clover=coverage.xml --log-junit=junit.xml"
+        "test:coverage": "@php -d memory_limit=512M vendor/bin/pest --coverage --coverage-clover=coverage.xml --log-junit=junit.xml"
     },
     "extra": {
         "laravel": {
