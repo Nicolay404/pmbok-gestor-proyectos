@@ -77,4 +77,20 @@ trait CleansMongoCollections
             $database->selectCollection($collection)->deleteMany([]);
         }
     }
+
+    /**
+     * Limpia las colecciones de las specs 002 a 007 (tareas, registros de trabajo, incidentes y entregas).
+     */
+    protected function cleanSpec007Collections(): void
+    {
+        $this->cleanSpec006Collections();
+
+        /** @var Connection $connection */
+        $connection = DB::connection('mongodb');
+        $database = $connection->getDatabase();
+
+        foreach (['tasks', 'work_logs', 'incidents', 'incident_declarations', 'delivery_items'] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    }
 }

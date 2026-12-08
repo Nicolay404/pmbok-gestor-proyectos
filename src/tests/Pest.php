@@ -6,7 +6,10 @@ use App\Models\Project;
 use App\Models\ProjectCharter;
 use App\Models\ProjectPlan;
 use App\Models\Stakeholder;
+use App\Models\Task;
+use App\Models\TeamMember;
 use App\Models\User;
+use App\Models\WorkLog;
 use App\Services\ProjectService;
 use Database\Factories\ProjectFactory;
 use Database\Seeders\DeliverableTemplateSeeder;
@@ -218,4 +221,98 @@ function completePlanFor(Project $project, User $manager): ProjectPlan
         'created_by' => (string) $manager->getKey(),
         'updated_by' => (string) $manager->getKey(),
     ]);
+}
+
+/*
+| Ayudas de la spec 007: proyecto en Ejecución, plan congelado, tareas y registros de trabajo.
+*/
+
+/**
+ * @param  array<string, string>  $statuses  Estado por clave de entregable ('completed' o 'pending').
+ */
+function executionProject(User $manager, array $statuses = [], ProjectStatus $status = ProjectStatus::Active, Phase $phase = Phase::Execution): Project
+{
+    $names = [
+        'task_board' => 'Tareas con responsable y avance',
+        'actuals_log' => 'Registro de horas y costos reales',
+        'issue_log' => 'Registro de incidentes',
+        'client_acceptance' => 'Entregables con aceptación del cliente',
+    ];
+
+    $deliverables = [];
+    $order = 0;
+    foreach ($names as $key => $name) {
+        $deliverables[] = ProjectFactory::deliverable(Phase::Execution, true, $statuses[$key] ?? 'pending', [
+            'key' => $key,
+            'name' => $name,
+            'order' => ++$order,
+        ]);
+    }
+
+    return Project::factory()->managedBy($manager)->inPhase($phase)->withStatus($status)->withDeliverables($deliverables)->create();
+}
+
+/**
+ * Estado de cada entregable de Ejecución por su clave.
+ *
+ * @return array<string, string>
+ */
+function executionStatuses(Project $project): array
+{
+    return collect($project->fresh()->deliverablesFor(Phase::Execution))->mapWithKeys(
+        fn (array $item): array => [$item['key'] => $item['status']],
+    )->all();
+}
+
+/**
+ * Plan congelado e híbrido: un paquete de trabajo (con la actividad "Construcción"), un elemento de backlog,
+ * una actividad sin alcance y un hito. Los ids son estables y se leen de `scope_items` y `activities`.
+ */
+function executionPlanFor(Project $project): ProjectPlan
+{
+    $package = planScopeItem(['name' => 'Plataforma web', 'position' => 1]);
+    $story = planScopeItem(['kind' => 'backlog', 'name' => 'Consultar horarios', 'position' => 1, 'acceptance_criterion' => 'Muestra los horarios del día.']);
+    $build = planActivity(['name' => 'Construcción', 'scope_item_id' => $package['id'], 'order' => 1]);
+    $loose = planActivity(['name' => 'Capacitación', 'order' => 2]);
+    $milestone = planActivity([
+        'name' => 'Entrega del MVP',
+        'is_milestone' => true,
+        'start' => $build['end']->copy(),
+        'end' => $build['end']->copy(),
+        'predecessor_ids' => [$build['id']],
+        'order' => 3,
+    ]);
+
+    return ProjectPlan::factory()->forProject($project)->frozen()->create([
+        'approach' => 'hybrid',
+        'approach_rationale' => 'Núcleo estable y mejoras iterativas.',
+        'scope_statement' => ['included' => 'Portal de tutorías.', 'excluded' => 'Aplicación móvil.'],
+        'scope_items' => [$package, $story],
+        'activities' => [$build, $loose, $milestone],
+        'budget_lines' => [planBudgetLine($build['id'])],
+    ]);
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function createMemberFor(Project $project, array $overrides = []): TeamMember
+{
+    return TeamMember::factory()->forProject($project)->create($overrides);
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function createTaskFor(Project $project, array $overrides = []): Task
+{
+    return Task::factory()->forProject($project)->create($overrides);
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function createWorkLogFor(Task $task, array $overrides = []): WorkLog
+{
+    return WorkLog::factory()->forTask($task)->create($overrides);
 }

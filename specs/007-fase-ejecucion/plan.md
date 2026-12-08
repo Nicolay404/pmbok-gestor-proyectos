@@ -197,6 +197,15 @@ Si el PR 1 supera unos 70 archivos, se divide en tablero por un lado y horas y c
 | Bases locales con proyectos de demostración ya sembrados y completados a mano | `ExecutionDemoSeeder` los completa sin duplicar y las migraciones reabren lo completado a mano en proyectos que siguen en Ejecución. |
 | La 008 (rafapalacios5) necesita el avance y el costo real | El contrato [ejecucion-y-motor.md](contracts/ejecucion-y-motor.md) fija el servicio de lectura y sus ids estables. Se le avisa en el PR. |
 
+## Desviaciones del PR 1
+
+| Qué | Previsto | Hecho | Motivo |
+|---|---|---|---|
+| Arrastre de tarjetas (T027, `resources/js/kanban.js`) | Mejora progresiva opcional | No implementado en el PR 1 | Es opcional y secundario: toda acción existe con «Mover a» y teclado. Se evita el riesgo de hallazgos de accesibilidad y de Sonar; puede añadirse después sin tocar el resto. |
+| Alta de un registro de trabajo | Ruta `worklogs.store` por tarea | Igual, y la página de registros abre el diálogo de alta con `?nuevo={id de la tarea}` | El contrato fija el alta por tarea; el parámetro solo abre el diálogo único, como `?registro=` abre el de corrección. |
+| Error de horas y monto | Error junto a cada campo | Si faltan ambos, el error "Indica horas o un monto mayor que cero" sale junto a las horas | Evita duplicar el mensaje en dos campos. |
+| Excepciones de Ejecución | Familia propia | Extienden `PlanningException` | Reutilizan `HandlesPlanningActions::attempt()` sin tocar la 006. |
+
 ## Complexity Tracking
 
 Sin violaciones de la constitución que justificar.
