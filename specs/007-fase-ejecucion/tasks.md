@@ -25,9 +25,9 @@
 
 **Propósito**: soporte de pruebas.
 
-- [ ] T001 Verificar que la suite actual (specs 001 a 006) pasa con `composer test` antes de empezar
-- [ ] T002 [P] Añadir `cleanSpec007Collections()` al trait de limpieza: llama a `cleanSpec006Collections()` y vacía `tasks`, `work_logs`, `incidents`, `incident_declarations` y `delivery_items`, en `src/tests/Concerns/CleansMongoCollections.php`
-- [ ] T003 [P] Añadir las ayudas de Pest en `src/tests/Pest.php`, con nombres que no choquen con los existentes (`planningProject`, `createPlanFor`, `completePlanFor`, ...):
+- [X] T001 Verificar que la suite actual (specs 001 a 006) pasa con `composer test` antes de empezar
+- [X] T002 [P] Añadir `cleanSpec007Collections()` al trait de limpieza: llama a `cleanSpec006Collections()` y vacía `tasks`, `work_logs`, `incidents`, `incident_declarations` y `delivery_items`, en `src/tests/Concerns/CleansMongoCollections.php`
+- [X] T003 [P] Añadir las ayudas de Pest en `src/tests/Pest.php`, con nombres que no choquen con los existentes (`planningProject`, `createPlanFor`, `completePlanFor`, ...):
   - `executionProject(User $manager, array $statuses = [], ProjectStatus $status = ProjectStatus::Active, Phase $phase = Phase::Execution): Project`, un proyecto en esa fase con los 4 entregables de Ejecución de la plantilla con sus claves, pendientes salvo los indicados;
   - `executionStatuses(Project $project): array`, el estado de cada entregable por clave;
   - `executionPlanFor(Project $project): ProjectPlan`, un plan congelado con un paquete de trabajo, un elemento de backlog, dos actividades (una vinculada al paquete) y un hito;
