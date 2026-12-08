@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Sin marcas de aclaración pendiente abiertas
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Validación completada sin marcas `[NEEDS CLARIFICATION]` abiertas.
+- Validación completada sin preguntas ni aclaraciones pendientes abiertas.
 - Todas las decisiones críticas de negocio quedaron documentadas en la sección `Clarifications` en alineación con `ADR-002`, `ADR-005`, `ADR-006` y los contratos de las specs 003, 006 y 007.
 - Lista para avanzar a `/speckit-plan`.
