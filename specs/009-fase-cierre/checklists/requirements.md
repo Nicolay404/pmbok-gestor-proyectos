@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Dos asunciones quedan para la fase `clarify`: si los incidentes abiertos bloquean el cierre y quién puede consultar las lecciones de proyectos cerrados.
+- Las dos asunciones pendientes (incidentes abiertos y visibilidad de lecciones) se resolvieron en `clarify`.

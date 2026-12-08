@@ -8,6 +8,13 @@
 
 **Input**: User description: "Para cerrar un proyecto el gerente debe confirmar que todos los entregables fueron aceptados y que no quedan solicitudes de cambio pendientes, generar un informe final que compare el resultado real con las líneas base de alcance, cronograma, costo y calidad, y consolidar las lecciones aprendidas. Tras la aprobación del cierre, el proyecto queda archivado en modo de solo lectura, se puede consultar y sus lecciones aprendidas quedan disponibles para otros proyectos del portafolio."
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: ¿Los incidentes abiertos bloquean la aprobación del cierre? → A: No, solo se muestran como advertencia en la verificación; el cierre se bloquea únicamente por entregas no aceptadas y solicitudes de cambio pendientes.
+- Q: ¿Quién puede consultar la biblioteca de lecciones de proyectos cerrados? → A: Todo usuario autenticado; se comparte solo la lección y su proyecto de origen, sin exponer otros datos del proyecto.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Verificación de condiciones de cierre (Priority: P1)
@@ -116,7 +123,7 @@ El sistema debe respetar el aislamiento por proyecto y el mínimo privilegio en 
 
 - **Proyecto sin líneas base congeladas**: no debería llegar a Cierre; si ocurre, el informe muestra estado vacío explicando el motivo y el cierre no puede aprobarse.
 - **Entregas rechazadas**: una entrega rechazada cuenta como no aceptada y bloquea el cierre hasta que se corrija y se acepte.
-- **Incidentes abiertos**: se informan en la verificación; la regla de si bloquean o solo advierten queda definida en las asunciones.
+- **Incidentes abiertos**: se informan en la verificación; solo advierten y no bloquean el cierre.
 - **Cambio en las condiciones después de guardar el informe**: el informe guardado conserva sus cifras, pero la aprobación exige que las condiciones se cumplan en el momento de aprobar.
 - **Aprobación concurrente**: si dos usuarios intentan aprobar el cierre a la vez, solo una aprobación prevalece y la otra recibe un mensaje claro.
 - **Retroceso desde Cierre**: mientras el proyecto no esté Cerrado, los registros del informe y la consolidación se conservan intactos si el proyecto vuelve a una fase anterior.
@@ -193,8 +200,8 @@ El sistema debe respetar el aislamiento por proyecto y el mínimo privilegio en 
 - La fase de Cierre se alcanza ya desde el motor de fases existente (spec 003); esta spec añade su contenido, las condiciones y el archivo, no el motor.
 - La aprobación del cierre reutiliza el registro de aprobaciones por interesado (ADR-002 y spec 003); el proyecto pasa a Cerrado al aprobarse.
 - El cálculo de valor ganado, las solicitudes de cambio y las lecciones aprendidas vienen de la spec 008; las entregas, incidentes y avance vienen de la spec 007.
-- Los incidentes abiertos se informan en la verificación como advertencia y no bloquean el cierre; la regla de bloqueo es solo para entregas no aceptadas y cambios pendientes (a confirmar en la aclaración).
+- Los incidentes abiertos se informan en la verificación como advertencia y no bloquean el cierre; la regla de bloqueo es solo para entregas no aceptadas y cambios pendientes (confirmado en la aclaración).
 - La calidad se compara con los criterios de calidad definidos en Planificación y su cumplimiento registrado en Ejecución; la forma exacta de medirlo se define en el plan.
-- Las lecciones de un proyecto cerrado son visibles para todo usuario autenticado con acceso al portafolio; se comparte solo la lección y su proyecto de origen (a confirmar en la aclaración).
+- Las lecciones de un proyecto cerrado son visibles para todo usuario autenticado; se comparte solo la lección y su proyecto de origen (confirmado en la aclaración).
 - La reapertura de un proyecto cerrado queda fuera de alcance de esta spec.
 - Que el proyecto cerrado cuente en el CMI del portafolio es parte de la spec 010; aquí solo se garantiza que sus datos permanecen consultables.
