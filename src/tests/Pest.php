@@ -4,6 +4,7 @@ use App\Enums\Phase;
 use App\Enums\ProjectStatus;
 use App\Models\Incident;
 use App\Models\IncidentDeclaration;
+use App\Models\PlanBaseline;
 use App\Models\Project;
 use App\Models\ProjectCharter;
 use App\Models\ProjectPlan;
@@ -12,6 +13,7 @@ use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Models\WorkLog;
+use App\Services\Planning\ScopeTree;
 use App\Services\ProjectService;
 use Database\Factories\ProjectFactory;
 use Database\Seeders\DeliverableTemplateSeeder;
@@ -400,7 +402,7 @@ function frozenBaselinesFor(Project $project, array $scopeItems, array $activiti
 
     $totalCents = array_sum(array_map(static fn (array $line): int => (int) $line['amount_cents'], $budgetLines));
     $source = ['type' => 'phase_approval', 'transition_id' => 't-plan', 'approved_on' => now()->toDateString(), 'approver' => ['name' => 'Sponsor', 'role' => 'Patrocinador']];
-    $codes = \App\Services\Planning\ScopeTree::codes($scopeItems);
+    $codes = ScopeTree::codes($scopeItems);
     $codedItems = array_map(static fn (array $item): array => $item + ['code' => $codes[$item['id']] ?? null], $scopeItems);
 
     foreach ([
@@ -408,7 +410,7 @@ function frozenBaselinesFor(Project $project, array $scopeItems, array $activiti
         'schedule' => ['activities' => $storedActivities],
         'cost' => ['lines' => $budgetLines, 'total_cents' => $totalCents],
     ] as $kind => $snapshot) {
-        \App\Models\PlanBaseline::query()->create([
+        PlanBaseline::query()->create([
             'project_id' => $project->getProjectId(),
             'kind' => $kind,
             'version' => 1,

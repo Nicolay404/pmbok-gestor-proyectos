@@ -10,6 +10,7 @@ use App\Models\Stakeholder;
 use App\Models\User;
 use App\Services\DeliverableService;
 use App\Services\ExecutionDeliverableSync;
+use App\Services\MonitoringDeliverableSync;
 use App\Services\PhaseApprovalService;
 use App\Services\PlanningDeliverableSync;
 use App\Services\ProjectCharterService;
@@ -119,6 +120,13 @@ class DemoProjectSeeder extends Seeder
                 ExecutionDemoSeeder::incidentsFor($project, $passes);
                 ExecutionDemoSeeder::deliveriesFor($project, $passes);
                 app(ExecutionDeliverableSync::class)->sync($project, $manager);
+                $project = $project->fresh() ?? $project;
+            }
+
+            if ($phase === Phase::MonitoringControl) {
+                // Spec 008: valor ganado, seguimiento de riesgos y lecciones completan los entregables de seguimiento.
+                MonitoringDemoSeeder::seedForPhasePass($project, $manager);
+                app(MonitoringDeliverableSync::class)->sync($project, $manager);
                 $project = $project->fresh() ?? $project;
             }
 
