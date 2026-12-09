@@ -36,12 +36,12 @@
     {{-- Fondo de pantalla completa: la misma imagen cubriendo toda la pantalla --}}
     <div aria-hidden="true" class="guest-hero pointer-events-none fixed inset-0" style="{{ $screenStyle }}"></div>
 
-    <div class="relative mx-auto flex min-h-screen w-full max-w-[1180px] items-center p-3 sm:p-8 lg:p-14">
-        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:min-h-[min(42rem,calc(100dvh-6rem))] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
+    <div class="relative mx-auto flex min-h-screen w-full max-w-[1312px] items-center p-3 sm:p-8 lg:p-14">
+        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:min-h-[34rem] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
 
             {{-- Panel de marca: decorativo; usa la imagen si existe o las carpetas de las cinco fases si no --}}
             <section aria-hidden="true"
-                     class="guest-panel relative hidden overflow-hidden p-8 text-white lg:flex lg:flex-col lg:justify-between xl:p-10"
+                     class="guest-panel relative hidden overflow-hidden p-8 text-white lg:flex lg:flex-col lg:justify-between"
                      style="clip-path: url(#guest-panel-clip); {{ $imageStyle }}">
                 @if ($loginImage)
                     <span class="guest-panel-scrim absolute inset-0"></span>
@@ -96,9 +96,9 @@
             </section>
 
             {{-- Zona del formulario --}}
-            <main id="contenido" class="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14 xl:px-16">
+            <main id="contenido" class="flex flex-col justify-center px-6 py-8 sm:px-12 lg:px-12 lg:py-6">
                 <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
-                    <a href="{{ route('login') }}" class="mb-8 inline-flex w-fit items-center gap-3 no-underline">
+                    <a href="{{ route('login') }}" class="mb-5 inline-flex w-fit items-center gap-3 no-underline">
                         <span class="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sidebar-profundo via-primario to-sidebar-borde text-white shadow-md shadow-primario/30" aria-hidden="true">
                             <x-icon name="folder" size="size-5" />
                         </span>
@@ -111,7 +111,7 @@
                     @yield('contenido')
                 </div>
 
-                <footer class="mx-auto mt-8 w-full max-w-md border-t border-borde pt-4 text-sm text-texto-secundario">
+                <footer class="mx-auto mt-4 w-full max-w-md border-t border-borde pt-2 text-sm text-texto-secundario">
                     <a href="{{ route('estado') }}" class="inline-flex min-h-11 items-center gap-2 font-medium text-primario underline hover:text-primario-hover">
                         <x-icon name="activity" size="size-4" />
                         Consultar estado del sistema

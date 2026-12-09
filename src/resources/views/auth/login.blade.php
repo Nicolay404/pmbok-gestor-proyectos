@@ -4,7 +4,7 @@
 
 @section('contenido')
     <div>
-        <h1 class="text-balance text-3xl font-extrabold tracking-tight text-texto sm:text-4xl">Bienvenido de nuevo</h1>
+        <h1 class="text-balance text-3xl font-extrabold tracking-tight text-texto">Bienvenido de nuevo</h1>
         <p class="mt-2 text-base text-texto-secundario">
             Inicia sesión para continuar gestionando tu portafolio.
         </p>
@@ -17,7 +17,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login.store') }}" class="mt-8 space-y-5" aria-labelledby="titulo-acceso">
+    <form method="POST" action="{{ route('login.store') }}" class="mt-5 space-y-3.5" aria-labelledby="titulo-acceso">
         @csrf
         <span id="titulo-acceso" class="sr-only">Formulario de inicio de sesión</span>
 
