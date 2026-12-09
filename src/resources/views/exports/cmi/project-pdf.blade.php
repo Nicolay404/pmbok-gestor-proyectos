@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>CMI Proyecto · {{ $bsc->base->project->name }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1f1b2e; margin: 16px; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 10px; color: #1f1b2e; margin: 16px; }
         h1 { font-size: 16px; margin: 0 0 4px 0; color: #4c1d95; }
         h2 { font-size: 12px; margin: 14px 0 6px 0; color: #4c1d95; border-bottom: 1px solid #d8b4fe; padding-bottom: 3px; }
         .meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
