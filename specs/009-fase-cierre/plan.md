@@ -106,3 +106,10 @@ tests/Feature/Closing/, tests/Unit/Closing/
 - **Guardado del informe**: formulario en línea en vez de diálogo.
 - **Aprobación**: `PhaseApprovalService` sincroniza los entregables de Cierre antes de decidir y acepta la versión enviada solo si era la leída al empezar la petición; la verificación (`closing.index`) también sincroniza al abrirse.
 - **Aviso de archivo**: va dentro de `x-project-nav`, así aparece en todas las pantallas del proyecto cerrado.
+
+## Desviaciones del PR 2
+
+- **Demostración**: se añadió el proyecto "Plataforma de becas universitarias" (Activo en Cierre, condiciones cumplidas, sin informe ni consolidación) para poder recorrer el cierre; por eso los proyectos de demostración pasan de 5 a 6. `ClosingDemoSeeder::run()` completa con registros directos el informe y la consolidación de un proyecto Cerrado sembrado antes de esta spec.
+- **Solo lectura**: el barrido (`ClosedProjectReadOnlyTest`) recorre todas las rutas de escritura con hijos reales y exige 403; no encontró huecos, así que no hubo que tocar servicios ni policies.
+- **Biblioteca**: la búsqueda de texto cubre título, situación, recomendación y nombre del proyecto; el enlace al proyecto de origen solo aparece a quien puede verlo.
+

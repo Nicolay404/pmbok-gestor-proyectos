@@ -16,13 +16,13 @@ beforeEach(function (): void {
     seedProjectCatalogs();
 });
 
-it('crea 5 proyectos, uno por fase, repartidos entre los gerentes de demostración (FR-021)', function (): void {
+it('crea 6 proyectos, uno por fase y uno más en Cierre, repartidos entre los gerentes de demostración (FR-021)', function (): void {
     (new DemoProjectSeeder)->run();
 
     $projects = Project::all();
-    expect($projects)->toHaveCount(5);
+    expect($projects)->toHaveCount(6);
 
-    $phases = $projects->map(fn (Project $project): string => $project->current_phase->value)->sort()->values()->all();
+    $phases = $projects->map(fn (Project $project): string => $project->current_phase->value)->unique()->sort()->values()->all();
     expect($phases)->toBe(collect(Phase::values())->sort()->values()->all());
 
     $managerIds = User::query()->whereIn('email', ['gerente1@pmbok.local', 'gerente2@pmbok.local', 'gerente3@pmbok.local'])
@@ -66,5 +66,5 @@ it('es idempotente', function (): void {
     (new DemoProjectSeeder)->run();
     (new DemoProjectSeeder)->run();
 
-    expect(Project::query()->count())->toBe(5);
+    expect(Project::query()->count())->toBe(6);
 });
