@@ -5,7 +5,7 @@
     $danger = $base.' border-salud-rojo text-salud-rojo hover:bg-salud-rojo-fondo';
 @endphp
 
-<section aria-labelledby="interesados-titulo" class="table-region overflow-hidden rounded-tarjeta border border-borde">
+<section aria-label="Tabla de interesados" class="table-region overflow-hidden rounded-tarjeta border border-borde">
     <table class="w-full min-w-[960px] border-collapse text-left text-sm">
         <caption class="sr-only">Interesados del proyecto {{ $project->name }}</caption>
         <thead>

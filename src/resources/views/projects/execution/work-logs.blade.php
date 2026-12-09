@@ -92,7 +92,7 @@
                     <p class="mt-1 text-sm text-texto-secundario">Registra las horas y los costos desde la tabla de tareas de abajo.</p>
                 </div>
             @else
-                <div class="mt-5 overflow-x-auto">
+                <div role="region" tabindex="0" aria-label="Tabla de registros de trabajo, desplazable" class="mt-5 overflow-x-auto">
                     <table class="w-full min-w-[40rem] text-left text-sm">
                         <caption class="sr-only">Registros de trabajo del proyecto</caption>
                         <thead>
