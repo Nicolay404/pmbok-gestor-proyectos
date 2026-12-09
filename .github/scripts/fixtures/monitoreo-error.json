@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "status": "error",
+  "reason": "La aplicación no respondió en /estado en 120 s",
+  "sha": "3970d31c0f6c5b2e9e7c1d1a4b0f2f3a5c6d7e8f",
+  "window": null,
+  "metrics": { "p95_ms": null, "error_rate_pct": null, "rps": null, "memory_max_mb": null },
+  "k6": { "requests": null, "p95_ms": null },
+  "panel": { "available": false, "reason": "No se ejecutó la prueba de carga" }
+}
