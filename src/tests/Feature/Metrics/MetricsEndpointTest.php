@@ -34,6 +34,12 @@ it('no crea sesión ni cookies', function () {
     $this->get('/metrics')->assertOk()->assertHeaderMissing('Set-Cookie');
 });
 
+it('cierra el endpoint en producción si METRICS_TOKEN está vacío', function () {
+    $this->app['env'] = 'production';
+
+    $this->get('/metrics')->assertForbidden();
+});
+
 it('rechaza con 403 sin token cuando METRICS_TOKEN está definido', function () {
     config(['metrics.token' => 'secreto-de-pruebas']);
 

@@ -11,7 +11,8 @@
 	root * /app/public
 	encode zstd br gzip
 
-	@metrics path /metrics /metrics/*
+	# También /index.php/metrics: php_server separa la ruta en .php y Laravel vería /metrics.
+	@metrics path /metrics* /index.php/metrics*
 	respond @metrics 404
 
 	php_server

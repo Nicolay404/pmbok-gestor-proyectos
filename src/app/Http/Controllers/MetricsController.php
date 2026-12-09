@@ -11,6 +11,7 @@ use Illuminate\Http\Response;
  *
  * Se registra fuera del grupo web: sin sesión, cookies ni CSRF. Si METRICS_TOKEN está definido,
  * exige la cabecera Authorization: Bearer con ese valor.
+ * En producción, un token vacío cierra el endpoint (403).
  */
 class MetricsController extends Controller
 {
@@ -18,7 +19,8 @@ class MetricsController extends Controller
     {
         $token = (string) config('metrics.token', '');
 
-        if ($token !== '' && ! hash_equals($token, (string) $request->bearerToken())) {
+        // En producción el token es obligatorio: sin él, el endpoint se cierra en lugar de abrirse.
+        if (($token === '' && app()->isProduction()) || ($token !== '' && ! hash_equals($token, (string) $request->bearerToken()))) {
             return response('', 403);
         }
 

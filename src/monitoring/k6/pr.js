@@ -47,7 +47,12 @@ function login() {
         { _token: token, email, password: PASSWORD },
         { tags: { name: 'login' } },
     );
-    check(res, { 'sesión iniciada': (r) => r.status === 200 && !r.url.includes('/iniciar-sesion') });
+    const loggedIn = check(res, { 'sesión iniciada': (r) => r.status === 200 && !r.url.includes('/iniciar-sesion') });
+    if (!loggedIn) {
+        // Sin sesión no se mide la página de login como si fuera el portafolio: se reintenta en la siguiente iteración.
+        projectIds = null;
+        return;
+    }
 
     const list = http.get(`${BASE_URL}/proyectos`, { tags: { name: 'proyectos' } });
     const ids = new Set();

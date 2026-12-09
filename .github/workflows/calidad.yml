@@ -128,6 +128,8 @@ jobs:
     name: monitoreo
     runs-on: ubuntu-latest
     timeout-minutes: 7
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: src
@@ -142,6 +144,11 @@ jobs:
       # Valores aleatorios y efímeros: no hay secretos en el runner (también en PR desde forks).
       - name: Generar entorno efímero
         run: |
+          DEMO_PASSWORD=$(grep -oP "DEMO_PASSWORD = '\K[^']+" database/seeders/UserSeeder.php || true)
+          if [ -z "$DEMO_PASSWORD" ]; then
+            echo "::error::No se encontró DEMO_PASSWORD en database/seeders/UserSeeder.php"
+            exit 1
+          fi
           {
             echo "APP_IMAGE=pmbok-app:ci"
             echo "APP_PULL_POLICY=never"
@@ -150,7 +157,10 @@ jobs:
             echo "GF_ADMIN_USER=admin"
             echo "GF_ADMIN_PASSWORD=$(openssl rand -hex 16)"
             echo "GF_RENDERER_TOKEN=$(openssl rand -hex 16)"
-            echo "DEMO_PASSWORD=$(grep -oP "DEMO_PASSWORD = '\K[^']+" database/seeders/UserSeeder.php)"
+            echo "DEMO_PASSWORD=$DEMO_PASSWORD"
+            echo "GRAFANA_PORT=3000"
+            echo "PROMETHEUS_PORT=9090"
+            echo "APP_PORT=8080"
           } > .env.ci
           mkdir -p informe
           chmod 777 informe
