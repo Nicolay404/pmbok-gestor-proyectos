@@ -156,7 +156,11 @@ jobs:
             echo "METRICS_TOKEN=$(openssl rand -hex 24)"
             echo "GF_ADMIN_USER=admin"
             echo "GF_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            echo "GF_VIEWER_USER=lector"
+            echo "GF_VIEWER_PASSWORD=$(openssl rand -hex 16)"
             echo "GF_RENDERER_TOKEN=$(openssl rand -hex 16)"
+            echo "GF_RENDERING_SERVER_URL=http://renderer:8081/render"
+            echo "GF_RENDERING_CALLBACK_URL=http://grafana:3000/"
             echo "DEMO_PASSWORD=$DEMO_PASSWORD"
             echo "GRAFANA_PORT=3000"
             echo "PROMETHEUS_PORT=9090"
@@ -181,7 +185,8 @@ jobs:
       - name: Descargar imágenes y levantar el entorno
         run: |
           docker compose --profile carga --profile captura pull --ignore-buildable --ignore-pull-failures
-          docker compose up -d --wait
+          # Sin grafana-init: es de un solo uso y termina, y --wait lo trataría como un fallo.
+          docker compose up -d --wait app mongodb prometheus grafana cadvisor
 
       - name: Cargar datos de demostración
         run: docker compose exec -T app php artisan db:seed --force
