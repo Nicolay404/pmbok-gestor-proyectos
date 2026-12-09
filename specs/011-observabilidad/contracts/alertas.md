@@ -21,7 +21,7 @@
 | `provisioning/alerting-discord/contact-point.yaml` | Contact point `equipo-discord`, `type: discord`, `url: $DISCORD_WEBHOOK_URL` |
 | `provisioning/alerting-discord/policies.yaml` | Política por defecto → `equipo-discord`, `group_by: [alertname]`, `repeat_interval: 4h` |
 
-El entrypoint de Grafana copia esa carpeta a `provisioning/alerting/` **solo si** `DISCORD_WEBHOOK_URL` no está vacía. Sin webhook, Grafana arranca igual y las alertas se ven en Alerting → Alert rules y en su historial. La resolución también se notifica.
+El provisioning del repositorio se monta de solo lectura en `/etc/grafana/provisioning-src`; el entrypoint lo copia a `/etc/grafana/provisioning` y añade esa carpeta **solo si** `DISCORD_WEBHOOK_URL` no está vacía (nunca escribe en la copia de trabajo). Sin webhook, Grafana arranca igual y las alertas se ven en Alerting → Alert rules y en su historial. La resolución también se notifica.
 
 ## Panel (`src/monitoring/grafana/dashboards/pmbok.json`)
 
@@ -43,23 +43,25 @@ Ver [data-model.md §4](../data-model.md). Lo cargan desarrollo, PR y producció
 |---|---|---|---|
 | `app` | `${APP_IMAGE:-ghcr.io/nicolay404/pmbok-gestor-proyectos:latest}` | `${APP_PORT:-8080}:8080` | `APP_ENV=production`, `APP_DEBUG=false`; `:9180` solo `expose` |
 | `mongodb` | `mongo:8.0` | No | Volumen persistente |
-| `prometheus` | `prom/prometheus:v3.16.0` | No (o `127.0.0.1:9090`) | Retención 15 días, raspado cada 5 s |
+| `prometheus` | `prom/prometheus:v3.16.0` | Solo `127.0.0.1:${PROMETHEUS_PORT:-9090}` | Retención 15 días, raspado cada 5 s; token de `/run/secrets/metrics_token` |
 | `grafana` | `grafana/grafana:13.4.0` | `${GRAFANA_PORT:-3000}:3000` | Provisioning de datasource, panel y alertas |
-| `grafana-init` | `curlimages/curl` (versión fijada) | No | Crea el usuario de solo lectura y termina |
+| `grafana-init` (PR 2) | `curlimages/curl` (versión fijada) | No | Crea el usuario de solo lectura y termina |
 | `cadvisor` | `ghcr.io/google/cadvisor:v0.61.1` | No | Memoria del contenedor |
 | `renderer` (perfil `captura`) | `grafana/grafana-image-renderer:5.12.13` | No | Solo en el PR |
 | `k6` (perfil `carga`) | `grafana/k6:2.4.0` | No | Prueba de carga y de alertas |
 
-Comando único: `docker compose -f compose.prod.yaml --env-file .env.prod up -d`.
+Comando único: `docker compose -f compose.prod.yaml --env-file .env.prod up -d`. En el PR, el job `monitoreo` usa el mismo archivo con un `.env.ci` efímero generado con valores aleatorios.
+
+**PR 1** incluye `app`, `mongodb`, `prometheus`, `grafana` (sin alertas), `cadvisor`, `renderer` y `k6`; **PR 2** añade `grafana-init`, las variables obligatorias con `${VAR:?}`, las reglas y el contact point.
 
 ## Rutas de diagnóstico (FR-025)
 
 | Ruta | Efecto | Condición |
 |---|---|---|
-| `GET /_diagnostico/error` | Responde 500 | Registrada solo si `DIAGNOSTICO_TOKEN` existe; cabecera `X-Diagnostico-Token` válida; throttle 120/min |
-| `GET /_diagnostico/lento?ms=1500` | Responde 200 tras esperar `ms` (máximo 3000) | Igual |
+| `GET /_diagnostico/error` | Responde 500 | Registrada solo si `config('metrics.diagnostics_token')` no está vacío; cabecera `X-Diagnostico-Token` válida; throttle 600/min |
+| `GET /_diagnostico/lento?ms=1500` | Responde 200 tras esperar `ms` | Igual; `ms` validado con `SlowDiagnosticRequest` (entero de 0 a 3000, por defecto 1500; 422 si no) |
 
-Sin el token, ambas rutas no existen (404). Tests Pest: no registradas sin token; 403 con token incorrecto; 500 y espera con token correcto.
+Sin el token, ambas rutas no existen (404). Tests Pest: no registradas sin token; 403 con token incorrecto; 500 con token correcto; 422 con `ms` inválido y espera con `ms` válido.
 
 ## Publicación (`.github/workflows/publicar.yml`)
 

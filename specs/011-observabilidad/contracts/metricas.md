@@ -7,11 +7,12 @@
 | Entorno | Dónde | Protección |
 |---|---|---|
 | Producción y PR (imagen `prod`) | `http://app:9180/metrics`, solo en la red interna de Compose (`expose`, nunca `ports`) | Puerto sin publicar + cabecera `Authorization: Bearer <METRICS_TOKEN>` |
-| Desarrollo (`artisan serve`) | `http://app:8000/metrics` | `Authorization: Bearer <METRICS_TOKEN>` si la variable está definida |
+| Desarrollo (`artisan serve`) | `http://app:8000/metrics` | Ninguna por defecto (`METRICS_TOKEN` vacío en `.env.example`); token si se define |
 | Puerto público de la imagen `prod` (`:8080`) | `/metrics` | Responde **404** siempre |
 
-- Método: `GET`. Sin sesión, sin CSRF, sin middleware `auth`.
-- Si `METRICS_TOKEN` está definido y la cabecera falta o no coincide (`hash_equals`): **403**.
+- Método: `GET`. Registrada fuera del grupo `web`: sin sesión, sin cookies, sin CSRF y sin `auth`. La respuesta no lleva `Set-Cookie`.
+- Prometheus recibe el token como secret de Compose en `/run/secrets/metrics_token` (`authorization.credentials_file`).
+- Si `METRICS_TOKEN` no está vacío y la cabecera falta o no coincide (`hash_equals`): **403**.
 - La propia petición a `/metrics` no se registra en las métricas.
 
 ## Respuesta

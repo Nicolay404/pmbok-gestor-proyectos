@@ -10,10 +10,10 @@ Todo se ejecuta desde `src/` y solo necesita Docker. Las contraseñas y tokens s
 cd src
 docker compose up -d
 docker compose exec app composer test -- --filter=Metrics
-curl -s -H "Authorization: Bearer $METRICS_TOKEN" http://localhost:8000/metrics | grep pmbok_http_request_duration_seconds_count
+curl -s http://localhost:8000/metrics | grep pmbok_http_request_duration_seconds_count
 ```
 
-**Esperado:** los tests pasan; tras navegar por la app aparecen series con `route` en forma de plantilla (`proyectos/{project}`), nunca con identificadores. Sin la cabecera (con `METRICS_TOKEN` definido) la respuesta es 403.
+**Esperado:** los tests pasan; tras navegar por la app aparecen series con `route` en forma de plantilla (`proyectos/{project}`), nunca con identificadores. En desarrollo `METRICS_TOKEN` está vacío y no hace falta cabecera; si se define en `.env`, sin la cabecera la respuesta es 403.
 
 ## 2. Monitoreo local (historia 2, FR-013 a FR-016)
 
@@ -21,12 +21,13 @@ curl -s -H "Authorization: Bearer $METRICS_TOKEN" http://localhost:8000/metrics 
 docker compose --profile monitoreo up -d
 # Abrir http://localhost:3000 (usuario y contraseña de GF_ADMIN_* en .env) → panel "PMBOK · Aplicación"
 docker compose --profile carga run --rm k6 run /scripts/pr.js
+docker compose run --rm --no-deps -e PROMETHEUS_URL=http://prometheus:9090 app node /var/www/ci-scripts/monitoreo.cjs
 ```
 
 **Esperado:**
 - El panel ya está cargado sin importar nada (escenario 2.1) y se actualiza en menos de 30 s al navegar (2.2).
 - `docker compose up -d` sin el perfil no levanta Prometheus ni Grafana (2.3).
-- k6 termina y el panel muestra la carga; en Prometheus (`http://localhost:9090`) las consultas de [contracts/monitoreo-json.md](contracts/monitoreo-json.md) dan valores (2.4).
+- k6 termina, el panel muestra la carga y el último comando imprime las cuatro métricas igual que en el PR (2.4).
 - En Docker Desktop con WSL2: en `http://localhost:9090/targets` el objetivo `cadvisor` está `UP` y `container_memory_working_set_bytes{container_label_com_docker_compose_service="app"}` devuelve datos.
 
 ## 3. Pull Request (historia 1, FR-005 a FR-012)

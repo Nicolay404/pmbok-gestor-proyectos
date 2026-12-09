@@ -39,6 +39,7 @@ Origen: job `monitoreo` del workflow `calidad.yml`; lo consume `informe-pr.cjs`.
 | `status` | enum | `ok` (se midió) o `error` (no se pudo medir) |
 | `reason` | texto o `null` | Obligatorio si `status = error`; `null` si `ok` |
 | `sha` | texto | Commit del PR (40 caracteres hexadecimales) |
+| `window` | objeto o `null` | `null` solo si `status = error` |
 | `window.start`, `window.end` | fecha ISO 8601 UTC | `end > start` |
 | `window.seconds` | entero | Duración del escenario `carga`, de 30 a 120 |
 | `metrics.p95_ms` | número ≥ 0 o `null` | Latencia p95 en milisegundos |

@@ -40,7 +40,7 @@ La aplicación registra con un middleware una métrica de Prometheus por petici�
 | II. Aislamiento | `/metrics` no expone datos de proyectos ni usuarios: solo plantillas de ruta, método y código. Grafana con inicio de sesión y rol de solo lectura. | Cumple |
 | III. Trazabilidad | No cambia la bitácora. El historial de alertas queda en Grafana. | Cumple |
 | IV. Test-first | `tasks.md` pondrá los tests de Pest del middleware, `/metrics` y diagnóstico, y los de `node:test` del comentario, antes de implementar. Cobertura ≥ 80 % en el servicio nuevo. | Cumple |
-| V. Calidad continua | Es la spec que activa la parte de monitoreo de este principio: entorno efímero, carga, métricas de Prometheus y captura de Grafana en el comentario. Si el monitoreo no se ejecuta, el pipeline queda en rojo. Además, los tests de los scripts del CI pasan a ejecutarse en el pipeline. | Cumple |
+| V. Calidad continua | La tabla "Entorno" de la constitución hace obligatorios Prometheus y Grafana desde esta spec en el pipeline; en local siguen siendo un perfil opcional (FR-015). Es la spec que activa la parte de monitoreo de este principio: entorno efímero, carga, métricas de Prometheus y captura de Grafana en el comentario. Si el monitoreo no se ejecuta, el pipeline queda en rojo. Además, los tests de los scripts del CI pasan a ejecutarse en el pipeline. | Cumple |
 | VI. Usabilidad | Comentario con unidades, coma decimal y "sin datos" en vez de 0; panel con títulos en español. | Cumple |
 | VII. MVC simple | Un middleware y un servicio (`MetricsRegistry`); sin capas nuevas. Dependencias nuevas (promphp, APCu, FrankenPHP) justificadas en ADR-007 y en la tabla de complejidad. | Cumple con justificación |
 | VIII. Specs pequeñas | Dos PR: (1) métricas, imagen `prod`, monitoreo local y del PR (historias 1 y 2); (2) publicación, modo producción y alertas (historias 3 y 4). | Cumple |
@@ -151,7 +151,7 @@ docs/decisions/ADR-007-...md                # nuevo
 
 **Decisión de estructura:** el código de la app sigue en `src/` (ADR-003); la configuración de monitoreo se agrupa en `src/monitoring/` porque la montan los tres entornos. Los scripts del CI siguen en `.github/scripts/` junto a `informe-pr.cjs`.
 
-**Archivos compartidos que se tocan** (aviso obligatorio en el PR, regla 9 de AGENTS.md): `calidad.yml`, `informe-pr.cjs`, `bootstrap/app.php`, `routes/web.php`, `composer.json`, `compose.yaml`, `Dockerfile`, `.gitignore`, `AGENTS.md` y `README.md`. Los cambios en `routes/web.php` y `bootstrap/app.php` son de pocas líneas para no chocar con la spec 009.
+**Archivos compartidos que se tocan** (aviso obligatorio en el PR, regla 9 de AGENTS.md; `AGENTS.md` y la CI son además archivos de la regla 8, que exige la aprobación del equipo: como en la spec 001, se cambian dentro del PR de la spec, que ya requiere una aprobación, con una sección del PR que los lista, en lugar de abrir una rama aparte, porque el equipo solo usa ramas de spec): `calidad.yml`, `informe-pr.cjs`, `bootstrap/app.php`, `routes/web.php`, `composer.json`, `compose.yaml`, `Dockerfile`, `.gitignore`, `AGENTS.md` y `README.md`. Los cambios en `routes/web.php` y `bootstrap/app.php` son de pocas líneas para no chocar con la spec 009.
 
 ## Entrega en dos PR
 
