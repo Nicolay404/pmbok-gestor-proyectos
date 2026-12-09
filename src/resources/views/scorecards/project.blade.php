@@ -52,9 +52,9 @@
         </div>
     @endif
 
-    <section aria-labelledby="contexto-proyecto" class="mb-6 rounded-tarjeta border border-borde bg-superficie px-5 py-4">
+    <section aria-labelledby="contexto-proyecto" class="mb-6 overflow-hidden rounded-tarjeta border border-borde bg-superficie shadow-2xs">
         <h2 id="contexto-proyecto" class="sr-only">Contexto del proyecto</h2>
-        <dl class="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
+        <dl class="grid gap-4 bg-gradient-to-r from-primario-suave/45 via-superficie to-superficie px-5 py-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
             <div>
                 <dt class="text-xs font-medium text-texto-secundario">Gerente responsable</dt>
                 <dd class="mt-0.5 font-semibold text-texto">
@@ -173,7 +173,7 @@
         ])
     @endif
 
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="anim-page-enter grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ($widgets as $widget)
             <x-dynamic-component
                 :component="$widget->component"

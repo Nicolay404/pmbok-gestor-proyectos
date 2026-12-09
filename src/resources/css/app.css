@@ -14,6 +14,10 @@
     --color-primario: #6d28d9;
     --color-primario-hover: #5b21b6;
     --color-primario-suave: #f3eeff;
+    --color-sidebar: #5b21b6;
+    --color-sidebar-profundo: #4c1d95;
+    --color-sidebar-borde: #7c3aed;
+    --color-sidebar-texto-suave: #ede9fe;
     --color-fondo: #f6f5fa;
     --color-superficie: #ffffff;
     --color-borde: #ddd3f7;
@@ -129,54 +133,214 @@
 }
 
 @layer components {
-    /* Metáfora de carpeta física dibujada con CSS puro (design-guidelines.md §4) */
-    .project-folder {
+    /* Sidebar morado con pestaña curva invertida (curved-notch active item) */
+    .app-sidebar :focus-visible,
+    .hero-banner :focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 2px;
+    }
+
+    .sidebar-link {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: 0.75rem;
+        border-radius: 9999px;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #ffffff;
+        text-decoration: none;
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .sidebar-link:hover {
+        background-color: var(--color-sidebar-profundo);
+    }
+
+    .sidebar-link--active {
+        background-color: var(--color-fondo);
+        color: var(--color-primario-hover);
+        font-weight: 600;
+    }
+
+    .sidebar-link--active:hover {
+        background-color: var(--color-fondo);
+        color: var(--color-primario-hover);
+    }
+
+    .sidebar-link--active:focus-visible {
+        outline: 3px solid var(--color-primario);
+        outline-offset: -3px;
+    }
+
+    @media (min-width: 768px) {
+        .sidebar-link {
+            margin-right: 0.75rem;
+        }
+
+        .sidebar-link--active {
+            position: relative;
+            z-index: 1;
+            margin-right: 0;
+            border-radius: 9999px 0 0 9999px;
+            padding-right: 1.25rem;
+        }
+
+        .sidebar-link--active::before,
+        .sidebar-link--active::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            width: 22px;
+            height: 22px;
+            background: transparent;
+            pointer-events: none;
+        }
+
+        .sidebar-link--active::before {
+            bottom: 100%;
+            border-bottom-right-radius: 22px;
+            box-shadow: 7px 7px 0 7px var(--color-fondo);
+        }
+
+        .sidebar-link--active::after {
+            top: 100%;
+            border-top-right-radius: 22px;
+            box-shadow: 7px -7px 0 7px var(--color-fondo);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .sidebar-link--active::before,
+        .sidebar-link--active::after {
+            display: none;
+        }
+
+        .sidebar-link--active {
+            border: 2px solid Highlight;
+        }
+    }
+
+    /* Metáfora de carpeta física por capas con curva orgánica y hojas animadas */
+    .project-folder-wrap {
         position: relative;
         display: flex;
         flex-direction: column;
-        border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-        border-radius: 0 var(--radius-tarjeta) var(--radius-tarjeta) var(--radius-tarjeta);
-        transition: box-shadow 180ms ease, transform 180ms ease;
+        padding-top: 0.25rem;
+        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-        .project-folder-wrap:hover .project-folder,
-        .project-folder-wrap:focus-within .project-folder {
-            box-shadow: 0 10px 24px -12px rgb(31 27 46 / 0.18);
-        }
-
-        .project-folder-wrap:hover,
-        .project-folder-wrap:focus-within {
-            transform: translateY(-2px);
-        }
-    }
-
-    .project-folder-wrap {
-        transition: transform 180ms ease;
+    .project-folder-header {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        z-index: 1;
     }
 
     .project-folder-tab {
         position: relative;
-        z-index: 1;
         display: inline-flex;
         align-items: center;
         gap: 0.375rem;
-        align-self: flex-start;
-        margin-bottom: -1px;
-        padding: 0.375rem 1rem 0.425rem 0.875rem;
-        border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-        border-bottom: 0;
-        border-top-left-radius: 14px;
-        border-top-right-radius: 14px;
+        padding: 0.45rem 0.95rem 0.95rem 0.95rem;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 12px;
         font-size: 0.75rem;
-        font-weight: 600;
-        line-height: 1.2;
+        font-weight: 700;
+        line-height: 1.1;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
+    }
+
+    .project-folder-shoulder {
+        width: 24px;
+        height: 26px;
+        margin-left: -4px;
+        flex-shrink: 0;
+    }
+
+    .project-folder-sheets {
+        position: relative;
+        height: 10px;
+        margin-top: -10px;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .project-folder-sheet {
+        position: absolute;
+        left: 0.85rem;
+        right: 0.85rem;
+        height: 18px;
+        border-radius: 10px 10px 0 0;
+        background-color: #ffffff;
+        border: 1px solid rgb(221 211 247 / 0.85);
+        box-shadow: 0 -2px 6px rgb(31 27 46 / 0.05);
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .project-folder-sheet--back {
+        top: 0;
+        left: 1.35rem;
+        right: 1.15rem;
+        background-color: #faf9fe;
+        transform-origin: bottom center;
+    }
+
+    .project-folder-sheet--front {
+        top: 4px;
+        transform-origin: bottom center;
+    }
+
+    .project-folder {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        border-radius: 18px;
+        border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.75),
+            0 4px 14px -4px rgb(31 27 46 / 0.08);
+        transition:
+            box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms ease;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .project-folder-wrap:hover,
+        .project-folder-wrap:focus-within {
+            transform: translateY(-4px);
+        }
+
+        .project-folder-wrap:hover .project-folder,
+        .project-folder-wrap:focus-within .project-folder {
+            border-color: color-mix(in srgb, currentColor 28%, transparent);
+            box-shadow:
+                inset 0 1px 0 rgb(255 255 255 / 0.85),
+                0 16px 30px -12px rgb(91 33 182 / 0.22);
+        }
+
+        .project-folder-wrap:hover .project-folder-sheet--back,
+        .project-folder-wrap:focus-within .project-folder-sheet--back {
+            transform: translateY(-6px) rotate(-1.2deg);
+        }
+
+        .project-folder-wrap:hover .project-folder-sheet--front,
+        .project-folder-wrap:focus-within .project-folder-sheet--front {
+            transform: translateY(-9px) rotate(0.8deg);
+        }
     }
 
     @media (forced-colors: active) {
         .project-folder,
         .project-folder-tab {
-            border-color: CanvasText;
+            border: 1px solid CanvasText;
+        }
+
+        .project-folder-sheets,
+        .project-folder-shoulder {
+            display: none;
         }
     }
 
@@ -184,6 +348,67 @@
     .table-region {
         overflow-x: auto;
         max-inline-size: 100%;
+    }
+
+    /* Acento lateral por fase en filas de la tabla del portafolio */
+    .portfolio-row-accent {
+        position: absolute;
+        left: 0.375rem;
+        top: 0.625rem;
+        bottom: 0.625rem;
+        width: 4px;
+        border-radius: 9999px;
+        opacity: 0.78;
+        transition: opacity 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        tr:hover .portfolio-row-accent,
+        tr:focus-within .portfolio-row-accent {
+            opacity: 1;
+            transform: scaleY(1.06);
+        }
+    }
+
+    /* Diagrama de Gantt interactivo */
+    .gantt-bar {
+        background: linear-gradient(90deg, var(--color-primario) 0%, var(--color-sidebar-borde) 100%);
+        box-shadow: 0 3px 10px -3px rgb(109 40 217 / 0.45);
+        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+
+    .gantt-bar:hover {
+        box-shadow: 0 6px 16px -4px rgb(109 40 217 / 0.55);
+    }
+
+    .gantt-bar-tooltip {
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 4px);
+        transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .gantt-bar:hover .gantt-bar-tooltip,
+    .gantt-milestone:hover .gantt-bar-tooltip {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .gantt-bar-anim {
+            transform-origin: left center;
+            animation: pmbok-scale-x 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: calc(min(var(--stagger, 0), 10) * 55ms);
+        }
+
+        .gantt-bar:hover {
+            transform: translateY(-1px) scaleY(1.06);
+        }
+
+        .gantt-milestone-anim {
+            animation: pmbok-card-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: calc(min(var(--stagger, 0), 10) * 55ms);
+        }
     }
 
     /* Pestañas de fase en una sola fila desplazable */

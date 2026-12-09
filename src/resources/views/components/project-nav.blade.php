@@ -1,4 +1,4 @@
-{{-- Secciones de la carpeta del proyecto: fases, registro de interesados y acta (spec 004). --}}
+{{-- Secciones de la carpeta del proyecto: barra segmentada limpia y accesible (spec 004+). --}}
 @props(['project', 'active' => 'phases'])
 
 @php
@@ -17,12 +17,13 @@
     }
 @endphp
 
-<nav aria-label="Secciones del proyecto" {{ $attributes->merge(['class' => 'flex flex-wrap gap-2']) }}>
+<nav aria-label="Secciones del proyecto"
+     {{ $attributes->merge(['class' => 'flex flex-wrap items-center gap-1.5 rounded-tarjeta border border-borde bg-superficie p-1.5 shadow-2xs']) }}>
     @foreach ($sections as $key => $section)
         @php($isActive = $key === $active)
         <a href="{{ $section['url'] }}"
            @if($isActive) aria-current="page" @endif
-           class="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm no-underline transition {{ $isActive ? 'border-primario bg-primario-suave font-semibold text-primario' : 'border-borde bg-superficie font-medium text-texto hover:bg-fondo' }}">
+           class="inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm no-underline transition duration-150 {{ $isActive ? 'bg-primario font-semibold text-white shadow-xs' : 'font-medium text-texto-secundario hover:bg-fondo hover:text-texto' }}">
             <x-icon :name="$section['icon']" size="size-4" />
             <span>{{ $section['label'] }}</span>
         </a>

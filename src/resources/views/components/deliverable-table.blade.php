@@ -35,7 +35,8 @@
                         ->map(fn ($domain) => \App\Enums\PerformanceDomain::tryFrom($domain)?->label())
                         ->filter();
                 @endphp
-                <tr class="border-b border-borde align-top transition hover:bg-fondo/50 last:border-b-0">
+                <tr class="anim-stagger border-b border-borde align-top transition-colors duration-150 hover:bg-primario-suave/25 last:border-b-0"
+                    style="--stagger: {{ $loop->index }};">
                     <td class="px-4 py-3.5">
                         <div class="flex items-start gap-2.5">
                             <span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl {{ $completed ? 'bg-primario-suave text-primario' : 'bg-fondo text-texto-secundario' }}" aria-hidden="true">

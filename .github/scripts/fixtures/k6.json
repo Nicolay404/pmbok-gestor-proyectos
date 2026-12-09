@@ -1,0 +1,10 @@
+{
+  "root_group": { "name": "", "path": "", "id": "d41d8cd98f00b204e9800998ecf8427e", "groups": {}, "checks": {} },
+  "metrics": {
+    "http_reqs": { "count": 890, "rate": 14.833 },
+    "http_req_duration": { "avg": 85.2, "min": 3.1, "med": 61.7, "max": 812.4, "p(90)": 160.3, "p(95)": 190.14 },
+    "http_req_failed": { "passes": 0, "fails": 890, "value": 0 },
+    "iterations": { "count": 240, "rate": 4 },
+    "vus": { "value": 1, "min": 1, "max": 10 }
+  }
+}

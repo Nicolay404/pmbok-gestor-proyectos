@@ -5,7 +5,7 @@
     $danger = $base.' border-salud-rojo text-salud-rojo hover:bg-salud-rojo-fondo';
 @endphp
 
-<section aria-labelledby="interesados-titulo" class="table-region mt-6 overflow-hidden rounded-tarjeta border border-borde">
+<section aria-labelledby="interesados-titulo" class="table-region overflow-hidden rounded-tarjeta border border-borde">
     <table class="w-full min-w-[960px] border-collapse text-left text-sm">
         <caption class="sr-only">Interesados del proyecto {{ $project->name }}</caption>
         <thead>
@@ -27,7 +27,7 @@
                     $key = (string) $stakeholder->getKey();
                     $isSponsor = $sponsorId !== null && $sponsorId === $key;
                 @endphp
-                <tr id="interesado-{{ $key }}" class="border-b border-borde align-top last:border-b-0 {{ $stakeholder->isActive() ? '' : 'bg-fondo/50 text-texto-secundario' }}">
+                <tr id="interesado-{{ $key }}" class="anim-stagger border-b border-borde align-top transition-colors duration-150 hover:bg-primario-suave/25 last:border-b-0 {{ $stakeholder->isActive() ? '' : 'bg-fondo/50 text-texto-secundario' }}" style="--stagger: {{ $loop->index }};">
                     <th scope="row" class="px-4 py-3.5 font-semibold text-texto">
                         <span>{{ $stakeholder->name }}</span>
                         @if($isSponsor)

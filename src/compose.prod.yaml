@@ -1,0 +1,162 @@
+# Modo producción y entorno efímero del PR (spec 011, ADR-008, contracts/alertas.md).
+# Producción:  docker compose -f compose.prod.yaml --env-file .env.prod up -d
+# PR (CI):     el job "monitoreo" usa este archivo con APP_IMAGE=pmbok-app:ci y un .env.ci efímero.
+# Perfiles:    "captura" (renderizador de Grafana, solo en el PR) y "carga" (k6).
+name: pmbok-prod
+
+services:
+  app:
+    image: ${APP_IMAGE:-ghcr.io/nicolay404/pmbok-gestor-proyectos:latest}
+    pull_policy: ${APP_PULL_POLICY:-always}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    expose:
+      - "9180"
+    environment:
+      APP_NAME: "Gestor PMBOK"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Falta APP_KEY en el archivo de entorno}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mongodb
+      DB_URI: mongodb://mongodb:27017
+      DB_DATABASE: ${DB_DATABASE:-pmbok}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      METRICS_TOKEN: ${METRICS_TOKEN:?Falta METRICS_TOKEN en el archivo de entorno}
+      METRICS_ENABLED: ${METRICS_ENABLED:-true}
+      # Opcional: con valor se registran las rutas /_diagnostico/* para probar las alertas.
+      DIAGNOSTICO_TOKEN: ${DIAGNOSTICO_TOKEN:-}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  mongodb:
+    image: mongo:8.0
+    restart: unless-stopped
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    secrets:
+      - metrics_token
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_ADMIN_USER:?Falta GF_ADMIN_USER en el archivo de entorno}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD:?Falta GF_ADMIN_PASSWORD en el archivo de entorno}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_THEME: light
+      GF_SERVER_ROOT_URL: ${GF_SERVER_ROOT_URL:-http://localhost:3000}
+      # Solo en el PR (perfil captura): en producción quedan vacías y no se busca ningún renderizador.
+      GF_RENDERING_SERVER_URL: ${GF_RENDERING_SERVER_URL:-}
+      GF_RENDERING_CALLBACK_URL: ${GF_RENDERING_CALLBACK_URL:-}
+      GF_RENDERING_RENDERER_TOKEN: ${GF_RENDERER_TOKEN:-sin-renderizador}
+      # Opcional: sin webhook, las alertas se ven en Grafana pero no se envían al chat.
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning-src:ro
+      - ./monitoring/grafana/entrypoint.sh:/entrypoint.sh:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Crea o actualiza el usuario de solo lectura y termina (research R14).
+  grafana-init:
+    image: curlimages/curl:8.11.1
+    restart: "no"
+    entrypoint: ["/bin/sh", "/init-viewer.sh"]
+    environment:
+      GF_ADMIN_USER: ${GF_ADMIN_USER:?Falta GF_ADMIN_USER en el archivo de entorno}
+      GF_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD:?Falta GF_ADMIN_PASSWORD en el archivo de entorno}
+      GF_VIEWER_USER: ${GF_VIEWER_USER:?Falta GF_VIEWER_USER en el archivo de entorno}
+      GF_VIEWER_PASSWORD: ${GF_VIEWER_PASSWORD:?Falta GF_VIEWER_PASSWORD en el archivo de entorno}
+    volumes:
+      - ./monitoring/grafana/init-viewer.sh:/init-viewer.sh:ro
+    depends_on:
+      grafana:
+        condition: service_healthy
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    restart: unless-stopped
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=5s
+      - --store_container_labels=true
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+
+  renderer:
+    image: grafana/grafana-image-renderer:v5.12.13
+    profiles: ["captura"]
+    environment:
+      AUTH_TOKEN: ${GF_RENDERER_TOKEN:-sin-renderizador}
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["carga"]
+    environment:
+      BASE_URL: http://app:8080
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      DIAGNOSTICO_TOKEN: ${DIAGNOSTICO_TOKEN:-}
+    volumes:
+      - ./monitoring/k6:/scripts:ro
+      - ./informe:/out
+
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN
+
+volumes:
+  mongodb-data:
+  prometheus-data:
+  grafana-data:

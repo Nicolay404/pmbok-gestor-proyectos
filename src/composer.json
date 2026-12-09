@@ -14,7 +14,8 @@
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "mongodb/laravel-mongodb": "^5.7",
-        "openspout/openspout": "^4.28"
+        "openspout/openspout": "^4.28",
+        "promphp/prometheus_client_php": "^2.15"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

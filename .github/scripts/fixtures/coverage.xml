@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1796000000">
+  <project timestamp="1796000000">
+    <file name="/var/www/html/app/Services/SystemStatusService.php">
+      <metrics loc="60" ncloc="50" classes="1" methods="4" coveredmethods="4" conditionals="0" coveredconditionals="0" statements="40" coveredstatements="40" elements="44" coveredelements="44"/>
+    </file>
+    <metrics files="2" loc="120" ncloc="100" classes="2" methods="8" coveredmethods="7" conditionals="0" coveredconditionals="0" statements="200" coveredstatements="173" elements="208" coveredelements="180"/>
+  </project>
+</coverage>

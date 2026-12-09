@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.prod.example
 .claude/settings.local.json
 
 # Dependencias y artefactos locales
@@ -30,3 +31,5 @@ _ide_helper.php
 # Informes de CI y cobertura (spec 001)
 junit.xml
 coverage.xml
+!.github/scripts/fixtures/coverage.xml
+!.github/scripts/fixtures/junit.xml

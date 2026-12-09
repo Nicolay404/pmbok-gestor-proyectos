@@ -1,4 +1,5 @@
 // Arma y publica el comentario único de calidad del PR (contrato: specs/001-base-y-ci/contracts/comentario-pr.md).
+// Sección Monitoreo: specs/011-observabilidad/contracts/comentario-monitoreo.md.
 const MARKER = '<!-- informe-calidad -->';
 const MAX_FALLIDOS = 10;
 const MIN_COBERTURA = 80;
@@ -59,6 +60,53 @@ function simpleRow(label, outcome, jobResult, okText, failText) {
   return { ok: false, line: `| ${label} | ❌ No se ejecutó: ${reasonNotRun(outcome, jobResult)} |` };
 }
 
+function decimal(value, unit) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return 'sin datos';
+  return `${Number(value).toFixed(1).replace('.', ',')}${unit}`;
+}
+
+function monitoringFailureReason(monitoring, monitoringResult) {
+  if (monitoring) return String(monitoring.reason || 'motivo desconocido').replace(/\.+$/, '');
+  if (monitoringResult === 'cancelled') return 'tiempo agotado';
+  return 'el job de monitoreo no generó resultados';
+}
+
+// Devuelve el texto de la sección y si el monitoreo permite aprobar (FR-010, FR-011).
+// Los valores de las métricas nunca cambian la aprobación.
+function buildMonitoringSection({ monitoring, monitoringResult, panelUrl }) {
+  const measured = Boolean(monitoring) && monitoring.status === 'ok';
+  const ok = measured && monitoringResult === 'success';
+
+  if (!measured) {
+    const reason = monitoringFailureReason(monitoring, monitoringResult);
+    return { ok, text: ['### Monitoreo', '', `No se ejecutó: ${reason}. Sin métricas en este commit.`].join('\n') };
+  }
+
+  const metrics = monitoring.metrics || {};
+  const seconds = monitoring.window && monitoring.window.seconds;
+  const panel = monitoring.panel || {};
+  let capture;
+  if (panel.available && panelUrl) {
+    capture = `Captura del panel: [panel.png](${panelUrl})`;
+  } else {
+    capture = `Captura del panel: no disponible (${panel.available ? 'sin enlace a la captura' : panel.reason || 'motivo desconocido'})`;
+  }
+
+  const text = [
+    seconds ? `### Monitoreo (prueba de carga de ${seconds} s)` : '### Monitoreo',
+    '',
+    '| Métrica | Valor |',
+    '|---|---|',
+    `| Latencia p95 | ${decimal(metrics.p95_ms, ' ms')} |`,
+    `| Tasa de errores | ${decimal(metrics.error_rate_pct, ' %')} |`,
+    `| Peticiones por segundo | ${decimal(metrics.rps, '')} |`,
+    `| Memoria máxima | ${decimal(metrics.memory_max_mb, ' MB')} |`,
+    '',
+    capture,
+  ].join('\n');
+  return { ok, text };
+}
+
 function buildReport(input) {
   const { sha, runUrl, sonarUrl, jobResult, junitXml, coverageXml } = input;
   const steps = input.steps || {};
@@ -99,7 +147,12 @@ function buildReport(input) {
   }
 
   const rows = [lint, analyse, testsRow, coverageRow, gateRow];
-  const approved = rows.every((row) => row.ok) && jobResult === 'success' && steps.access !== 'failure';
+  const monitoringSection = buildMonitoringSection({
+    monitoring: input.monitoring || null,
+    monitoringResult: input.monitoringResult,
+    panelUrl: input.panelUrl || null,
+  });
+  const approved = rows.every((row) => row.ok) && jobResult === 'success' && steps.access !== 'failure' && monitoringSection.ok;
 
   const out = [
     MARKER,
@@ -110,6 +163,8 @@ function buildReport(input) {
     '| Verificación | Resultado |',
     '|---|---|',
     ...rows.map((row) => row.line),
+    '',
+    monitoringSection.text,
   ];
 
   if (tests && tests.failed > 0) {
@@ -137,4 +192,4 @@ async function publish({ github, context, body }) {
   }
 }
 
-module.exports = { buildReport, publish, parseJunit, parseCoverage, MARKER };
+module.exports = { buildReport, buildMonitoringSection, publish, parseJunit, parseCoverage, MARKER };

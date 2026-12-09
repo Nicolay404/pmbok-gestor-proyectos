@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "status": "ok",
+  "reason": null,
+  "sha": "3970d31c0f6c5b2e9e7c1d1a4b0f2f3a5c6d7e8f",
+  "window": { "start": "2026-12-08T15:02:10Z", "end": "2026-12-08T15:03:10Z", "seconds": 60 },
+  "metrics": { "p95_ms": 182.4, "error_rate_pct": 0, "rps": 14.8, "memory_max_mb": 96.3 },
+  "k6": { "requests": 890, "p95_ms": 190.1 },
+  "panel": { "available": true, "reason": null }
+}

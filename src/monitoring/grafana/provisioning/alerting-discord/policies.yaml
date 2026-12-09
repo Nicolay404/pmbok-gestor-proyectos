@@ -1,0 +1,6 @@
+apiVersion: 1
+policies:
+  - orgId: 1
+    receiver: equipo-discord
+    group_by: [alertname]
+    repeat_interval: 4h

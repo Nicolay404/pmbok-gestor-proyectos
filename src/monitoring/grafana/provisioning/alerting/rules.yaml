@@ -1,0 +1,95 @@
+# Reglas de alerta de producción (spec 011, contracts/alertas.md, data-model.md §5).
+# Ventana de 1 minuto y 5 minutos de espera: no saltan por un pico aislado y se resuelven solas.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: pmbok
+    folder: PMBOK
+    interval: 30s
+    rules:
+      - uid: pmbok-errores-5xx
+        title: Tasa de errores 5xx alta
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              expr: 'sum(rate(pmbok_http_request_duration_seconds_count{status=~"5.."}[1m])) / sum(rate(pmbok_http_request_duration_seconds_count[1m]))'
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.05]
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: 'Errores 5xx: {{ humanizePercentage $values.B.Value }} (umbral 5 %)'
+          __dashboardUid__: pmbok-app
+          __panelId__: "7"
+        labels:
+          severidad: alta
+      - uid: pmbok-latencia-p95
+        title: Latencia p95 alta
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              expr: 'histogram_quantile(0.95, sum by (le) (rate(pmbok_http_request_duration_seconds_bucket[1m])))'
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [1]
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: 'Latencia p95: {{ humanizeDuration $values.B.Value }} (umbral 1 s)'
+          __dashboardUid__: pmbok-app
+          __panelId__: "6"
+        labels:
+          severidad: media

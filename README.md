@@ -28,6 +28,26 @@ Usuarios de demostración (contraseña `Pmbok2026!`, solo para el entorno local)
 
 El seeder también crea 5 proyectos de demostración, uno en cada fase, repartidos entre los tres gerentes.
 
+## Monitoreo y prueba de carga (opcional)
+
+La app expone métricas de Prometheus en `/metrics` (spec 011). Para verlas en local:
+
+```bash
+cd src
+docker compose --profile monitoreo up -d      # Prometheus, Grafana y cAdvisor
+# Panel "PMBOK · Aplicación": http://localhost:3000 (usuario y contraseña: GF_ADMIN_* en .env)
+docker compose --profile carga run --rm k6 run /scripts/pr.js
+docker compose run --rm --no-deps -e PROMETHEUS_URL=http://prometheus:9090 app node /var/www/ci-scripts/monitoreo.cjs
+```
+
+Sin el perfil `monitoreo` no se levanta nada adicional. En cada PR, el job `monitoreo` ejecuta la misma prueba sobre la imagen de producción y añade latencia p95, tasa de errores, peticiones por segundo y memoria máxima al comentario. Detalle en [`specs/011-observabilidad/quickstart.md`](specs/011-observabilidad/quickstart.md).
+
+### Producción y alertas
+
+Cada fusión a `main` publica la imagen en GHCR (`.github/workflows/publicar.yml`). Para levantarla con su panel: `cp src/.env.prod.example src/.env.prod`, completar los valores obligatorios y `docker compose -f compose.prod.yaml --env-file .env.prod up -d` desde `src/`. Grafana trae dos reglas (errores 5xx mayores al 5 % y latencia p95 mayor a 1 s durante 5 minutos); si `DISCORD_WEBHOOK_URL` tiene valor, avisan al canal del equipo y avisan también al resolverse. Para probarlas, definir `DIAGNOSTICO_TOKEN` y ejecutar `k6 run /scripts/alertas.js` con el perfil `carga`.
+
+Acciones manuales tras el primer despliegue: marcar `monitoreo` como check obligatorio en la protección de `main`, poner público el paquete de GHCR y crear el webhook de Discord.
+
 ## Empezar (integrantes del equipo)
 
 1. Prepara tu equipo: [`docs/equipo/configuracion-entorno.md`](docs/equipo/configuracion-entorno.md).
