@@ -9,8 +9,12 @@
         'planning' => ['label' => 'Planificación', 'icon' => 'clipboard', 'url' => route('planning.show', $project)],
         'execution' => ['label' => 'Ejecución', 'icon' => 'play', 'url' => route('execution.show', $project)],
         'monitoring' => ['label' => 'Seguimiento', 'icon' => 'activity', 'url' => route('monitoring.show', $project)],
+        'closing' => ['label' => 'Cierre', 'icon' => 'check-circle', 'url' => route('closing.index', $project)],
         'scorecard' => ['label' => 'Cuadro de mando', 'icon' => 'bar-chart', 'url' => route('projects.scorecard', $project)],
     ];
+    if ($project->current_phase !== \App\Enums\Phase::Closing) {
+        unset($sections['closing']);
+    }
 @endphp
 
 <nav aria-label="Secciones del proyecto" {{ $attributes->merge(['class' => 'flex flex-wrap gap-2']) }}>
@@ -24,3 +28,11 @@
         </a>
     @endforeach
 </nav>
+
+@if($project->status === \App\Enums\ProjectStatus::Closed)
+    {{-- Spec 009, FR-016: el proyecto cerrado se puede consultar pero no modificar. --}}
+    <p class="flex items-start gap-2 rounded-tarjeta border border-borde bg-fondo/60 p-3 text-sm text-texto">
+        <x-icon name="lock" size="size-5" class="mt-0.5 shrink-0" />
+        <span><strong>Proyecto archivado en modo de solo lectura.</strong> Se puede consultar todo su historial, pero ya no admite cambios.</span>
+    </p>
+@endif

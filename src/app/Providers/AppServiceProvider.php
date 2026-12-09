@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\ProjectScoped;
+use App\Policies\ClosingPolicy;
 use App\Policies\MonitoringPolicy;
 use App\Policies\ProjectScopePolicy;
 use App\Policies\ScorecardPolicy;
@@ -35,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('monitoring.manage-changes', [MonitoringPolicy::class, 'manageChanges']);
         Gate::define('monitoring.manage-risks', [MonitoringPolicy::class, 'manageRiskFollowup']);
         Gate::define('monitoring.manage-lessons', [MonitoringPolicy::class, 'manageLessons']);
+        Gate::define('closing.view', [ClosingPolicy::class, 'view']);
+        Gate::define('closing.manage', [ClosingPolicy::class, 'manage']);
 
         Gate::guessPolicyNamesUsing(static function (string $modelClass): array {
             $classDirname = str_replace('/', '\\', dirname(str_replace('\\', '/', $modelClass)));
