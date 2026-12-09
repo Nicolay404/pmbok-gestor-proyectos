@@ -97,7 +97,7 @@
                     <p class="mt-1 text-sm text-texto-secundario">{{ $total === 0 ? 'Registra el primero o declara que no hay incidentes por ahora.' : 'Cambia el estado o la prioridad elegidos.' }}</p>
                 </div>
             @else
-                <div class="mt-5 overflow-x-auto">
+                <div role="region" tabindex="0" aria-label="Tabla de incidentes, desplazable" class="mt-5 overflow-x-auto">
                     <table class="w-full min-w-[44rem] text-left text-sm">
                         <caption class="sr-only">Incidentes del proyecto, de mayor a menor prioridad</caption>
                         <thead>

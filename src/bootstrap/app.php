@@ -24,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Primero de la pila global: mide toda la petición, incluidas las respuestas de error (spec 011).
         $middleware->prepend(RecordRequestMetrics::class);
 
+        // Detrás de un proxy con TLS (Render, ADR-009) Laravel debe confiar en X-Forwarded-Proto para
+        // generar URL https. Vacío en local y en compose.prod.yaml, donde no hay proxy delante.
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES') ?: null);
+
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
         ]);

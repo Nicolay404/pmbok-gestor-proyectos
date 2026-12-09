@@ -110,6 +110,7 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full border-collapse text-left text-sm">
+                    <caption class="sr-only">Bitácora de auditoría, de la más reciente a la más antigua</caption>
                     <thead class="sticky top-0 border-b border-borde bg-fondo text-texto-secundario">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-semibold">Fecha y hora (UTC)</th>

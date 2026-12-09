@@ -59,7 +59,7 @@
                 @endif
 
                 <div class="relative" aria-hidden="true">
-                    <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-sm" style="--stagger: 0;">
+                    <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-primario-hover px-3.5 py-1.5 text-sm font-semibold text-white" style="--stagger: 0;">
                         <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
                         Estándar PMBOK 7.ª edición
                     </p>
