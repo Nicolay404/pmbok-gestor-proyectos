@@ -7,6 +7,7 @@
         'alert-triangle' => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
         'bar-chart' => '<path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="0.5"/><rect x="12" y="6" width="3" height="11" rx="0.5"/><rect x="17" y="13" width="3" height="4" rx="0.5"/>',
         'arrow-down' => '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+        'search' => '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
         'arrow-left' => '<path d="M19 12H5M12 19l-7-7 7-7"/>',
         'arrow-right' => '<path d="M5 12h14M12 5l7 7-7 7"/>',
         'arrow-up' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
