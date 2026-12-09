@@ -7,6 +7,8 @@ use App\Models\Communication;
 use App\Models\LessonLearned;
 use App\Models\QualityCriterion;
 use App\Models\Risk;
+use App\Models\SponsorSatisfaction;
+use App\Models\TrainingRecord;
 use App\Models\User;
 use Illuminate\Routing\Route as RouteDefinition;
 use Illuminate\Support\Facades\Route;
@@ -15,7 +17,7 @@ use Tests\Concerns\CleansMongoCollections;
 uses(CleansMongoCollections::class);
 
 beforeEach(function (): void {
-    $this->cleanSpec009Collections();
+    $this->cleanSpec010Collections();
     seedProjectCatalogs();
 
     $this->manager = User::factory()->manager()->create();
@@ -23,6 +25,8 @@ beforeEach(function (): void {
     $this->project = closingProject($this->manager, status: ProjectStatus::Closed);
     $this->plan = executionPlanFor($this->project);
     $task = createTaskFor($this->project, ['activity_id' => $this->plan->activities[0]['id'], 'status' => 'done', 'progress' => 100]);
+    $member = createMemberFor($this->project);
+    $stakeholder = createStakeholderFor($this->project, ['name' => 'María Torres']);
 
     $this->parameters = [
         'project' => $this->project,
@@ -31,11 +35,13 @@ beforeEach(function (): void {
         'incident' => createIncidentFor($this->project),
         'changeRequest' => ChangeRequest::factory()->forProject($this->project)->create(),
         'lesson' => LessonLearned::factory()->forProject($this->project)->create(),
-        'member' => createMemberFor($this->project),
+        'member' => $member,
         'risk' => Risk::factory()->forProject($this->project)->create(),
         'communication' => Communication::factory()->forProject($this->project)->create(),
         'criterion' => QualityCriterion::factory()->forProject($this->project)->create(),
-        'stakeholder' => createStakeholderFor($this->project, ['name' => 'María Torres']),
+        'stakeholder' => $stakeholder,
+        'sponsorSatisfaction' => SponsorSatisfaction::factory()->forProject($this->project, $stakeholder, $this->manager)->create(),
+        'trainingRecord' => TrainingRecord::factory()->forProject($this->project, $member, $this->manager)->create(),
         'delivery' => $this->plan->scope_items[0]['id'],
         'item' => $this->plan->scope_items[0]['id'],
         'activity' => $this->plan->activities[0]['id'],

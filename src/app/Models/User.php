@@ -19,6 +19,7 @@ use MongoDB\Laravel\Auth\User as Authenticatable;
  * @property string $password
  * @property UserRole $role
  * @property bool $active
+ * @property array<string, mixed>|null $dashboard_preferences
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -41,6 +42,7 @@ class User extends Authenticatable
         'password',
         'role',
         'active',
+        'dashboard_preferences',
     ];
 
     /**

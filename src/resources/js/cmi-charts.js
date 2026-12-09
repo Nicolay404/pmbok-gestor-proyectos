@@ -7,6 +7,9 @@ import {
     DoughnutController,
     Legend,
     LinearScale,
+    LineController,
+    LineElement,
+    PointElement,
     Tooltip,
 } from 'chart.js';
 
@@ -18,6 +21,9 @@ Chart.register(
     DoughnutController,
     Legend,
     LinearScale,
+    LineController,
+    LineElement,
+    PointElement,
     Tooltip,
 );
 
@@ -54,6 +60,8 @@ function initCmiCharts() {
         }
 
         const isHorizontalBar = config.indexAxis === 'y';
+        const hasScales = config.type === 'bar' || config.type === 'line';
+        const tickPrecision = typeof config.precision === 'number' ? config.precision : config.type === 'line' ? 2 : 0;
 
         new Chart(canvas, {
             type: config.type,
@@ -82,29 +90,28 @@ function initCmiCharts() {
                         cornerRadius: 8,
                     },
                 },
-                scales:
-                    config.type === 'bar'
-                        ? {
-                              x: {
-                                  beginAtZero: true,
-                                  ticks: {
-                                      precision: 0,
-                                      color: '#5E5873',
-                                      font: { family: "'JetBrains Mono', monospace", size: 11 },
-                                  },
-                                  grid: { color: '#F3EEFF' },
+                scales: hasScales
+                    ? {
+                          x: {
+                              beginAtZero: config.type === 'bar',
+                              ticks: {
+                                  precision: config.type === 'bar' ? 0 : undefined,
+                                  color: '#5E5873',
+                                  font: { family: "'JetBrains Mono', monospace", size: 11 },
                               },
-                              y: {
-                                  beginAtZero: true,
-                                  ticks: {
-                                      precision: 0,
-                                      color: '#5E5873',
-                                      font: { family: "'Inter Variable', system-ui, sans-serif", size: 12 },
-                                  },
-                                  grid: { display: !isHorizontalBar, color: '#F3EEFF' },
+                              grid: { color: '#F3EEFF' },
+                          },
+                          y: {
+                              beginAtZero: config.beginAtZero !== false,
+                              ticks: {
+                                  precision: tickPrecision,
+                                  color: '#5E5873',
+                                  font: { family: "'Inter Variable', system-ui, sans-serif", size: 12 },
                               },
-                          }
-                        : undefined,
+                              grid: { display: !isHorizontalBar, color: '#F3EEFF' },
+                          },
+                      }
+                    : undefined,
             },
         });
     });

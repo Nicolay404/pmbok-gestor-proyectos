@@ -10,9 +10,11 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "mongodb/laravel-mongodb": "^5.7",
+        "openspout/openspout": "^4.28",
         "promphp/prometheus_client_php": "^2.15"
     },
     "require-dev": {
@@ -52,7 +54,7 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
-        "test": "pest",
+        "test": "@php -d memory_limit=512M vendor/bin/pest",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

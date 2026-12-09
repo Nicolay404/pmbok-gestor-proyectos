@@ -20,7 +20,7 @@ jobs:
   verificaciones:
     name: verificaciones
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     # El código de la aplicación vive en src/ (ADR-003)
     defaults:
       run:

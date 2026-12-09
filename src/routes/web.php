@@ -13,6 +13,8 @@ use App\Http\Controllers\ClosingLessonsController;
 use App\Http\Controllers\ClosingReportController;
 use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardDefaultController;
+use App\Http\Controllers\DashboardPreferenceController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DeliverableTemplateController;
 use App\Http\Controllers\DeliveryController;
@@ -20,6 +22,8 @@ use App\Http\Controllers\EarnedValueController;
 use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\ExecutionController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\KpiSettingsController;
+use App\Http\Controllers\KpiSnapshotController;
 use App\Http\Controllers\LessonLearnedController;
 use App\Http\Controllers\LessonLibraryController;
 use App\Http\Controllers\MonitoringController;
@@ -27,10 +31,12 @@ use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
 use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PortfolioScorecardController;
+use App\Http\Controllers\PortfolioScorecardExportController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectScorecardController;
+use App\Http\Controllers\ProjectScorecardExportController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\ProjectStatusSettingController;
 use App\Http\Controllers\QualityController;
@@ -41,10 +47,12 @@ use App\Http\Controllers\RiskTrackingController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScopeController;
 use App\Http\Controllers\ScorecardController;
+use App\Http\Controllers\SponsorSatisfactionController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TeamTrainingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkLogController;
 use App\Models\ChangeRequest;
@@ -55,9 +63,11 @@ use App\Models\Project;
 use App\Models\QualityCriterion;
 use App\Models\Risk;
 use App\Models\RiskCategory;
+use App\Models\SponsorSatisfaction;
 use App\Models\Stakeholder;
 use App\Models\Task;
 use App\Models\TeamMember;
+use App\Models\TrainingRecord;
 use App\Models\WorkLog;
 use App\Services\DeliveryService;
 use Illuminate\Http\RedirectResponse;
@@ -149,7 +159,7 @@ foreach (['member' => TeamMember::class, 'risk' => Risk::class, 'communication' 
 Route::bind('category', static fn (string $value): RiskCategory => RiskCategory::query()->findOrFail($value));
 
 // Spec 007: los recursos hijo de la ejecución se limitan a su proyecto; uno de otro proyecto responde 404.
-foreach (['task' => Task::class, 'log' => WorkLog::class, 'incident' => Incident::class, 'changeRequest' => ChangeRequest::class, 'lesson' => LessonLearned::class] as $parameter => $model) {
+foreach (['task' => Task::class, 'log' => WorkLog::class, 'incident' => Incident::class, 'changeRequest' => ChangeRequest::class, 'lesson' => LessonLearned::class, 'sponsorSatisfaction' => SponsorSatisfaction::class, 'trainingRecord' => TrainingRecord::class] as $parameter => $model) {
     Route::bind($parameter, static function (string $value, RouteDefinition $route) use ($model): object {
         $project = $route->parameter('project');
         $projectId = $project instanceof Project ? $project->getProjectId() : (string) $project;
@@ -310,4 +320,38 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/proyectos/{project}/cierre/lecciones', [ClosingLessonsController::class, 'index'])->name('closing.lessons');
     Route::post('/proyectos/{project}/cierre/lecciones', [ClosingLessonsController::class, 'store'])->name('closing.lessons.store');
     Route::post('/proyectos/{project}/cierre/lecciones/consolidacion', [ClosingLessonsController::class, 'confirm'])->name('closing.lessons.confirm');
+
+    // Spec 010: CMI completo (exportaciones, capturas, cortes históricos, preferencias y configuración, contracts/rutas.md).
+    Route::get('/proyectos/{project}/cmi/exportar/pdf', [ProjectScorecardExportController::class, 'pdf'])->name('projects.scorecard.export.pdf');
+    Route::get('/proyectos/{project}/cmi/exportar/excel', [ProjectScorecardExportController::class, 'excel'])->name('projects.scorecard.export.excel');
+    Route::get('/cmi/portafolio/exportar/pdf', [PortfolioScorecardExportController::class, 'pdf'])->name('scorecards.portfolio.export.pdf');
+    Route::get('/cmi/portafolio/exportar/excel', [PortfolioScorecardExportController::class, 'excel'])->name('scorecards.portfolio.export.excel');
+
+    Route::post('/proyectos/{project}/cmi/satisfaccion', [SponsorSatisfactionController::class, 'store'])->name('projects.scorecard.satisfaction.store');
+    Route::delete('/proyectos/{project}/cmi/satisfaccion/{sponsorSatisfaction}', [SponsorSatisfactionController::class, 'destroy'])->name('projects.scorecard.satisfaction.destroy');
+    Route::post('/proyectos/{project}/cmi/capacitacion', [TeamTrainingController::class, 'store'])->name('projects.scorecard.training.store');
+    Route::delete('/proyectos/{project}/cmi/capacitacion/{trainingRecord}', [TeamTrainingController::class, 'destroy'])->name('projects.scorecard.training.destroy');
+    Route::post('/proyectos/{project}/cmi/cortes', [KpiSnapshotController::class, 'store'])->name('projects.scorecard.snapshots.store');
+
+    Route::get('/configuracion/cmi/indicadores', [KpiSettingsController::class, 'index'])->name('cmi-settings.index');
+    Route::put('/configuracion/cmi/indicadores', [KpiSettingsController::class, 'update'])->name('cmi-settings.update');
+    Route::post('/configuracion/cmi/indicadores/restablecer', [KpiSettingsController::class, 'reset'])->name('cmi-settings.reset');
+
+    Route::get('/configuracion/cmi/disenos', [DashboardDefaultController::class, 'index'])->name('cmi-defaults.index');
+    Route::put('/configuracion/cmi/disenos/{scope}/{role}', [DashboardDefaultController::class, 'update'])
+        ->whereIn('scope', ['project', 'portfolio'])
+        ->name('cmi-defaults.update');
+
+    Route::put('/cmi/preferencias/{scope}', [DashboardPreferenceController::class, 'update'])
+        ->whereIn('scope', ['project', 'portfolio'])
+        ->name('scorecards.preferences.update');
+    Route::post('/cmi/preferencias/{scope}/restablecer', [DashboardPreferenceController::class, 'reset'])
+        ->whereIn('scope', ['project', 'portfolio'])
+        ->name('scorecards.preferences.reset');
+    Route::post('/cmi/preferencias/{scope}/vistas', [DashboardPreferenceController::class, 'storeView'])
+        ->whereIn('scope', ['project', 'portfolio'])
+        ->name('scorecards.views.store');
+    Route::delete('/cmi/preferencias/{scope}/vistas/{viewId}', [DashboardPreferenceController::class, 'destroyView'])
+        ->whereIn('scope', ['project', 'portfolio'])
+        ->name('scorecards.views.destroy');
 });

@@ -30,6 +30,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('cmi.view-index', [ScorecardPolicy::class, 'viewIndex']);
         Gate::define('cmi.view-portfolio', [ScorecardPolicy::class, 'viewPortfolio']);
         Gate::define('cmi.view-project', [ScorecardPolicy::class, 'viewProject']);
+        Gate::define('cmi.configure-kpis', [ScorecardPolicy::class, 'configureKpis']);
+        Gate::define('cmi.configure-defaults', [ScorecardPolicy::class, 'configureDefaults']);
+        Gate::define('cmi.export-portfolio', [ScorecardPolicy::class, 'exportPortfolio']);
+        Gate::define('cmi.export-project', [ScorecardPolicy::class, 'exportProject']);
+        Gate::define('cmi.record-measurements', [ScorecardPolicy::class, 'recordMeasurements']);
+        Gate::define('cmi.personalize', [ScorecardPolicy::class, 'personalize']);
 
         Gate::define('monitoring.view', [MonitoringPolicy::class, 'view']);
         Gate::define('monitoring.manage-evm', [MonitoringPolicy::class, 'manageEvm']);
