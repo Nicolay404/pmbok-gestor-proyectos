@@ -1,0 +1,17 @@
+# Proveedor de paneles por archivo (spec 011, FR-013).
+# La carpeta src/monitoring/grafana/dashboards se monta de solo lectura en
+# /var/lib/grafana/dashboards. Los cambios al panel entran por PR, no por la UI.
+apiVersion: 1
+
+providers:
+  - name: pmbok
+    orgId: 1
+    folder: PMBOK
+    folderUid: pmbok
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

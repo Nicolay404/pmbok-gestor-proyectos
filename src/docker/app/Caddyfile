@@ -1,0 +1,27 @@
+# FrankenPHP en modo clásico (ADR-007). Dos sitios:
+# :8080 es el público y nunca sirve /metrics; :9180 es interno (solo "expose" en Compose)
+# y solo sirve /metrics (contracts/metricas.md).
+{
+	frankenphp
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /app/public
+	encode zstd br gzip
+
+	@metrics path /metrics /metrics/*
+	respond @metrics 404
+
+	php_server
+}
+
+:9180 {
+	root * /app/public
+
+	@notMetrics not path /metrics
+	respond @notMetrics 404
+
+	php_server
+}

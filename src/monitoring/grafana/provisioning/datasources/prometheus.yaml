@@ -1,0 +1,16 @@
+# Datasource de Prometheus provisionado (spec 011, FR-013).
+# El uid fijo `prometheus` lo usan el panel pmbok.json y las reglas de alerta.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      # Coincide con el intervalo de raspado (5 s) para que $__rate_interval sea correcto.
+      timeInterval: 5s

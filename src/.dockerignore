@@ -1,0 +1,22 @@
+# Contexto de la imagen de producción (spec 011, research R11).
+.env
+.env.*
+!.env.example
+vendor/
+node_modules/
+public/build/
+public/hot
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+bootstrap/cache/*.php
+tests/
+informe/
+coverage.xml
+junit.xml
+.phpunit.result.cache
+compose*.yaml
+sonar-project.properties
+monitoring/
