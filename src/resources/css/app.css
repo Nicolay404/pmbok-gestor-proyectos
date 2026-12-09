@@ -299,12 +299,18 @@
 
     .guest-panel[style*='background-image'] {
         background-size: cover;
-        background-position: center;
+        background-position: 62% 100%;
     }
 
     /* Velo morado: mantiene el contraste AA del texto blanco sobre cualquier imagen */
     .guest-panel-scrim {
-        background: linear-gradient(180deg, rgb(76 29 149 / 0.62), rgb(31 27 46 / 0.82));
+        background: linear-gradient(
+            180deg,
+            rgb(46 16 101 / 0.95) 0%,
+            rgb(76 29 149 / 0.88) 40%,
+            rgb(76 29 149 / 0.38) 70%,
+            rgb(31 27 46 / 0.78) 100%
+        );
     }
 
     /* Metáfora de carpeta física por capas con curva orgánica y hojas animadas */
