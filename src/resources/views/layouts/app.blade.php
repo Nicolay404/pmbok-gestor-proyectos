@@ -6,7 +6,7 @@
     <title>@yield('titulo', 'Inicio') | {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen font-sans antialiased">
+<body class="min-h-screen bg-fondo font-sans text-texto antialiased">
     <a href="#contenido"
        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primario focus:px-4 focus:py-2 focus:text-white">
         Saltar al contenido
@@ -24,40 +24,45 @@
     @endphp
 
     <div class="flex min-h-screen flex-col md:flex-row">
-        <aside class="w-full border-b border-borde bg-superficie md:flex md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-            <div class="flex items-center justify-between px-5 py-4">
-                <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-3 text-texto no-underline">
-                    <span class="flex size-10 items-center justify-center rounded-2xl bg-primario text-sm font-bold text-white shadow-xs" aria-hidden="true">
+        <aside class="app-sidebar w-full bg-sidebar text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:overflow-x-clip">
+            <div class="flex shrink-0 items-center justify-between px-5 py-5">
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-3 text-white no-underline">
+                    <span class="flex size-10 items-center justify-center rounded-2xl bg-white text-primario-hover shadow-xs" aria-hidden="true">
                         <x-icon name="folder" size="size-5" />
                     </span>
                     <span>
-                        <span class="block text-base font-bold leading-tight text-texto">{{ config('app.name') }}</span>
-                        <span class="block text-xs text-texto-secundario">PMBOK 7.ª edición</span>
+                        <span class="block text-base font-bold leading-tight text-white">{{ config('app.name') }}</span>
+                        <span class="block text-xs text-sidebar-texto-suave">PMBOK 7.ª edición</span>
                     </span>
                 </a>
                 <button type="button"
                         data-sidebar-toggle
                         aria-expanded="false"
                         aria-controls="navegacion-principal"
-                        class="inline-flex min-h-11 items-center rounded-full border border-texto-secundario px-3 text-sm font-medium text-texto md:hidden">
+                        class="inline-flex min-h-11 items-center rounded-full border border-sidebar-texto-suave/70 bg-sidebar-profundo px-3.5 text-sm font-medium text-white md:hidden">
                     Menú
                 </button>
             </div>
 
             <nav id="navegacion-principal"
                  aria-label="Navegación principal"
-                 class="hidden flex-1 space-y-1 px-3 pb-4 md:block">
+                 class="hidden flex-1 space-y-1 px-3 pt-4 pb-6 md:block md:overflow-y-auto md:pr-0 md:pl-3">
                 <a href="{{ route('dashboard') }}"
                    @if(request()->routeIs('dashboard')) aria-current="page" @endif
-                   class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('dashboard') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                   class="sidebar-link {{ request()->routeIs('dashboard') ? 'sidebar-link--active' : '' }}">
                     <x-icon name="home" size="size-4" />
                     <span>Inicio</span>
                 </a>
 
+                @php
+                    $isScorecardActive = request()->routeIs('scorecards.*') || request()->routeIs('projects.scorecard');
+                    $isProjectsActive = (request()->routeIs('projects.*') || request()->is('proyectos', 'proyectos/*')) && ! $isScorecardActive;
+                @endphp
+
                 @if(Route::has('projects.index'))
                     <a href="{{ route('projects.index') }}"
-                       @if(request()->routeIs('projects.*') && ! request()->routeIs('projects.scorecard')) aria-current="page" @endif
-                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('projects.*') && ! request()->routeIs('projects.scorecard') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                       @if($isProjectsActive) aria-current="page" @endif
+                       class="sidebar-link {{ $isProjectsActive ? 'sidebar-link--active' : '' }}">
                         <x-icon name="folder" size="size-4" />
                         <span>{{ $usuario && $usuario->isSuperadmin() ? 'Portafolio' : 'Mis proyectos' }}</span>
                     </a>
@@ -65,8 +70,8 @@
 
                 @if(Route::has('scorecards.index'))
                     <a href="{{ route('scorecards.index') }}"
-                       @if(request()->routeIs('scorecards.*') || request()->routeIs('projects.scorecard')) aria-current="page" @endif
-                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('scorecards.*') || request()->routeIs('projects.scorecard') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                       @if($isScorecardActive) aria-current="page" @endif
+                       class="sidebar-link {{ $isScorecardActive ? 'sidebar-link--active' : '' }}">
                         <x-icon name="bar-chart" size="size-4" />
                         <span>Cuadro de mando</span>
                     </a>
@@ -75,7 +80,7 @@
                 @if(Route::has('lessons.library'))
                     <a href="{{ route('lessons.library') }}"
                        @if(request()->routeIs('lessons.library')) aria-current="page" @endif
-                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('lessons.library') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                       class="sidebar-link {{ request()->routeIs('lessons.library') ? 'sidebar-link--active' : '' }}">
                         <x-icon name="file-text" size="size-4" />
                         <span>Lecciones aprendidas</span>
                     </a>
@@ -84,11 +89,11 @@
                 @stack('menu_especificaciones')
 
                 @if($usuario && $usuario->isSuperadmin() && (Route::has('templates.index') || Route::has('statuses.index') || Route::has('risk-categories.index')))
-                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-texto-secundario">Configuración</p>
+                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-sidebar-texto-suave">Configuración</p>
                     @if(Route::has('templates.index'))
                         <a href="{{ route('templates.index') }}"
                            @if(request()->routeIs('templates.*')) aria-current="page" @endif
-                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('templates.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                           class="sidebar-link {{ request()->routeIs('templates.*') ? 'sidebar-link--active' : '' }}">
                             <x-icon name="clipboard" size="size-4" />
                             <span>Plantilla de entregables</span>
                         </a>
@@ -96,7 +101,7 @@
                     @if(Route::has('statuses.index'))
                         <a href="{{ route('statuses.index') }}"
                            @if(request()->routeIs('statuses.*')) aria-current="page" @endif
-                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('statuses.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                           class="sidebar-link {{ request()->routeIs('statuses.*') ? 'sidebar-link--active' : '' }}">
                             <x-icon name="tag" size="size-4" />
                             <span>Estados de proyecto</span>
                         </a>
@@ -104,7 +109,7 @@
                     @if(Route::has('risk-categories.index'))
                         <a href="{{ route('risk-categories.index') }}"
                            @if(request()->routeIs('risk-categories.*')) aria-current="page" @endif
-                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('risk-categories.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                           class="sidebar-link {{ request()->routeIs('risk-categories.*') ? 'sidebar-link--active' : '' }}">
                             <x-icon name="alert-triangle" size="size-4" />
                             <span>Categorías de riesgo</span>
                         </a>
@@ -112,16 +117,16 @@
                 @endif
 
                 @if($usuario && $usuario->isSuperadmin())
-                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-texto-secundario">Administración</p>
+                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-sidebar-texto-suave">Administración</p>
                     <a href="{{ Route::has('users.index') ? route('users.index') : url('/usuarios') }}"
                        @if(request()->routeIs('users.*')) aria-current="page" @endif
-                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('users.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                       class="sidebar-link {{ request()->routeIs('users.*') ? 'sidebar-link--active' : '' }}">
                         <x-icon name="users" size="size-4" />
                         <span>Usuarios</span>
                     </a>
                     <a href="{{ Route::has('audit-logs.index') ? route('audit-logs.index') : url('/auditoria') }}"
                        @if(request()->routeIs('audit-logs.*')) aria-current="page" @endif
-                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('audit-logs.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                       class="sidebar-link {{ request()->routeIs('audit-logs.*') ? 'sidebar-link--active' : '' }}">
                         <x-icon name="shield" size="size-4" />
                         <span>Auditoría</span>
                     </a>
@@ -129,7 +134,7 @@
 
                 <div class="pt-4">
                     <a href="{{ route('estado') }}"
-                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium text-texto-secundario transition hover:bg-fondo hover:text-texto">
+                       class="sidebar-link">
                         <x-icon name="activity" size="size-4" />
                         <span>Estado del sistema</span>
                     </a>
@@ -137,24 +142,24 @@
             </nav>
 
             @if($usuario)
-                <div class="border-t border-borde px-4 py-4">
+                <div class="shrink-0 border-t border-sidebar-borde/60 bg-sidebar-profundo/60 px-4 py-4">
                     <div class="flex items-center gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primario-suave text-xs font-bold text-primario" aria-hidden="true">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-primario-hover" aria-hidden="true">
                             {{ $iniciales }}
                         </span>
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-semibold text-texto">{{ $usuario->name }}</p>
-                            <p class="truncate text-xs text-texto-secundario">{{ $usuario->email }}</p>
+                            <p class="truncate text-sm font-semibold text-white">{{ $usuario->name }}</p>
+                            <p class="truncate text-xs text-sidebar-texto-suave">{{ $usuario->email }}</p>
                         </div>
                     </div>
-                    <p class="mt-2.5 inline-flex items-center rounded-full bg-primario-suave px-3 py-0.5 text-xs font-semibold text-primario">
+                    <p class="mt-2.5 inline-flex items-center rounded-full border border-sidebar-borde bg-sidebar-profundo px-3 py-0.5 text-xs font-semibold text-sidebar-texto-suave">
                         {{ $usuario->role->label() }}
                     </p>
 
                     <form method="POST" action="{{ route('logout') }}" class="mt-3">
                         @csrf
                         <button type="submit"
-                                class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-texto-secundario bg-superficie px-4 py-2 text-sm font-medium text-texto transition hover:bg-fondo">
+                                class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-sidebar-texto-suave/60 bg-sidebar-profundo px-4 py-2 text-sm font-semibold text-white transition hover:bg-primario active:scale-[0.985]">
                             Cerrar sesión
                         </button>
                     </form>
@@ -162,8 +167,8 @@
             @endif
         </aside>
 
-        <div class="flex min-w-0 flex-1 flex-col">
-            <header class="border-b border-borde bg-superficie px-6 py-4">
+        <div class="flex min-w-0 flex-1 flex-col bg-fondo">
+            <header class="border-b border-borde/80 bg-fondo px-6 py-4">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
                     <div class="min-w-0">
                         <p class="text-xs font-medium text-texto-secundario">@yield('migas', 'Inicio')</p>
