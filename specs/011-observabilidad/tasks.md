@@ -84,7 +84,7 @@
 **Prueba independiente**: quickstart §2.
 
 - [X] T026 [US2] Añadir a `src/compose.yaml` los servicios `prometheus` (`127.0.0.1:9090`), `grafana` (`3000`) y `cadvisor` con el perfil `monitoreo` y `k6` con el perfil `carga`, montando `src/monitoring/` igual que `compose.prod.yaml`; crear `src/monitoring/prometheus/prometheus.dev.yml` (raspado de `app:8000` **sin** autenticación, porque en desarrollo `METRICS_TOKEN` está vacío); añadir `GF_ADMIN_USER` y `GF_ADMIN_PASSWORD` de desarrollo a `src/.env.example`; y documentar el comando local que imprime las cuatro métricas: `docker compose run --rm --no-deps -e PROMETHEUS_URL=http://prometheus:9090 app node /var/www/ci-scripts/monitoreo.cjs` (FR-016)
-- [ ] T027 [US2] Verificar quickstart §2 en Docker Desktop con WSL2, cronometrando que una persona llega al panel con datos en menos de 5 minutos (SC-004) (panel cargado sin configurar, actualización en menos de 30 s, sin perfil no se levanta nada, objetivo `cadvisor` en `UP` con la etiqueta de Compose); si cAdvisor no da la etiqueta, aplicar el plan B de research R4 y documentarlo
+- [x] T027 [US2] Verificar quickstart §2 en Docker Desktop con WSL2, cronometrando que una persona llega al panel con datos en menos de 5 minutos (SC-004) (panel cargado sin configurar, actualización en menos de 30 s, sin perfil no se levanta nada, objetivo `cadvisor` en `UP` con la etiqueta de Compose); si cAdvisor no da la etiqueta, aplicar el plan B de research R4 y documentarlo
 - [X] T028 [P] [US2] Documentar en `AGENTS.md` §3 y en `README.md` los comandos de monitoreo local y de la prueba de carga (FR-015, FR-016, FR-026)
 
 ---

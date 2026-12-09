@@ -1,0 +1,49 @@
+# Demostración pública en Render (ADR-009). Blueprint: en Render, New > Blueprint, este repo y
+# "Blueprint Path" = src/render.yaml. Los valores con sync: false se piden al crear el servicio.
+services:
+  - type: web
+    name: pmbok-gestor-proyectos
+    runtime: image
+    image:
+      url: ghcr.io/nicolay404/pmbok-gestor-proyectos:latest
+    plan: free
+    region: oregon
+    healthCheckPath: /up
+    # La imagen se despliega con el deploy hook que llama publicar.yml, no con cada push.
+    autoDeploy: false
+    envVars:
+      # El Caddyfile de la imagen escucha en el 8080.
+      - key: PORT
+        value: "8080"
+      - key: APP_NAME
+        value: Gestor PMBOK
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      # base64: seguido de: openssl rand -base64 32
+      - key: APP_KEY
+        sync: false
+      # https://<servicio>.onrender.com
+      - key: APP_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: mongodb
+      # Cadena mongodb+srv://... del clúster de Atlas
+      - key: DB_URI
+        sync: false
+      - key: DB_DATABASE
+        value: pmbok
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      # Sin Prometheus en Render: el monitoreo vive en compose.prod.yaml (ADR-008).
+      - key: METRICS_ENABLED
+        value: "false"
+      - key: METRICS_TOKEN
+        generateValue: true
