@@ -110,13 +110,6 @@
 
                     @yield('contenido')
                 </div>
-
-                <footer class="mx-auto mt-4 w-full max-w-md border-t border-borde pt-2 text-sm text-texto-secundario">
-                    <a href="{{ route('estado') }}" class="inline-flex min-h-11 items-center gap-2 font-medium text-primario underline hover:text-primario-hover">
-                        <x-icon name="activity" size="size-4" />
-                        Consultar estado del sistema
-                    </a>
-                </footer>
             </main>
         </div>
     </div>
