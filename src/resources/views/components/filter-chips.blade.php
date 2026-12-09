@@ -4,7 +4,7 @@
 @php
     $selected = $filters[$name] ?? null;
     $others = array_diff_key($filters, [$name => true]);
-    $chipBase = 'inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium no-underline transition duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primario';
+    $chipBase = 'inline-flex min-h-11 items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium no-underline transition duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primario';
 
     $phaseDots = [
         'initiation' => 'bg-fase-inicio',
@@ -38,7 +38,7 @@
 @endphp
 
 <nav aria-label="{{ $legend }}" class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
-    <p class="shrink-0 pt-1.5 text-xs font-semibold text-texto-secundario sm:w-36">{{ $legend }}</p>
+    <p class="shrink-0 pt-1.5 text-sm font-semibold text-texto-secundario sm:w-36">{{ $legend }}</p>
     <ul class="flex flex-wrap items-center gap-1.5">
         <li>
             <a href="{{ route('projects.index', $others) }}" @if($selected === null) aria-current="true" @endif
@@ -76,7 +76,7 @@
                     @if($name === 'fase' && isset($phaseDots[$value]))
                         <span class="size-2 shrink-0 rounded-full {{ $phaseDots[$value] }}" aria-hidden="true"></span>
                     @elseif($name === 'gerente')
-                        <span class="flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold {{ $isSelected ? 'bg-white text-primario' : 'bg-primario-suave text-primario' }}" aria-hidden="true">
+                        <span class="flex size-6 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-bold tracking-tight {{ $isSelected ? 'bg-white text-primario' : 'bg-primario-suave text-primario' }}" aria-hidden="true">
                             {{ $initials }}
                         </span>
                     @elseif($name === 'estado' && isset($statusIcons[$value]))
@@ -86,7 +86,7 @@
 
                     <span>{{ $option['label'] }}</span>
                     <span aria-hidden="true"
-                          class="inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none {{ $isSelected ? ($name === 'fase' ? 'bg-white/85 text-texto' : 'bg-white/20 text-white') : 'bg-fondo text-texto-secundario' }}">
+                          class="inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-sm font-semibold leading-none {{ $isSelected ? ($name === 'fase' ? 'bg-white/85 text-texto' : 'bg-white/20 text-white') : 'bg-fondo text-texto-secundario' }}">
                         {{ $option['count'] }}
                     </span>
                 </a>

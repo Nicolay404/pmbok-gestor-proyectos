@@ -74,12 +74,12 @@
     <div class="project-folder flex-1 p-4 sm:p-5 {{ $theme['surface'] }}">
         <div class="flex items-center justify-between gap-2">
             <x-status-badge :setting="$statusSetting" />
-            <span class="rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-xs font-bold text-texto">
+            <span class="rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-sm font-bold text-texto">
                 {{ $mandatoryDone }}/{{ $mandatoryTotal }}
             </span>
         </div>
 
-        <h3 class="mt-3.5 min-h-[2.75rem] text-[15px] font-bold leading-snug text-texto line-clamp-2">
+        <h3 class="mt-3.5 min-h-[2.75rem] text-base font-bold leading-snug text-texto line-clamp-2">
             <a href="{{ route('projects.show', $project) }}"
                class="no-underline after:absolute after:inset-0 after:rounded-[18px] focus-visible:outline-none">
                 {{ $project->name }}
@@ -87,7 +87,7 @@
         </h3>
 
         <div class="mt-3">
-            <div class="flex items-center justify-between text-xs text-texto-secundario">
+            <div class="flex items-center justify-between text-sm text-texto-secundario">
                 <span>Obligatorios de fase</span>
                 <span class="font-mono font-semibold text-texto">{{ $progress }}%</span>
             </div>
@@ -96,9 +96,9 @@
             </div>
         </div>
 
-        <div class="mt-4 flex items-center justify-between gap-2 border-t border-current/12 pt-3 text-xs text-texto">
+        <div class="mt-4 flex items-center justify-between gap-2 border-t border-current/12 pt-3 text-sm text-texto">
             <div class="flex min-w-0 items-center gap-2">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-texto shadow-2xs" aria-hidden="true">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[0.8125rem] font-bold text-texto shadow-2xs" aria-hidden="true">
                     {{ $managerInitials }}
                 </span>
                 <span class="truncate font-medium">
@@ -109,7 +109,7 @@
                 </span>
             </div>
             @if($project->updated_at)
-                <time class="shrink-0 font-mono text-[11px] text-texto-secundario"
+                <time class="shrink-0 font-mono text-sm text-texto-secundario"
                       datetime="{{ $project->updated_at->toIso8601String() }}">
                     {{ $project->updated_at->format('d/m') }}
                 </time>

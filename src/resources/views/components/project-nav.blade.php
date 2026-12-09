@@ -23,7 +23,7 @@
         @php($isActive = $key === $active)
         <a href="{{ $section['url'] }}"
            @if($isActive) aria-current="page" @endif
-           class="inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm no-underline transition duration-150 {{ $isActive ? 'bg-primario font-semibold text-white shadow-xs' : 'font-medium text-texto-secundario hover:bg-fondo hover:text-texto' }}">
+           class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-sm no-underline transition duration-150 {{ $isActive ? 'bg-primario font-semibold text-white shadow-xs' : 'font-medium text-texto-secundario hover:bg-fondo hover:text-texto' }}">
             <x-icon :name="$section['icon']" size="size-4" />
             <span>{{ $section['label'] }}</span>
         </a>

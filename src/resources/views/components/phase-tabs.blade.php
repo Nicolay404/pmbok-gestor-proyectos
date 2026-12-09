@@ -21,7 +21,7 @@
             @endif
             <span>{{ $phase->label() }}</span>
             @if($mandatoryTotal > 0)
-                <span class="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold {{ $isSelected ? 'bg-white/85 text-texto' : 'bg-fondo text-texto-secundario' }}">
+                <span class="rounded-full px-2 py-0.5 font-mono text-sm font-semibold {{ $isSelected ? 'bg-white/85 text-texto' : 'bg-fondo text-texto-secundario' }}">
                     {{ $mandatoryDone }}/{{ $mandatoryTotal }}
                 </span>
             @endif
