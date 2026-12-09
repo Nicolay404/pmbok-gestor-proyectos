@@ -62,7 +62,7 @@
                 <form method="POST" action="{{ route('raci.update', $project) }}" class="mt-3">
                     @csrf
                     @method('PUT')
-                    <div class="max-h-[70vh] overflow-auto rounded-tarjeta border border-borde">
+                    <div role="region" tabindex="0" aria-label="Matriz RACI, desplazable" class="max-h-[70vh] overflow-auto rounded-tarjeta border border-borde">
                         <table class="w-full min-w-[640px] border-separate border-spacing-0 text-left text-sm">
                             <caption class="sr-only">Matriz RACI de {{ $project->name }}</caption>
                             <thead>

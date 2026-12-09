@@ -7,6 +7,7 @@ use App\Policies\ClosingPolicy;
 use App\Policies\MonitoringPolicy;
 use App\Policies\ProjectScopePolicy;
 use App\Policies\ScorecardPolicy;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Paginator::defaultView('pagination.tailwind');
+
         Gate::policy(ProjectScoped::class, ProjectScopePolicy::class);
 
         Gate::define('cmi.view-index', [ScorecardPolicy::class, 'viewIndex']);
