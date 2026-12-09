@@ -21,6 +21,7 @@ use App\Http\Controllers\EvidenceDownloadController;
 use App\Http\Controllers\ExecutionController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LessonLearnedController;
+use App\Http\Controllers\LessonLibraryController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\PhaseApprovalController;
 use App\Http\Controllers\PhaseRetreatController;
@@ -301,6 +302,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::delete('/proyectos/{project}/seguimiento/lecciones/{lesson}', [LessonLearnedController::class, 'destroy'])->name('lessons.destroy');
 
     // Spec 009: fase de Cierre (contracts/rutas.md).
+    Route::get('/lecciones', [LessonLibraryController::class, 'index'])->name('lessons.library');
     Route::get('/proyectos/{project}/cierre', [ClosingController::class, 'index'])->name('closing.index');
     Route::get('/proyectos/{project}/cierre/informe', [ClosingReportController::class, 'index'])->name('closing.report');
     Route::post('/proyectos/{project}/cierre/informe', [ClosingReportController::class, 'store'])->name('closing.report.store');

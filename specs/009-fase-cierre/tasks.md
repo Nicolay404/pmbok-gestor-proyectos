@@ -88,10 +88,10 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 **Goal**: consultar lecciones de proyectos cerrados con filtros.
 **Independent Test**: dos proyectos cerrados y uno activo.
 
-- [ ] T031 [US5] Pruebas de `LessonLibraryService` (solo proyectos cerrados, filtros por dominio, categoría y texto, datos expuestos limitados) en `tests/Unit/Closing/LessonLibraryServiceTest.php`
-- [ ] T032 [US5] Implementar `LessonLibraryService` en `app/Services/LessonLibraryService.php`
-- [ ] T033 [US5] Pruebas HTTP de `lessons.library` (usuario activo de cualquier rol, anónimo redirige, usuario inactivo, filtros, proyecto activo no aparece, sin enlaces a proyectos ajenos) en `tests/Feature/Closing/LessonLibraryTest.php`
-- [ ] T034 [US5] `LessonLibraryController`, ruta `/lecciones`, vista `resources/views/lessons/library.blade.php` y enlace en la navegación principal
+- [X] T031 [US5] Pruebas de `LessonLibraryService` (solo proyectos cerrados, filtros por dominio, categoría y texto, datos expuestos limitados) en `tests/Unit/Closing/LessonLibraryServiceTest.php`
+- [X] T032 [US5] Implementar `LessonLibraryService` en `app/Services/LessonLibraryService.php`
+- [X] T033 [US5] Pruebas HTTP de `lessons.library` (usuario activo de cualquier rol, anónimo redirige, usuario inactivo, filtros, proyecto activo no aparece, sin enlaces a proyectos ajenos) en `tests/Feature/Closing/LessonLibraryTest.php`
+- [X] T034 [US5] `LessonLibraryController`, ruta `/lecciones`, vista `resources/views/lessons/library.blade.php` y enlace en la navegación principal
 
 ## Phase 8: Solo lectura, demostración y documentación (PR 2)
 
