@@ -354,13 +354,9 @@
         opacity: 1;
     }
 
-    .guest-dot-mark {
-        width: 0.625rem;
-    }
-
-    .guest-dot[aria-current='true'] .guest-dot-mark {
-        width: 1.75rem;
-        background-color: var(--color-superficie);
+    .guest-arrow {
+        background-color: rgb(31 27 46 / 0.12);
+        backdrop-filter: blur(2px);
     }
 
     /* Velo morado: mantiene el contraste AA del texto blanco sobre cualquier imagen */

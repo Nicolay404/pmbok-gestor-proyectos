@@ -105,19 +105,19 @@
                     </ol>
                 </div>
                 @if ($slides->count() > 1)
-                    {{-- Controles del carrusel: pausa y selección de imagen (WCAG 2.2.2) --}}
-                    <div role="group" aria-label="Carrusel de imágenes" class="absolute right-7 top-5 z-10 flex items-center">
-                        @foreach ($slides as $n => $slide)
-                            <button type="button" data-slide-dot="{{ $n }}"
-                                    aria-label="Ver imagen {{ $n + 1 }} de {{ $slides->count() }}"
-                                    aria-current="{{ $n === 0 ? 'true' : 'false' }}"
-                                    class="guest-dot group inline-flex size-11 items-center justify-center rounded-full">
-                                <span class="guest-dot-mark block h-2.5 rounded-full bg-white/55 transition-all"></span>
-                            </button>
-                        @endforeach
+                    {{-- Controles del carrusel: anterior, siguiente y pausa (WCAG 2.2.2) --}}
+                    <div role="group" aria-label="Carrusel de imágenes" class="absolute right-7 top-5 z-10 flex items-center gap-2">
+                        <button type="button" data-slide-prev aria-label="Imagen anterior"
+                                class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
+                            <x-icon name="arrow-left" size="size-4" />
+                        </button>
+                        <button type="button" data-slide-next aria-label="Imagen siguiente"
+                                class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
+                            <x-icon name="arrow-right" size="size-4" />
+                        </button>
                         <button type="button" data-carousel-toggle
                                 aria-label="Pausar carrusel"
-                                class="ml-1 inline-flex size-11 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20">
+                                class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
                             <span data-icon-pause><x-icon name="pause" size="size-4" /></span>
                             <span data-icon-play class="hidden"><x-icon name="play" size="size-4" /></span>
                         </button>
@@ -150,7 +150,6 @@
             const root = document.querySelector('[data-carousel]');
             if (!root) { return; }
             const slides = [...root.querySelectorAll('[data-slide-item]')];
-            const dots = [...root.querySelectorAll('[data-slide-dot]')];
             const toggle = root.querySelector('[data-carousel-toggle]');
             if (slides.length < 2 || !toggle) { return; }
 
@@ -161,7 +160,6 @@
             const show = (index) => {
                 current = (index + slides.length) % slides.length;
                 slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
-                dots.forEach((dot, i) => dot.setAttribute('aria-current', i === current ? 'true' : 'false'));
             };
             const setToggle = (playing) => {
                 toggle.setAttribute('aria-label', playing ? 'Pausar carrusel' : 'Reanudar carrusel');
@@ -171,7 +169,9 @@
             const stop = () => { clearInterval(timer); timer = null; setToggle(false); };
             const play = () => { clearInterval(timer); timer = setInterval(() => show(current + 1), 6000); setToggle(true); };
 
-            dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); if (timer) { play(); } }));
+            const go = (step) => { show(current + step); if (timer) { play(); } };
+            root.querySelector('[data-slide-prev]')?.addEventListener('click', () => go(-1));
+            root.querySelector('[data-slide-next]')?.addEventListener('click', () => go(1));
             toggle.addEventListener('click', () => (timer ? stop() : play()));
 
             // Con "reducir movimiento" el carrusel arranca en pausa; la persona puede cambiar de imagen a mano.
