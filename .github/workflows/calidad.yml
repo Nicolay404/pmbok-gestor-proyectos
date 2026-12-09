@@ -29,6 +29,8 @@ jobs:
     # y aquí impediría usar la caché de src/vendor.
     env:
       COMPOSE_FILE: compose.yaml
+      # La suite supera los 300 s que Composer concede por defecto a un script.
+      COMPOSER_PROCESS_TIMEOUT: "0"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -75,9 +77,14 @@ jobs:
         id: analyse
         run: docker compose run --rm --no-deps app composer analyse
 
+      # Pruebas de los scripts del informe y del monitoreo (spec 011), dentro del contenedor.
+      - name: Tests de los scripts del CI
+        id: scripts
+        run: docker compose run --rm --no-deps app node --test "/var/www/ci-scripts/*.test.cjs"
+
       - name: Tests con cobertura (Pest)
         id: tests
-        run: docker compose run --rm app composer test:coverage
+        run: docker compose run --rm -e COMPOSER_PROCESS_TIMEOUT app composer test:coverage
 
       # Los informes se generaron con rutas del contenedor; Sonar necesita las del runner.
       - name: Ajustar rutas de los informes
@@ -102,9 +109,9 @@ jobs:
         run: |
           mkdir -p informe
           cp -f junit.xml coverage.xml informe/ 2>/dev/null || true
-          printf '{"access":"%s","lint":"%s","analyse":"%s","tests":"%s","sonar":"%s"}' \
+          printf '{"access":"%s","lint":"%s","analyse":"%s","scripts":"%s","tests":"%s","sonar":"%s"}' \
             "${{ steps.access.outcome }}" "${{ steps.lint.outcome }}" "${{ steps.analyse.outcome }}" \
-            "${{ steps.tests.outcome }}" "${{ steps.sonar.outcome }}" > informe/resultados.json
+            "${{ steps.scripts.outcome }}" "${{ steps.tests.outcome }}" "${{ steps.sonar.outcome }}" > informe/resultados.json
 
       - name: Subir resultados
         if: always()
@@ -114,9 +121,136 @@ jobs:
           path: src/informe/
           if-no-files-found: ignore
 
+  # Prueba de carga de 60 s sobre la imagen de producción y lectura de métricas en Prometheus
+  # (spec 011, ADR-008). Corre en paralelo a "verificaciones". Las métricas son informativas:
+  # el job solo falla si el monitoreo no se pudo ejecutar.
+  monitoreo:
+    name: monitoreo
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    defaults:
+      run:
+        working-directory: src
+    env:
+      COMPOSE_FILE: compose.prod.yaml
+      COMPOSE_ENV_FILES: .env.ci
+    outputs:
+      panel-url: ${{ steps.subir-panel.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Valores aleatorios y efímeros: no hay secretos en el runner (también en PR desde forks).
+      - name: Generar entorno efímero
+        run: |
+          {
+            echo "APP_IMAGE=pmbok-app:ci"
+            echo "APP_PULL_POLICY=never"
+            echo "APP_KEY=base64:$(openssl rand -base64 32)"
+            echo "METRICS_TOKEN=$(openssl rand -hex 24)"
+            echo "GF_ADMIN_USER=admin"
+            echo "GF_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            echo "GF_RENDERER_TOKEN=$(openssl rand -hex 16)"
+            echo "DEMO_PASSWORD=$(grep -oP "DEMO_PASSWORD = '\K[^']+" database/seeders/UserSeeder.php)"
+          } > .env.ci
+          mkdir -p informe
+          chmod 777 informe
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Construir la imagen de producción
+        uses: docker/build-push-action@v7
+        with:
+          context: src
+          file: src/docker/app/Dockerfile
+          target: prod
+          load: true
+          tags: pmbok-app:ci
+          cache-from: type=gha,scope=app-prod
+          cache-to: type=gha,scope=app-prod,mode=max
+
+      - name: Descargar imágenes y levantar el entorno
+        run: |
+          docker compose --profile carga --profile captura pull --ignore-buildable --ignore-pull-failures
+          docker compose up -d --wait
+
+      - name: Cargar datos de demostración
+        run: docker compose exec -T app php artisan db:seed --force
+
+      - name: Prueba de carga (k6)
+        id: carga
+        run: |
+          docker compose --profile carga run --rm k6 run --summary-export /out/k6.json /scripts/pr.js
+          date -u +%Y-%m-%dT%H:%M:%SZ > informe/fin.txt
+          date -u -d "60 seconds ago" +%Y-%m-%dT%H:%M:%SZ > informe/inicio.txt
+
+      - name: Capturar el panel de Grafana
+        id: captura
+        continue-on-error: true
+        run: |
+          set -a; . ./.env.ci; set +a
+          # Dos raspados de Prometheus (5 s) tras el fin de la carga.
+          sleep 10
+          docker compose --profile captura up -d renderer
+          FROM=$(( $(date -u -d "$(cat informe/inicio.txt)" +%s) * 1000 ))
+          TO=$(( $(date -u -d "$(cat informe/fin.txt)" +%s) * 1000 ))
+          URL="http://127.0.0.1:${GRAFANA_PORT}/render/d/pmbok-app/pmbok?orgId=1&from=${FROM}&to=${TO}&width=1600&height=1000&tz=UTC&kiosk=1&theme=light"
+          for _ in 1 2 3; do
+            if curl -fsS --max-time 45 -u "${GF_ADMIN_USER}:${GF_ADMIN_PASSWORD}" -o informe/panel.png "$URL" \
+               && head -c 8 informe/panel.png | grep -q PNG; then
+              exit 0
+            fi
+            rm -f informe/panel.png
+            sleep 5
+          done
+          echo "no se pudo generar la captura tras 3 intentos" > informe/panel-motivo.txt
+          exit 1
+
+      # Prometheus se publica solo en la interfaz local del runner (127.0.0.1:9090).
+      - name: Calcular métricas
+        if: always()
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "${{ steps.carga.outcome }}" = "success" ]; then
+            node ../.github/scripts/monitoreo.cjs \
+              --start "$(cat informe/inicio.txt)" --end "$(cat informe/fin.txt)" \
+              --k6 informe/k6.json --panel informe/panel.png \
+              --panel-reason "$(cat informe/panel-motivo.txt 2>/dev/null || true)" \
+              --sha "$PR_SHA" --out informe/monitoreo.json
+          else
+            node ../.github/scripts/monitoreo.cjs \
+              --error "la prueba de carga no terminó correctamente" --sha "$PR_SHA" --out informe/monitoreo.json
+          fi
+
+      - name: Subir captura del panel
+        id: subir-panel
+        if: always() && hashFiles('src/informe/panel.png') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: src/informe/panel.png
+          archive: false
+
+      - name: Subir resultados del monitoreo
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-monitoreo
+          path: |
+            src/informe/monitoreo.json
+            src/informe/k6.json
+          if-no-files-found: ignore
+
+      - name: Registros de los contenedores
+        if: failure()
+        run: docker compose --profile carga --profile captura logs --no-color --tail 100
+
+      - name: Apagar el entorno
+        if: always()
+        run: docker compose --profile carga --profile captura down -v
+
   informe:
     name: informe
-    needs: verificaciones
+    needs: [verificaciones, monitoreo]
     # Se publica siempre, también si las verificaciones fallan o se agotan.
     if: always()
     runs-on: ubuntu-latest
@@ -131,15 +265,26 @@ jobs:
           name: informe-calidad
           path: informe
 
+      - name: Descargar resultados del monitoreo
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: informe-monitoreo
+          path: informe-monitoreo
+
       - name: Publicar o actualizar el comentario del PR
         uses: actions/github-script@v9
         env:
           RESULTADO_JOB: ${{ needs.verificaciones.result }}
+          RESULTADO_MONITOREO: ${{ needs.monitoreo.result }}
+          PANEL_URL: ${{ needs.monitoreo.outputs.panel-url }}
         with:
           script: |
             const fs = require('fs');
             const { buildReport, publish } = require('./.github/scripts/informe-pr.cjs');
-            const read = (name) => { try { return fs.readFileSync(`informe/${name}`, 'utf8'); } catch { return null; } };
+            const read = (name, dir = 'informe') => { try { return fs.readFileSync(`${dir}/${name}`, 'utf8'); } catch { return null; } };
+            let monitoring = null;
+            try { monitoring = JSON.parse(read('monitoreo.json', 'informe-monitoreo')); } catch { monitoring = null; }
             let steps = {};
             try { steps = JSON.parse(read('resultados.json') || '{}'); } catch { steps = {}; }
             const repo = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`;
@@ -151,5 +296,8 @@ jobs:
               steps,
               junitXml: read('junit.xml'),
               coverageXml: read('coverage.xml'),
+              monitoring,
+              monitoringResult: process.env.RESULTADO_MONITOREO,
+              panelUrl: process.env.PANEL_URL || null,
             });
             await publish({ github, context, body });

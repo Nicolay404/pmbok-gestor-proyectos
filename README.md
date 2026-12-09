@@ -28,6 +28,20 @@ Usuarios de demostración (contraseña `Pmbok2026!`, solo para el entorno local)
 
 El seeder también crea 5 proyectos de demostración, uno en cada fase, repartidos entre los tres gerentes.
 
+## Monitoreo y prueba de carga (opcional)
+
+La app expone métricas de Prometheus en `/metrics` (spec 011). Para verlas en local:
+
+```bash
+cd src
+docker compose --profile monitoreo up -d      # Prometheus, Grafana y cAdvisor
+# Panel "PMBOK · Aplicación": http://localhost:3000 (usuario y contraseña: GF_ADMIN_* en .env)
+docker compose --profile carga run --rm k6 run /scripts/pr.js
+docker compose run --rm --no-deps -e PROMETHEUS_URL=http://prometheus:9090 app node /var/www/ci-scripts/monitoreo.cjs
+```
+
+Sin el perfil `monitoreo` no se levanta nada adicional. En cada PR, el job `monitoreo` ejecuta la misma prueba sobre la imagen de producción y añade latencia p95, tasa de errores, peticiones por segundo y memoria máxima al comentario. Detalle en [`specs/011-observabilidad/quickstart.md`](specs/011-observabilidad/quickstart.md).
+
 ## Empezar (integrantes del equipo)
 
 1. Prepara tu equipo: [`docs/equipo/configuracion-entorno.md`](docs/equipo/configuracion-entorno.md).

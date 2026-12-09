@@ -53,8 +53,10 @@ No añadir dependencias, capas ni tecnologías fuera de este stack sin justifica
 | Tests con cobertura | `docker compose exec app composer test:coverage` (genera `junit.xml` y `coverage.xml`) |
 | Tests del informe del PR | `docker compose exec app node --test "/var/www/ci-scripts/*.test.cjs"` |
 | SonarQube local (opcional) | `docker compose --profile calidad up -d sonarqube` y abrir http://localhost:9000 |
+| Monitoreo local (opcional) | `docker compose --profile monitoreo up -d`; panel "PMBOK · Aplicación" en http://localhost:3000 (usuario y contraseña de `GF_ADMIN_*` en `.env`) y Prometheus en http://localhost:9090 |
+| Prueba de carga y métricas (con el monitoreo levantado) | `docker compose --profile carga run --rm k6 run /scripts/pr.js` y luego `docker compose run --rm --no-deps -e PROMETHEUS_URL=http://prometheus:9090 app node /var/www/ci-scripts/monitoreo.cjs` (imprime latencia p95, tasa de errores, peticiones por segundo y memoria máxima) |
 
-El pipeline del PR (workflow "Calidad") ejecuta las mismas verificaciones, más SonarQube Cloud con Quality Gate, y publica un único comentario con el resumen. Si una verificación no se puede ejecutar, el PR no queda integrable. Escribe los archivos de texto con finales de línea LF (Pint lo exige).
+El pipeline del PR (workflow "Calidad") ejecuta las mismas verificaciones, más SonarQube Cloud con Quality Gate y un job `monitoreo` (prueba de carga de 60 s sobre la imagen de producción, con métricas informativas), y publica un único comentario con el resumen. Si una verificación no se puede ejecutar, el PR no queda integrable. Escribe los archivos de texto con finales de línea LF (Pint lo exige).
 
 ## 4. Flujo de trabajo (Spec-Driven Development con Spec Kit)
 
