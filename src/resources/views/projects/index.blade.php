@@ -49,10 +49,10 @@
                 </span>
                 <div>
                     <p class="text-sm font-bold text-texto">Control del portafolio</p>
-                    <p class="text-xs text-texto-secundario">Combina fase, gerente o estado para enfocar el seguimiento.</p>
+                    <p class="text-sm text-texto-secundario">Combina fase, gerente o estado para enfocar el seguimiento.</p>
                 </div>
                 <span aria-live="polite"
-                      class="inline-flex items-center rounded-full border border-borde bg-superficie px-2.5 py-0.5 text-xs font-medium text-texto-secundario">
+                      class="inline-flex items-center rounded-full border border-borde bg-superficie px-2.5 py-0.5 text-sm font-medium text-texto-secundario">
                     Mostrando <strong class="mx-1 font-mono text-texto">{{ $projects->total() }}</strong> {{ $projects->total() === 1 ? 'proyecto' : 'proyectos' }}
                 </span>
             </div>
@@ -62,14 +62,14 @@
                     @foreach($activeFilterTags as $filterKey => $filterText)
                         <a href="{{ route('projects.index', array_diff_key($result->filters, [$filterKey => true])) }}"
                            aria-label="Quitar filtro {{ $filterText }}"
-                           class="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-primario/30 bg-superficie px-2.5 py-1 text-xs font-semibold text-primario no-underline transition hover:border-primario hover:bg-primario hover:text-white">
+                           class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primario/30 bg-superficie px-2.5 py-1 text-sm font-semibold text-primario no-underline transition hover:border-primario hover:bg-primario hover:text-white">
                             <span>{{ $filterText }}</span>
                             <span aria-hidden="true" class="text-sm leading-none">&times;</span>
                         </a>
                     @endforeach
 
                     <a href="{{ route('projects.index') }}"
-                       class="inline-flex min-h-8 items-center gap-1 rounded-full border border-borde bg-superficie px-3 py-1 text-xs font-semibold text-texto no-underline transition hover:border-primario hover:bg-primario-suave hover:text-primario">
+                       class="inline-flex min-h-11 items-center gap-1 rounded-full border border-borde bg-superficie px-3 py-1 text-sm font-semibold text-texto no-underline transition hover:border-primario hover:bg-primario-suave hover:text-primario">
                         <x-icon name="x" size="size-3.5" />
                         <span>Limpiar filtros</span>
                     </a>
@@ -118,11 +118,11 @@
             <div class="mb-3 flex items-baseline justify-between gap-2">
                 <h2 id="titulo-carpetas" class="text-base font-bold text-texto">
                     Carpetas de proyectos
-                    <span class="ml-1.5 inline-flex items-center rounded-full bg-primario-suave px-2.5 py-0.5 font-mono text-xs font-semibold text-primario">
+                    <span class="ml-1.5 inline-flex items-center rounded-full bg-primario-suave px-2.5 py-0.5 font-mono text-sm font-semibold text-primario">
                         {{ $projects->total() }}
                     </span>
                 </h2>
-                <p class="text-xs text-texto-secundario">El color pastel identifica la fase actual</p>
+                <p class="text-sm text-texto-secundario">El color pastel identifica la fase actual</p>
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -148,11 +148,11 @@
                         <h2 id="titulo-portafolio" class="text-base font-bold text-texto" aria-live="polite">
                             Directorio de proyectos (<span class="font-mono">{{ $projects->total() }}</span>)
                         </h2>
-                        <p class="text-xs text-texto-secundario">Abre una carpeta para gestionar su fase actual, entregables y aprobaciones.</p>
+                        <p class="text-sm text-texto-secundario">Abre una carpeta para gestionar su fase actual, entregables y aprobaciones.</p>
                     </div>
                 </div>
                 @if($projects->total() > 0)
-                    <p class="rounded-full border border-borde bg-superficie px-3 py-1 font-mono text-xs text-texto-secundario">
+                    <p class="rounded-full border border-borde bg-superficie px-3 py-1 font-mono text-sm text-texto-secundario">
                         {{ $projects->firstItem() }} a {{ $projects->lastItem() }} de {{ $projects->total() }}
                     </p>
                 @endif
@@ -161,7 +161,7 @@
             <div tabindex="0" role="region" aria-labelledby="titulo-portafolio" class="table-region">
                 <table class="w-full min-w-[780px] border-collapse text-left text-sm">
                     <caption class="sr-only">Proyectos ordenados por última modificación</caption>
-                    <thead class="border-b border-borde bg-fondo/80 text-xs font-semibold text-texto-secundario">
+                    <thead class="border-b border-borde bg-fondo/80 text-sm font-semibold text-texto-secundario">
                         <tr>
                             <th scope="col" class="py-3 pl-6 pr-5 font-semibold">Proyecto</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Gerente</th>
@@ -212,7 +212,7 @@
                                             <div class="h-1.5 w-24 overflow-hidden rounded-full bg-fondo" aria-hidden="true">
                                                 <div class="anim-bar-grow h-full rounded-full {{ $phaseAccent }}" style="width: {{ $progress }}%"></div>
                                             </div>
-                                            <span class="font-mono text-[11px] font-medium text-texto-secundario">
+                                            <span class="font-mono text-xs font-medium text-texto-secundario">
                                                 {{ $mandatoryDone }}/{{ $mandatoryTotal }} obligatorios
                                             </span>
                                         </div>
@@ -220,19 +220,19 @@
                                 </th>
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primario-suave text-xs font-bold text-primario ring-1 ring-borde" aria-hidden="true">
+                                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primario-suave text-sm font-bold text-primario ring-1 ring-borde" aria-hidden="true">
                                             {{ $initials }}
                                         </span>
                                         <div>
                                             <span class="font-medium text-texto">{{ $managerName }}</span>
                                             @if($manager && ! $manager->isActive())
-                                                <span class="block text-xs font-medium text-salud-ambar">(desactivado)</span>
+                                                <span class="block text-sm font-medium text-salud-ambar">(desactivado)</span>
                                             @endif
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-5 py-4">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-semibold {{ $phase->surfaceClasses() }}">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-sm font-semibold {{ $phase->surfaceClasses() }}">
                                         <span class="size-1.5 rounded-full {{ $phaseAccent }}" aria-hidden="true"></span>
                                         <span>{{ $phase->label() }}</span>
                                     </span>
@@ -240,10 +240,10 @@
                                 <td class="px-5 py-4"><x-status-badge :setting="$statuses[$project->status->value]" /></td>
                                 <td class="px-5 py-4">
                                     @if($project->updated_at)
-                                        <time datetime="{{ $project->updated_at->toIso8601String() }}" class="block font-mono text-xs font-medium text-texto">
+                                        <time datetime="{{ $project->updated_at->toIso8601String() }}" class="block font-mono text-sm font-medium text-texto">
                                             {{ $project->updated_at->format('d/m/Y H:i') }}
                                         </time>
-                                        <span class="block text-xs text-texto-secundario">
+                                        <span class="block text-sm text-texto-secundario">
                                             {{ $project->updated_at->diffForHumans() }}
                                         </span>
                                     @endif
@@ -251,7 +251,7 @@
                                 <td class="px-5 py-4 text-right">
                                     <a href="{{ route('projects.show', $project) }}"
                                        aria-label="Abrir carpeta {{ $project->name }}"
-                                       class="inline-flex min-h-9 items-center gap-1 rounded-full border border-borde bg-superficie px-3.5 py-1.5 text-xs font-semibold text-primario no-underline transition duration-150 group-hover:border-primario group-hover:bg-primario group-hover:text-white">
+                                       class="inline-flex min-h-11 items-center gap-1 rounded-full border border-borde bg-superficie px-3.5 py-1.5 text-sm font-semibold text-primario no-underline transition duration-150 group-hover:border-primario group-hover:bg-primario group-hover:text-white">
                                         <span>Abrir carpeta</span>
                                         <x-icon name="chevron-right" size="size-3.5" />
                                     </a>

@@ -34,19 +34,19 @@
         <x-status-badge :setting="$statusSetting" />
         @can('update', $project)
             <a href="{{ route('projects.edit', $project) }}"
-               class="inline-flex min-h-10 items-center rounded-full border border-borde bg-superficie px-4 text-xs sm:text-sm font-medium text-texto no-underline transition hover:border-primario hover:bg-primario-suave/50">
+               class="inline-flex min-h-11 items-center rounded-full border border-borde bg-superficie px-4 text-sm font-medium text-texto no-underline transition hover:border-primario hover:bg-primario-suave/50">
                 Editar proyecto
             </a>
         @endcan
         @can('changeStatus', $project)
             <button type="button" data-open-dialog="dlg-status"
-                    class="inline-flex min-h-10 items-center rounded-full border border-borde bg-superficie px-4 text-xs sm:text-sm font-medium text-texto transition hover:border-primario hover:bg-primario-suave/50">
+                    class="inline-flex min-h-11 items-center rounded-full border border-borde bg-superficie px-4 text-sm font-medium text-texto transition hover:border-primario hover:bg-primario-suave/50">
                 Cambiar estado
             </button>
         @endcan
         @can('retreat', $project)
             <button type="button" data-open-dialog="dlg-retreat"
-                    class="inline-flex min-h-10 items-center rounded-full border border-borde bg-superficie px-4 text-xs sm:text-sm font-medium text-texto transition hover:border-primario hover:bg-primario-suave/50">
+                    class="inline-flex min-h-11 items-center rounded-full border border-borde bg-superficie px-4 text-sm font-medium text-texto transition hover:border-primario hover:bg-primario-suave/50">
                 Retroceder de fase
             </button>
         @endcan
@@ -74,11 +74,11 @@
                 <div class="flex items-center gap-2.5">
                     <h2 id="ciclo-titulo" class="text-sm font-bold text-texto">Ciclo de vida PMBOK 7</h2>
                     @if(!empty($project->description))
-                        <span class="hidden text-xs text-texto-secundario sm:inline">{{ $project->description }}</span>
+                        <span class="hidden text-sm text-texto-secundario sm:inline">{{ $project->description }}</span>
                     @endif
                 </div>
                 @if($project->planned_start && $project->planned_end)
-                    <p class="inline-flex items-center gap-1.5 rounded-full border border-borde bg-fondo px-3 py-1 text-xs text-texto-secundario">
+                    <p class="inline-flex items-center gap-1.5 rounded-full border border-borde bg-fondo px-3 py-1 text-sm text-texto-secundario">
                         <x-icon name="calendar" size="size-3.5" class="text-primario" />
                         <span>Planificado:</span>
                         <time class="font-mono font-semibold text-texto" datetime="{{ $project->planned_start->toDateString() }}">{{ $project->planned_start->format('d/m/Y') }}</time>
@@ -89,7 +89,7 @@
             </div>
             <x-phase-stepper :project="$project" />
             @if(!empty($project->description))
-                <p class="mt-3 text-xs text-texto-secundario sm:hidden">{{ $project->description }}</p>
+                <p class="mt-3 text-sm text-texto-secundario sm:hidden">{{ $project->description }}</p>
             @endif
         </section>
 
@@ -189,7 +189,7 @@
             <div class="flex items-center justify-between gap-2">
                 <h2 id="historial-titulo" class="text-base font-bold text-texto">Historial de la fase</h2>
                 @if(count($transitions) > 0)
-                    <span class="rounded-full bg-primario-suave px-2.5 py-0.5 font-mono text-xs font-semibold text-primario">
+                    <span class="rounded-full bg-primario-suave px-2.5 py-0.5 font-mono text-sm font-semibold text-primario">
                         {{ count($transitions) }}
                     </span>
                 @endif
@@ -212,7 +212,7 @@
                         <li class="anim-stagger relative rounded-tarjeta border border-borde bg-fondo/40 p-4" style="--stagger: {{ $loop->index }};">
                             <span class="absolute -left-[27px] top-5 size-3 rounded-full border-2 border-superficie bg-primario" aria-hidden="true"></span>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $badgeClass }}">
+                                <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-semibold {{ $badgeClass }}">
                                     {{ $typeLabels[$type] ?? $type }}
                                 </span>
                                 <p class="text-sm font-semibold text-texto">
@@ -225,13 +225,13 @@
                             @if(! empty($transition['approver']))
                                 <p class="mt-2 text-sm text-texto">
                                     Decisión de <strong>{{ $transition['approver']['name'] }}</strong> ({{ $transition['approver']['role'] }})
-                                    @if($approvedOn) el <time class="font-mono text-xs" datetime="{{ $approvedOn->toDateString() }}">{{ $approvedOn->format('d/m/Y') }}</time>@endif
+                                    @if($approvedOn) el <time class="font-mono text-sm" datetime="{{ $approvedOn->toDateString() }}">{{ $approvedOn->format('d/m/Y') }}</time>@endif
                                 </p>
                             @endif
                             @if(! empty($transition['comment']))
                                 <p class="mt-1 text-sm text-texto-secundario">{{ $transition['comment'] }}</p>
                             @endif
-                            <p class="mt-2 text-xs text-texto-secundario">
+                            <p class="mt-2 text-sm text-texto-secundario">
                                 Registrado por {{ $recorder?->name ?? 'usuario eliminado' }}
                                 @if($recordedAt) el <time class="font-mono" datetime="{{ $recordedAt->toIso8601String() }}">{{ $recordedAt->format('d/m/Y H:i') }}</time>@endif
                             </p>

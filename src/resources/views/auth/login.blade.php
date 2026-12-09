@@ -3,9 +3,9 @@
 @section('titulo', 'Iniciar sesión')
 
 @section('contenido')
-    <div class="text-center">
-        <h1 class="text-2xl font-extrabold tracking-tight text-texto sm:text-[28px]">Bienvenido de nuevo</h1>
-        <p class="mt-1.5 text-sm text-texto-secundario">
+    <div>
+        <h1 class="text-balance text-3xl font-extrabold tracking-tight text-texto">Bienvenido de nuevo</h1>
+        <p class="mt-2 text-base text-texto-secundario">
             Inicia sesión para continuar gestionando tu portafolio.
         </p>
     </div>
@@ -17,12 +17,12 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4" aria-labelledby="titulo-acceso">
+    <form method="POST" action="{{ route('login.store') }}" class="mt-5 space-y-3.5" aria-labelledby="titulo-acceso">
         @csrf
         <span id="titulo-acceso" class="sr-only">Formulario de inicio de sesión</span>
 
         <div>
-            <label for="email" class="sr-only">Correo electrónico</label>
+            <label for="email" class="mb-1.5 block text-sm font-semibold text-texto">Correo electrónico</label>
             <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-texto-secundario" aria-hidden="true">
                     <x-icon name="mail" size="size-4" />
@@ -31,16 +31,16 @@
                        name="email"
                        type="email"
                        value="{{ old('email') }}"
-                       placeholder="Correo electrónico (ej. pmo@pmbok.local)"
+                       placeholder="ej. pmo@pmbok.local"
                        autocomplete="username"
                        spellcheck="false"
                        enterkeyhint="next"
                        required
                        @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                       class="block min-h-12 w-full rounded-2xl border border-borde bg-white/95 py-3 pr-4 pl-11 text-sm text-texto shadow-2xs transition placeholder:text-texto-secundario/75 focus:border-primario focus:bg-white">
+                       class="block min-h-12 w-full rounded-2xl border border-texto-secundario/65 bg-superficie py-3 pr-4 pl-11 text-base text-texto transition placeholder:text-texto-secundario focus:border-primario">
             </div>
             @error('email')
-                <p id="email-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-salud-rojo">
+                <p id="email-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
                     <x-icon name="x-circle" size="size-4" />
                     <span>{{ $message }}</span>
                 </p>
@@ -48,7 +48,7 @@
         </div>
 
         <div>
-            <label for="password" class="sr-only">Contraseña</label>
+            <label for="password" class="mb-1.5 block text-sm font-semibold text-texto">Contraseña</label>
             <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-texto-secundario" aria-hidden="true">
                     <x-icon name="lock" size="size-4" />
@@ -56,12 +56,12 @@
                 <input id="password"
                        name="password"
                        type="password"
-                       placeholder="Contraseña"
+                       placeholder="Tu contraseña"
                        autocomplete="current-password"
                        enterkeyhint="done"
                        required
                        @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                       class="block min-h-12 w-full rounded-2xl border border-borde bg-white/95 py-3 pr-12 pl-11 text-sm text-texto shadow-2xs transition placeholder:text-texto-secundario/75 focus:border-primario focus:bg-white">
+                       class="block min-h-12 w-full rounded-2xl border border-texto-secundario/65 bg-superficie py-3 pr-12 pl-11 text-base text-texto transition placeholder:text-texto-secundario focus:border-primario">
                 <button type="button"
                         data-toggle-password="password"
                         aria-pressed="false"
@@ -73,44 +73,38 @@
                 </button>
             </div>
             @error('password')
-                <p id="password-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-salud-rojo">
+                <p id="password-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
                     <x-icon name="x-circle" size="size-4" />
                     <span>{{ $message }}</span>
                 </p>
             @enderror
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs sm:text-sm">
-            <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-sm">
+            <div class="flex min-h-11 items-center gap-2.5">
                 <input id="remember"
                        name="remember"
                        type="checkbox"
                        value="1"
                        @checked(old('remember'))
-                       class="size-4 rounded border-texto-secundario">
+                       class="size-5 rounded border-texto-secundario">
                 <label for="remember" class="text-texto-secundario">Recordar sesión</label>
             </div>
 
-            <a href="{{ route('password.request') }}" class="font-semibold text-primario no-underline transition hover:text-primario-hover hover:underline">
+            <a href="{{ route('password.request') }}" class="inline-flex min-h-11 items-center font-semibold text-primario underline-offset-4 transition hover:text-primario-hover hover:underline">
                 ¿Olvidaste tu contraseña?
             </a>
         </div>
 
         <button type="submit"
-                class="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-sidebar-profundo via-primario to-sidebar-borde px-6 py-3 text-base font-bold text-white shadow-lg shadow-primario/30 transition duration-200 hover:brightness-110 active:scale-[0.985]">
+                class="mt-1 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-sidebar-profundo via-primario to-sidebar-borde px-6 py-3 text-base font-bold text-white shadow-lg shadow-primario/30 transition duration-200 hover:brightness-110 active:scale-[0.985]">
             <span>Iniciar sesión</span>
             <x-icon name="chevron-right" size="size-4" />
         </button>
 
-        <div class="relative pt-2 text-center">
-            <div class="absolute inset-x-0 top-1/2 border-t border-borde/80" aria-hidden="true"></div>
-            <span class="relative bg-white/90 px-3 text-xs font-medium text-texto-secundario">
-                Acceso gestionado por la PMO
-            </span>
-        </div>
-
-        <p class="text-center text-xs text-texto-secundario">
-            ¿No tienes cuenta? Solicita tu alta al Superadmin del portafolio.
+        <p class="flex items-start gap-2 rounded-tarjeta bg-primario-suave px-4 py-3 text-sm text-texto">
+            <x-icon name="shield" size="size-4" class="mt-0.5 shrink-0 text-primario" />
+            <span>El acceso lo gestiona la PMO. ¿No tienes cuenta? Solicita tu alta al Superadmin del portafolio.</span>
         </p>
     </form>
 @endsection

@@ -21,10 +21,10 @@
                 <x-icon :name="$info['icono']" size="size-4" />
             </span>
             <span class="min-w-0 flex-1 leading-snug">
-                <span class="block text-xs font-bold text-texto">{{ $phase->label() }}</span>
-                <span class="mt-0.5 block text-[11px] {{ $state === 'locked' ? 'text-texto-secundario' : 'font-semibold' }}">{{ $info['texto'] }}</span>
+                <span class="block text-sm font-bold text-texto">{{ $phase->label() }}</span>
+                <span class="mt-0.5 block text-sm {{ $state === 'locked' ? 'text-texto-secundario' : 'font-semibold' }}">{{ $info['texto'] }}</span>
             </span>
-            <span class="shrink-0 font-mono text-xs font-bold opacity-65" aria-hidden="true">{{ $phase->order() }}</span>
+            <span class="shrink-0 font-mono text-sm font-bold opacity-65" aria-hidden="true">{{ $phase->order() }}</span>
         </li>
     @endforeach
 </ol>

@@ -80,7 +80,7 @@
                 <div class="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-sidebar-profundo via-sidebar/95 via-55% to-transparent sm:block" aria-hidden="true"></div>
 
                 <div class="relative z-10 max-w-lg">
-                    <div class="inline-flex items-center gap-1.5 rounded-full border border-sidebar-borde bg-sidebar-profundo px-3 py-1 text-xs font-semibold text-sidebar-texto-suave">
+                    <div class="inline-flex items-center gap-1.5 rounded-full border border-sidebar-borde bg-sidebar-profundo px-3 py-1 text-sm font-semibold text-sidebar-texto-suave">
                         <x-icon name="check-circle" size="size-3.5" />
                         <span>{{ $isSuperadmin ? 'Oficina de Proyectos (PMO)' : 'Gestión de Proyectos' }} · {{ $user->role->label() }}</span>
                     </div>
@@ -145,26 +145,26 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 {{ $isSuperadmin ? 'xl:grid-cols-4' : 'sm:grid-cols-3' }}">
                     <article class="anim-stagger rounded-tarjeta border border-borde bg-superficie p-4 sm:p-5" style="--stagger: 0;">
                         <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-semibold text-texto-secundario">Proyectos activos</p>
+                            <p class="text-sm font-semibold text-texto-secundario">Proyectos activos</p>
                             <span class="flex size-8 items-center justify-center rounded-xl bg-fase-inicio-fondo text-fase-inicio" aria-hidden="true">
                                 <x-icon name="folder" size="size-4" />
                             </span>
                         </div>
                         <p class="mt-2 font-mono text-3xl font-bold tabular-nums text-texto">{{ $metrics['active_projects'] }}</p>
-                        <p class="mt-1 text-xs text-texto-secundario">
+                        <p class="mt-1 text-sm text-texto-secundario">
                             {{ $isSuperadmin ? 'Iniciativas en curso del portafolio.' : 'Proyectos a tu cargo en seguimiento.' }}
                         </p>
                     </article>
 
                     <article class="anim-stagger rounded-tarjeta border border-borde bg-superficie p-4 sm:p-5" style="--stagger: 1;">
                         <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-semibold text-texto-secundario">Entregables pendientes</p>
+                            <p class="text-sm font-semibold text-texto-secundario">Entregables pendientes</p>
                             <span class="flex size-8 items-center justify-center rounded-xl bg-fase-ejecucion-fondo text-fase-ejecucion" aria-hidden="true">
                                 <x-icon name="clipboard" size="size-4" />
                             </span>
                         </div>
                         <p class="mt-2 font-mono text-3xl font-bold tabular-nums text-texto">{{ $metrics['pending_mandatory'] }}</p>
-                        <p class="mt-1 text-xs text-texto-secundario">
+                        <p class="mt-1 text-sm text-texto-secundario">
                             {{ $isSuperadmin ? 'Artefactos críticos de fase actual.' : 'Requisitos antes de pedir aprobación.' }}
                         </p>
                     </article>
@@ -172,37 +172,37 @@
                     @if ($isSuperadmin && $summary !== null)
                         <article class="anim-stagger rounded-tarjeta border border-borde bg-superficie p-4 sm:p-5" style="--stagger: 2;">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-xs font-semibold text-texto-secundario">Usuarios activos</p>
+                                <p class="text-sm font-semibold text-texto-secundario">Usuarios activos</p>
                                 <span class="flex size-8 items-center justify-center rounded-xl bg-fase-planificacion-fondo text-fase-planificacion" aria-hidden="true">
                                     <x-icon name="users" size="size-4" />
                                 </span>
                             </div>
                             <p class="mt-2 font-mono text-3xl font-bold tabular-nums text-texto">{{ $summary['active_users'] }}</p>
-                            <p class="mt-1 text-xs text-texto-secundario">
+                            <p class="mt-1 text-sm text-texto-secundario">
                                 Incluye <span class="font-mono font-semibold text-texto">{{ $summary['active_managers'] }}</span> gerentes activos.
                             </p>
                         </article>
 
                         <article class="anim-stagger rounded-tarjeta border border-borde bg-superficie p-4 sm:p-5" style="--stagger: 3;">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-xs font-semibold text-texto-secundario">Eventos auditados</p>
+                                <p class="text-sm font-semibold text-texto-secundario">Eventos auditados</p>
                                 <span class="flex size-8 items-center justify-center rounded-xl bg-fase-seguimiento-fondo text-fase-seguimiento" aria-hidden="true">
                                     <x-icon name="shield" size="size-4" />
                                 </span>
                             </div>
                             <p class="mt-2 font-mono text-3xl font-bold tabular-nums text-texto">{{ $summary['audit_entries'] }}</p>
-                            <p class="mt-1 text-xs text-texto-secundario">Acciones registradas con trazabilidad.</p>
+                            <p class="mt-1 text-sm text-texto-secundario">Acciones registradas con trazabilidad.</p>
                         </article>
                     @else
                         <article class="anim-stagger rounded-tarjeta border border-borde bg-superficie p-4 sm:p-5" style="--stagger: 2;">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-xs font-semibold text-texto-secundario">Listos para avanzar</p>
+                                <p class="text-sm font-semibold text-texto-secundario">Listos para avanzar</p>
                                 <span class="flex size-8 items-center justify-center rounded-xl bg-fase-seguimiento-fondo text-fase-seguimiento" aria-hidden="true">
                                     <x-icon name="check-circle" size="size-4" />
                                 </span>
                             </div>
                             <p class="mt-2 font-mono text-3xl font-bold tabular-nums text-texto">{{ $metrics['ready_to_advance'] }}</p>
-                            <p class="mt-1 text-xs text-texto-secundario">Proyectos con obligatorios completos.</p>
+                            <p class="mt-1 text-sm text-texto-secundario">Proyectos con obligatorios completos.</p>
                         </article>
                     @endif
                 </div>
@@ -215,7 +215,7 @@
                         <h2 id="proyectos-recientes" class="text-base font-bold text-texto">
                             {{ $isSuperadmin ? 'Proyectos recientes del portafolio' : 'Tus proyectos en curso' }}
                         </h2>
-                        <p class="mt-0.5 text-xs text-texto-secundario">
+                        <p class="mt-0.5 text-sm text-texto-secundario">
                             {{ $isSuperadmin ? 'Revisa las iniciativas con actividad reciente y verifica su fase actual.' : 'Retoma el trabajo donde lo dejaste y verifica tus próximos entregables.' }}
                         </p>
                     </div>
@@ -234,7 +234,7 @@
                         <h3 class="mt-3 text-sm font-bold text-texto">
                             {{ $isSuperadmin ? 'Aún no hay proyectos registrados' : 'Todavía no tienes proyectos asignados' }}
                         </h3>
-                        <p class="mx-auto mt-1 max-w-md text-xs text-texto-secundario">
+                        <p class="mx-auto mt-1 max-w-md text-sm text-texto-secundario">
                             @if ($isSuperadmin)
                                 Crea el primer proyecto para activar el flujo por fases PMBOK 7 y asignar un gerente responsable.
                             @else
@@ -267,7 +267,7 @@
                                     </span>
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $colors['badge'] }}">
+                                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold {{ $colors['badge'] }}">
                                                 {{ $project->current_phase->label() }}
                                             </span>
                                             @if ($statusSetting)
@@ -275,7 +275,7 @@
                                             @endif
                                         </div>
                                         <p class="mt-1 truncate text-sm font-bold text-texto">{{ $project->name }}</p>
-                                        <p class="truncate text-xs text-texto-secundario">
+                                        <p class="truncate text-sm text-texto-secundario">
                                             {{ $isSuperadmin ? 'Gerente: '.$item['manager_name'] : 'Obligatorios de fase: '.$item['mandatory_done'].' de '.$item['mandatory_total'] }}
                                         </p>
                                     </div>
@@ -297,13 +297,13 @@
                                         </svg>
                                         <div class="text-right">
                                             <span class="block font-mono text-sm font-bold text-texto">{{ $percent }}%</span>
-                                            <span class="block font-mono text-[11px] text-texto-secundario">{{ $item['mandatory_done'] }}/{{ $item['mandatory_total'] }}</span>
+                                            <span class="block font-mono text-sm text-texto-secundario">{{ $item['mandatory_done'] }}/{{ $item['mandatory_total'] }}</span>
                                         </div>
                                     </div>
 
                                     @if (Route::has('projects.show'))
                                         <a href="{{ route('projects.show', $project) }}"
-                                           class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-borde bg-superficie px-4 py-2 text-xs font-semibold text-primario-hover no-underline transition hover:bg-primario-suave">
+                                           class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-borde bg-superficie px-4 py-2 text-sm font-semibold text-primario-hover no-underline transition hover:bg-primario-suave">
                                             <span>Abrir carpeta</span>
                                             <x-icon name="chevron-right" size="size-3.5" />
                                         </a>
@@ -323,7 +323,7 @@
                 <h2 id="distribucion-fases" class="text-base font-bold text-texto">
                     {{ $isSuperadmin ? 'Distribución del portafolio por fase' : 'Tus proyectos por fase' }}
                 </h2>
-                <p class="mt-0.5 text-xs text-texto-secundario">
+                <p class="mt-0.5 text-sm text-texto-secundario">
                     {{ $isSuperadmin ? 'Identifica dónde se concentra la carga entre las cinco fases.' : 'Visualiza en qué etapa avanza cada proyecto.' }}
                 </p>
 
@@ -334,7 +334,7 @@
                             $colors = $phasePalette[$phase->value] ?? $phasePalette['initiation'];
                         @endphp
                         <li>
-                            <div class="flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center justify-between gap-2 text-sm">
                                 <span class="font-semibold text-texto">{{ $phase->label() }}</span>
                                 <span class="font-mono font-semibold text-texto-secundario">
                                     {{ $row['count'] }} ({{ $row['percent'] }}%)
@@ -347,7 +347,7 @@
                     @endforeach
                 </ol>
 
-                <div class="mt-4 flex items-center justify-between border-t border-borde pt-3 text-xs text-texto-secundario">
+                <div class="mt-4 flex items-center justify-between border-t border-borde pt-3 text-sm text-texto-secundario">
                     <span>Total de proyectos</span>
                     <span class="font-mono text-sm font-bold text-texto">{{ $metrics['total_projects'] }}</span>
                 </div>
@@ -358,7 +358,7 @@
                 <h2 id="accesos-rapidos" class="text-base font-bold text-texto">
                     {{ $isSuperadmin ? 'Acciones de gobierno PMO' : 'Tu trabajo diario' }}
                 </h2>
-                <p class="mt-0.5 text-xs text-texto-secundario">
+                <p class="mt-0.5 text-sm text-texto-secundario">
                     {{ $isSuperadmin ? 'Atajos frecuentes para administrar proyectos, accesos y auditoría.' : 'Atajos directos para completar entregables y consultar aprendizajes.' }}
                 </p>
 
@@ -373,7 +373,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-texto">Nuevo proyecto</span>
-                                        <span class="block truncate text-xs text-texto-secundario">Crea un expediente con plantilla PMBOK 7.</span>
+                                        <span class="block truncate text-sm text-texto-secundario">Crea un expediente con plantilla PMBOK 7.</span>
                                     </span>
                                     <x-icon name="chevron-right" size="size-4" class="text-texto-secundario" />
                                 </a>
@@ -388,7 +388,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-texto">Gestionar usuarios</span>
-                                        <span class="block truncate text-xs text-texto-secundario">Asigna roles de PMO o gerentes activos.</span>
+                                        <span class="block truncate text-sm text-texto-secundario">Asigna roles de PMO o gerentes activos.</span>
                                     </span>
                                     <x-icon name="chevron-right" size="size-4" class="text-texto-secundario" />
                                 </a>
@@ -403,7 +403,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-texto">Consultar bitácora</span>
-                                        <span class="block truncate text-xs text-texto-secundario">Audita aprobaciones y cambios de fase.</span>
+                                        <span class="block truncate text-sm text-texto-secundario">Audita aprobaciones y cambios de fase.</span>
                                     </span>
                                     <x-icon name="chevron-right" size="size-4" class="text-texto-secundario" />
                                 </a>
@@ -418,7 +418,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-texto">Plantilla de entregables</span>
-                                        <span class="block truncate text-xs text-texto-secundario">Define artefactos obligatorios por fase.</span>
+                                        <span class="block truncate text-sm text-texto-secundario">Define artefactos obligatorios por fase.</span>
                                     </span>
                                     <x-icon name="chevron-right" size="size-4" class="text-texto-secundario" />
                                 </a>
@@ -434,7 +434,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-texto">Ver mis proyectos</span>
-                                        <span class="block truncate text-xs text-texto-secundario">Filtra tus carpetas por fase o estado.</span>
+                                        <span class="block truncate text-sm text-texto-secundario">Filtra tus carpetas por fase o estado.</span>
                                     </span>
                                     <x-icon name="chevron-right" size="size-4" class="text-texto-secundario" />
                                 </a>
@@ -449,7 +449,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-texto">Cuadro de mando</span>
-                                        <span class="block truncate text-xs text-texto-secundario">Revisa KPIs e indicadores de salud.</span>
+                                        <span class="block truncate text-sm text-texto-secundario">Revisa KPIs e indicadores de salud.</span>
                                     </span>
                                     <x-icon name="chevron-right" size="size-4" class="text-texto-secundario" />
                                 </a>
@@ -464,7 +464,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-texto">Lecciones aprendidas</span>
-                                        <span class="block truncate text-xs text-texto-secundario">Consulta aprendizajes de proyectos cerrados.</span>
+                                        <span class="block truncate text-sm text-texto-secundario">Consulta aprendizajes de proyectos cerrados.</span>
                                     </span>
                                     <x-icon name="chevron-right" size="size-4" class="text-texto-secundario" />
                                 </a>

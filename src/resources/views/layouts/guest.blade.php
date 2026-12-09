@@ -1,139 +1,177 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php
+    // Carrusel del panel: public/images/login-carrusel-N.(jpg|webp|png), en orden. Sin imágenes se usa el degradado con las carpetas.
+    $slides = collect(glob(public_path('images/login-carrusel-*.{jpg,webp,png}'), GLOB_BRACE) ?: [])
+        ->sort()
+        ->map(fn (string $file): string => 'images/'.basename($file))
+        ->values();
+    $slidePositions = ['50% 38%', '50% 40%', '62% 100%'];
+    $loginImage = $slides->first();
+    // Fondo de pantalla completa: login-fondo-pantalla.* y, si no existe, la misma imagen del panel.
+    $screenImage = collect(['jpg', 'webp', 'png'])
+        ->map(fn (string $ext): string => 'images/login-fondo-pantalla.'.$ext)
+        ->first(fn (string $path): bool => file_exists(public_path($path))) ?? $loginImage;
+    $screenStyle = $screenImage ? "background-image: url('".asset($screenImage)."');" : '';
+@endphp
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Acceso') | {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="relative min-h-screen overflow-x-hidden bg-fondo font-sans text-texto antialiased">
+<body class="guest-backdrop relative min-h-screen overflow-x-hidden font-sans text-texto antialiased">
     <a href="#contenido"
        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primario focus:px-4 focus:py-2 focus:text-white">
         Saltar al contenido
     </a>
 
-    {{-- Fondo geométrico editorial en morado (CSS y SVG puro, sin imágenes generadas por IA) --}}
-    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        {{-- Bloque morado diagonal izquierdo --}}
-        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
-            <defs>
-                <linearGradient id="login-purple-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#4C1D95" />
-                    <stop offset="55%" stop-color="#5B21B6" />
-                    <stop offset="100%" stop-color="#6D28D9" />
-                </linearGradient>
-                <pattern id="login-dot-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-                    <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" fill-opacity="0.14" />
-                </pattern>
-            </defs>
+    {{-- Recorte inclinado con esquinas suaves para el panel de marca (coordenadas relativas al panel) --}}
+    <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <clipPath id="guest-panel-clip" clipPathUnits="objectBoundingBox">
+                <path d="M0.05 0H0.95Q1 0 0.995 0.04L0.935 0.96Q0.93 1 0.88 1H0.05Q0 1 0 0.96V0.04Q0 0 0.05 0Z" />
+            </clipPath>
+        </defs>
+    </svg>
 
-            {{-- Onda diagonal morada principal --}}
-            <path d="M0 0H860C760 260 800 600 660 900H0V0Z" fill="url(#login-purple-grad)" />
-            <path d="M0 0H860C760 260 800 600 660 900H0V0Z" fill="url(#login-dot-grid)" />
+    {{-- Fondo de pantalla completa: la misma imagen cubriendo toda la pantalla --}}
+    <div aria-hidden="true" class="guest-hero pointer-events-none fixed inset-0" style="{{ $screenStyle }}"></div>
 
-            {{-- Acento sutil en esquina superior derecha --}}
-            <path d="M1140 0H1440V220C1320 140 1230 70 1140 0Z" fill="#EDE7FE" />
-            {{-- Acento sutil en esquina inferior derecha --}}
-            <path d="M1440 660V900H1080C1210 830 1340 760 1440 660Z" fill="#EDE7FE" />
-        </svg>
-    </div>
+    <div class="relative mx-auto flex min-h-screen w-full max-w-[1312px] items-center p-3 sm:p-8 lg:p-14">
+        <div class="guest-neon relative w-full rounded-[28px] lg:rounded-[40px]">
+        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:h-[710px] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
 
-    <div class="mx-auto grid min-h-screen max-w-7xl grid-cols-1 items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-12">
-        {{-- Columna izquierda: composición editorial con tarjetas reales del producto --}}
-        <section aria-hidden="true" class="hidden flex-col justify-center text-white lg:col-span-7 lg:flex lg:pr-8">
-            <div class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-sidebar-texto-suave backdrop-blur-sm" style="--stagger: 0;">
-                <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
-                <span>Estándar PMBOK 7.ª edición</span>
-            </div>
+            {{-- Panel de marca: decorativo; usa la imagen si existe o las carpetas de las cinco fases si no --}}
+            <section data-carousel
+                     aria-label="Presentación del producto"
+                     class="guest-panel relative hidden overflow-hidden p-8 text-white lg:flex lg:flex-col lg:justify-between"
+                     style="clip-path: url(#guest-panel-clip);">
+                @if ($slides->isNotEmpty())
+                    <div aria-hidden="true" class="absolute inset-0">
+                        @foreach ($slides as $n => $slide)
+                            <div data-slide-item
+                                 class="guest-slide {{ $n === 0 ? 'is-active' : '' }}"
+                                 style="background-image: url('{{ asset($slide) }}'); background-position: {{ $slidePositions[$n] ?? 'center' }};"></div>
+                        @endforeach
+                    </div>
+                    <span aria-hidden="true" class="guest-panel-scrim absolute inset-0"></span>
+                @endif
 
-            <h2 class="anim-stagger mt-5 max-w-lg text-4xl font-extrabold leading-[1.12] tracking-tight text-white xl:text-[42px]" style="--stagger: 1;">
-                Controla cada fase de tus proyectos sin perder trazabilidad.
-            </h2>
+                <div class="relative" aria-hidden="true">
+                    <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-primario-hover px-3.5 py-1.5 text-sm font-semibold text-white" style="--stagger: 0;">
+                        <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
+                        Estándar PMBOK 7.ª edición
+                    </p>
 
-            <p class="anim-stagger mt-3.5 max-w-md text-sm leading-relaxed text-sidebar-texto-suave" style="--stagger: 2;">
-                Portafolio por carpetas, líneas base congeladas, valor ganado y aprobaciones auditadas en una sola plataforma.
-            </p>
+                    <p class="anim-stagger mt-6 max-w-md text-balance text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-[2.75rem]" style="--stagger: 1;">
+                        Controla cada fase de tus proyectos sin perder trazabilidad.
+                    </p>
 
-            {{-- Composición de tarjetas flotantes de interfaz real --}}
-            <div class="relative mt-9 max-w-lg space-y-4">
-                {{-- Tarjeta 1: Carpeta de proyecto en curso --}}
-                <div class="anim-stagger rounded-2xl border border-white/20 bg-white/95 p-4 text-texto shadow-2xl shadow-sidebar-profundo/35 transition duration-300 hover:-translate-y-1" style="--stagger: 3;">
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="flex size-10 items-center justify-center rounded-xl bg-fase-seguimiento-fondo text-fase-seguimiento">
-                                <x-icon name="folder" size="size-5" />
-                            </span>
-                            <div>
-                                <p class="text-sm font-bold text-texto">Migración del ERP financiero</p>
-                                <p class="text-xs text-texto-secundario">Seguimiento y control · 3/3 obligatorios</p>
-                            </div>
-                        </div>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-salud-verde-fondo px-2.5 py-1 text-xs font-semibold text-salud-verde">
-                            <x-icon name="check-circle" size="size-3.5" />
-                            <span>En curso</span>
+                    <p class="anim-stagger mt-4 max-w-sm text-base leading-relaxed text-sidebar-texto-suave" style="--stagger: 2;">
+                        Portafolio por carpetas, líneas base congeladas, valor ganado y aprobaciones auditadas en una sola plataforma.
+                    </p>
+                </div>
+
+                <div class="relative mt-8 pr-4" aria-hidden="true">
+                    @unless ($loginImage)
+                        {{-- Carpetas de las cinco fases, una tras otra, con la última aprobada --}}
+                        <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[26rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
+                            @foreach (['inicio', 'planificacion', 'ejecucion', 'seguimiento', 'cierre'] as $i => $phaseKey)
+                                <g style="transform: translate({{ $i * 28 }}px, {{ $i * 24 }}px);">
+                                    <g class="anim-stagger" style="--stagger: {{ 3 + $i }};">
+                                        <rect x="0" y="0" width="96" height="30" rx="11" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
+                                        <rect x="0" y="14" width="232" height="128" rx="18" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
+                                        <rect x="16" y="30" width="46" height="6" rx="3" fill="var(--color-fase-{{ $phaseKey }})" opacity="0.55" />
+                                        @if ($phaseKey === 'cierre')
+                                            <rect x="16" y="64" width="150" height="8" rx="4" fill="var(--color-fase-cierre)" />
+                                            <rect x="16" y="84" width="96" height="6" rx="3" fill="var(--color-fase-cierre)" opacity="0.4" />
+                                            <circle cx="196" cy="94" r="22" fill="var(--color-primario)" />
+                                            <path d="M185 94l8 8 14-16" stroke="var(--color-superficie)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                                        @endif
+                                    </g>
+                                </g>
+                            @endforeach
+                        </svg>
+                    @endunless
+
+                    <ol class="mt-6 flex flex-wrap gap-1.5">
+                        @foreach (['inicio' => 'Inicio', 'planificacion' => 'Planificación', 'ejecucion' => 'Ejecución', 'seguimiento' => 'Seguimiento', 'cierre' => 'Cierre'] as $phaseKey => $label)
+                            <li class="inline-flex items-center rounded-full px-2.5 py-1 text-sm font-semibold"
+                                style="background-color: var(--color-fase-{{ $phaseKey }}-fondo); color: var(--color-fase-{{ $phaseKey }});">
+                                {{ $label }}
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
+                @if ($slides->count() > 1)
+                    {{-- Controles del carrusel: anterior y siguiente --}}
+                    <div role="group" aria-label="Carrusel de imágenes" class="absolute right-7 top-5 z-10 flex items-center gap-2">
+                        <button type="button" data-slide-prev aria-label="Imagen anterior"
+                                class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
+                            <x-icon name="arrow-left" size="size-4" />
+                        </button>
+                        <button type="button" data-slide-next aria-label="Imagen siguiente"
+                                class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
+                            <x-icon name="arrow-right" size="size-4" />
+                        </button>
+                    </div>
+                @endif
+            </section>
+
+            {{-- Zona del formulario --}}
+            <main id="contenido" class="flex flex-col justify-center px-6 py-8 sm:px-12 lg:px-12 lg:py-6">
+                <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
+                    <a href="{{ route('login') }}" class="mb-5 inline-flex w-fit items-center gap-3 no-underline">
+                        <span class="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sidebar-profundo via-primario to-sidebar-borde text-white shadow-md shadow-primario/30" aria-hidden="true">
+                            <x-icon name="folder" size="size-5" />
                         </span>
-                    </div>
-                    <div class="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-fondo">
-                        <div class="anim-bar-grow h-full w-4/5 rounded-full bg-gradient-to-r from-primario to-sidebar-borde"></div>
-                    </div>
+                        <span class="leading-tight">
+                            <span class="block text-base font-bold text-texto">{{ config('app.name') }}</span>
+                            <span class="block text-sm text-texto-secundario">PMBOK 7.ª edición</span>
+                        </span>
+                    </a>
+
+                    @yield('contenido')
                 </div>
-
-                {{-- Fila inferior: 2 mini tarjetas métricas --}}
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="anim-stagger rounded-2xl border border-white/20 bg-sidebar-profundo/75 p-4 text-white backdrop-blur-md transition duration-300 hover:-translate-y-1" style="--stagger: 4;">
-                        <p class="text-xs font-medium text-sidebar-texto-suave">Desempeño EVM</p>
-                        <div class="mt-2 flex items-baseline gap-3 font-mono">
-                            <span class="text-lg font-bold text-white">CPI 1.04</span>
-                            <span class="text-xs font-semibold text-salud-verde-fondo">SPI 0.98</span>
-                        </div>
-                        <div class="mt-2.5 flex items-end gap-1.5">
-                            <span class="h-3 w-2.5 rounded-t bg-white/30"></span>
-                            <span class="h-5 w-2.5 rounded-t bg-white/45"></span>
-                            <span class="h-4 w-2.5 rounded-t bg-white/40"></span>
-                            <span class="h-7 w-2.5 rounded-t bg-white/75"></span>
-                            <span class="h-8 w-2.5 rounded-t bg-salud-verde-fondo"></span>
-                        </div>
-                    </div>
-
-                    <div class="anim-stagger rounded-2xl border border-white/20 bg-white/95 p-4 text-texto shadow-xl shadow-sidebar-profundo/25 transition duration-300 hover:-translate-y-1" style="--stagger: 5;">
-                        <p class="text-xs font-semibold text-texto-secundario">Flujo por fases</p>
-                        <div class="mt-2.5 flex items-center gap-1.5">
-                            <span class="flex size-6 items-center justify-center rounded-full bg-fase-inicio-fondo text-fase-inicio"><x-icon name="check" size="size-3.5" /></span>
-                            <span class="h-0.5 flex-1 rounded bg-primario/40"></span>
-                            <span class="flex size-6 items-center justify-center rounded-full bg-fase-planificacion-fondo text-fase-planificacion"><x-icon name="check" size="size-3.5" /></span>
-                            <span class="h-0.5 flex-1 rounded bg-primario/40"></span>
-                            <span class="flex size-6 items-center justify-center rounded-full bg-fase-ejecucion-fondo text-fase-ejecucion"><x-icon name="check" size="size-3.5" /></span>
-                            <span class="h-0.5 flex-1 rounded bg-borde"></span>
-                            <span class="flex size-6 items-center justify-center rounded-full bg-primario text-white"><x-icon name="current" size="size-3.5" /></span>
-                        </div>
-                        <p class="mt-2 text-[11px] font-medium text-texto-secundario">Aprobación auditable por paso</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- Columna derecha: tarjeta flotante de inicio de sesión --}}
-        <main id="contenido"
-              class="anim-card-enter mx-auto w-full max-w-[430px] rounded-[28px] border border-borde/80 bg-superficie/95 p-7 shadow-[0_24px_64px_-16px_rgb(91_33_182_/_0.22)] backdrop-blur-xl sm:p-9 lg:col-span-5 lg:ml-auto">
-            <div class="mb-6 flex flex-col items-center text-center">
-                <a href="{{ route('login') }}"
-                   aria-label="{{ config('app.name') }}"
-                   class="inline-flex size-13 items-center justify-center rounded-2xl bg-gradient-to-br from-sidebar-profundo via-primario to-sidebar-borde text-white shadow-md shadow-primario/30 transition hover:scale-105">
-                    <x-icon name="folder" size="size-6" />
-                </a>
-                <span class="mt-2.5 inline-flex items-center rounded-full bg-primario-suave px-3 py-0.5 text-[11px] font-bold text-primario">
-                    {{ config('app.name') }} · PMBOK 7
-                </span>
-            </div>
-
-            @yield('contenido')
-
-            <footer class="mt-6 border-t border-borde/70 pt-4 text-center text-xs text-texto-secundario">
-                <a href="{{ route('estado') }}" class="font-medium text-primario underline hover:text-primario-hover">
-                    Consultar estado del sistema
-                </a>
-            </footer>
-        </main>
+            </main>
+        </div>
+        </div>
     </div>
+
+    <script>
+        (() => {
+            const root = document.querySelector('[data-carousel]');
+            if (!root) { return; }
+            const slides = [...root.querySelectorAll('[data-slide-item]')];
+            if (slides.length < 2) { return; }
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let current = 0;
+            let timer = null;
+
+            const show = (index) => {
+                current = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+            };
+            const stop = () => { clearInterval(timer); timer = null; };
+            // Avanza solo durante una vuelta completa y se detiene al pasar el cursor o enfocar un control.
+            const play = () => {
+                stop();
+                timer = setInterval(() => {
+                    show(current + 1);
+                    if (current === slides.length - 1) { stop(); }
+                }, 6000);
+            };
+            const go = (step) => { show(current + step); stop(); };
+
+            root.querySelector('[data-slide-prev]')?.addEventListener('click', () => go(-1));
+            root.querySelector('[data-slide-next]')?.addEventListener('click', () => go(1));
+            root.addEventListener('mouseenter', stop);
+            root.addEventListener('focusin', stop);
+
+            // Con "reducir movimiento" no avanza sola; la persona cambia de imagen con las flechas.
+            if (!reduceMotion.matches) { play(); }
+        })();
+    </script>
 </body>
 </html>

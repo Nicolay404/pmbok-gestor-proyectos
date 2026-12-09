@@ -32,7 +32,7 @@
                     </span>
                     <span>
                         <span class="block text-base font-bold leading-tight text-white">{{ config('app.name') }}</span>
-                        <span class="block text-xs text-sidebar-texto-suave">PMBOK 7.ª edición</span>
+                        <span class="block text-sm text-sidebar-texto-suave">PMBOK 7.ª edición</span>
                     </span>
                 </a>
                 <button type="button"
@@ -89,7 +89,7 @@
                 @stack('menu_especificaciones')
 
                 @if($usuario && $usuario->isSuperadmin() && (Route::has('templates.index') || Route::has('statuses.index') || Route::has('risk-categories.index')))
-                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-sidebar-texto-suave">Configuración</p>
+                    <p class="px-4 pt-5 pb-1 text-sm font-semibold text-sidebar-texto-suave">Configuración</p>
                     @if(Route::has('templates.index'))
                         <a href="{{ route('templates.index') }}"
                            @if(request()->routeIs('templates.*')) aria-current="page" @endif
@@ -133,7 +133,7 @@
                 @endif
 
                 @if($usuario && $usuario->isSuperadmin())
-                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-sidebar-texto-suave">Administración</p>
+                    <p class="px-4 pt-5 pb-1 text-sm font-semibold text-sidebar-texto-suave">Administración</p>
                     <a href="{{ Route::has('users.index') ? route('users.index') : url('/usuarios') }}"
                        @if(request()->routeIs('users.*')) aria-current="page" @endif
                        class="sidebar-link {{ request()->routeIs('users.*') ? 'sidebar-link--active' : '' }}">
@@ -160,15 +160,15 @@
             @if($usuario)
                 <div class="shrink-0 border-t border-sidebar-borde/60 bg-sidebar-profundo/60 px-4 py-4">
                     <div class="flex items-center gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-primario-hover" aria-hidden="true">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-primario-hover" aria-hidden="true">
                             {{ $iniciales }}
                         </span>
                         <div class="min-w-0">
                             <p class="truncate text-sm font-semibold text-white">{{ $usuario->name }}</p>
-                            <p class="truncate text-xs text-sidebar-texto-suave">{{ $usuario->email }}</p>
+                            <p class="truncate text-sm text-sidebar-texto-suave">{{ $usuario->email }}</p>
                         </div>
                     </div>
-                    <p class="mt-2.5 inline-flex items-center rounded-full border border-sidebar-borde bg-sidebar-profundo px-3 py-0.5 text-xs font-semibold text-sidebar-texto-suave">
+                    <p class="mt-2.5 inline-flex items-center rounded-full border border-sidebar-borde bg-sidebar-profundo px-3 py-0.5 text-sm font-semibold text-sidebar-texto-suave">
                         {{ $usuario->role->label() }}
                     </p>
 
@@ -184,11 +184,11 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col bg-fondo">
-            <header class="border-b border-borde/80 bg-fondo px-6 py-4">
-                <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+            <header class="border-b border-borde/80 bg-fondo px-4 py-4 sm:px-6 lg:px-8">
+                <div class="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-4">
                     <div class="min-w-0">
-                        <p class="text-xs font-medium text-texto-secundario">@yield('migas', 'Inicio')</p>
-                        <h1 class="mt-0.5 truncate text-2xl font-bold tracking-tight text-texto">@yield('encabezado', 'Panel principal')</h1>
+                        <p class="text-sm font-medium text-texto-secundario">@yield('migas', 'Inicio')</p>
+                        <h1 class="mt-0.5 text-balance break-words text-xl font-bold tracking-tight text-texto sm:text-2xl">@yield('encabezado', 'Panel principal')</h1>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         @yield('acciones')
@@ -196,7 +196,7 @@
                 </div>
             </header>
 
-            <main id="contenido" class="anim-page-enter mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+            <main id="contenido" class="anim-page-enter mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
                 @if (session('status'))
                     <div role="status" class="anim-banner-enter mb-6 flex items-center gap-2.5 rounded-tarjeta border border-salud-verde bg-salud-verde-fondo px-4 py-3 text-sm font-medium text-salud-verde">
                         <x-icon name="check-circle" size="size-5" />

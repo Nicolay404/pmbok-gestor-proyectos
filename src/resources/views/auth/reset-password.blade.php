@@ -55,7 +55,7 @@
                    aria-describedby="password-help @error('password') password-error @enderror"
                    @error('password') aria-invalid="true" @enderror
                    class="mt-1.5 block min-h-12 w-full rounded-xl border border-texto-secundario bg-superficie px-3.5 py-2.5 text-base text-texto">
-            <p id="password-help" class="mt-1 text-xs text-texto-secundario">Mínimo 8 caracteres.</p>
+            <p id="password-help" class="mt-1 text-sm text-texto-secundario">Mínimo 8 caracteres.</p>
             @error('password')
                 <p id="password-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
                     <x-icon name="x-circle" />

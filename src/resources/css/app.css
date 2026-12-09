@@ -69,6 +69,47 @@
         accent-color: var(--color-primario);
     }
 
+    /* Estados comunes de controles: deshabilitado e inválido (siempre con texto o icono además del color) */
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    input:not([type='checkbox'], [type='radio']):hover:enabled,
+    select:hover:enabled,
+    textarea:hover:enabled {
+        border-color: color-mix(in srgb, var(--color-primario) 45%, var(--color-borde));
+    }
+
+    input:not([type='checkbox'], [type='radio']):disabled,
+    select:disabled,
+    textarea:disabled {
+        background-color: var(--color-fondo);
+        color: var(--color-texto-secundario);
+    }
+
+    [aria-invalid='true'] {
+        border-color: var(--color-salud-rojo);
+    }
+
+    /* Carga: formulario o botón marcado con aria-busy muestra estado de espera sin mover el diseño */
+    [aria-busy='true'] {
+        cursor: progress;
+    }
+
+    /* Sin movimiento para quien lo pide: anula también las transiciones de utilidades */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
+
     /* Diálogos modales en top-layer con animación de entrada/salida y respeto a reduced-motion */
     dialog {
         opacity: 0;
@@ -222,6 +263,113 @@
         }
     }
 
+    /* Pantallas de acceso: fondo lavanda y panel de marca morado (solo tokens de la guía) */
+    .guest-backdrop {
+        background-color: var(--color-fondo);
+        background-image:
+            radial-gradient(60rem 36rem at 12% -10%, var(--color-primario-suave), transparent 70%),
+            radial-gradient(50rem 30rem at 100% 110%, var(--color-borde), transparent 65%);
+        background-attachment: fixed;
+    }
+
+    .guest-panel {
+        background-color: var(--color-sidebar-profundo);
+        background-image:
+            radial-gradient(28rem 20rem at 85% 0%, var(--color-sidebar-borde), transparent 70%),
+            radial-gradient(circle at 2px 2px, rgb(255 255 255 / 0.13) 1.4px, transparent 1.6px),
+            linear-gradient(160deg, var(--color-sidebar-profundo), var(--color-sidebar) 60%, var(--color-primario));
+        background-size: auto, 28px 28px, auto;
+    }
+
+    /* Filo neón morado animado alrededor de la tarjeta de acceso (solo tokens; quieto con reduced-motion) */
+    @property --neon-angle {
+        syntax: '<angle>';
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    .guest-neon {
+        isolation: isolate;
+    }
+
+    .guest-neon::before,
+    .guest-neon::after {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        z-index: -1;
+        border-radius: inherit;
+        background: conic-gradient(
+            from var(--neon-angle),
+            transparent 0 30%,
+            var(--color-primario) 42%,
+            var(--color-sidebar-borde) 58%,
+            var(--color-sidebar-texto-suave) 70%,
+            var(--color-sidebar-borde) 80%,
+            transparent 92%
+        );
+        animation: pmbok-neon-spin 6s linear infinite;
+        pointer-events: none;
+    }
+
+    .guest-neon::after {
+        inset: -4px;
+        filter: blur(16px);
+        opacity: 0.85;
+    }
+
+    @media (forced-colors: active) {
+        .guest-neon::before,
+        .guest-neon::after {
+            display: none;
+        }
+    }
+
+    /* Fondo de pantalla completa del acceso; la imagen opcional llega por estilo en línea */
+    .guest-hero {
+        background-color: var(--color-sidebar-profundo);
+        background-image: linear-gradient(160deg, var(--color-sidebar-profundo), var(--color-sidebar) 60%, var(--color-primario));
+        background-size: cover;
+        background-position: center;
+    }
+
+    .guest-hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgb(76 29 149 / 0.5), rgb(31 27 46 / 0.7));
+    }
+
+    /* Carrusel del panel: imágenes apiladas con fundido; la activa se muestra */
+    .guest-slide {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-repeat: no-repeat;
+        opacity: 0;
+        transition: opacity 900ms ease;
+    }
+
+    .guest-slide.is-active {
+        opacity: 1;
+    }
+
+    .guest-arrow {
+        background-color: rgb(31 27 46 / 0.12);
+        backdrop-filter: blur(2px);
+    }
+
+    /* Velo morado: mantiene el contraste AA del texto blanco sobre cualquier imagen */
+    .guest-panel-scrim {
+        background: linear-gradient(
+            180deg,
+            rgb(46 16 101 / 0.95) 0%,
+            rgb(76 29 149 / 0.88) 40%,
+            rgb(76 29 149 / 0.38) 70%,
+            rgb(31 27 46 / 0.78) 100%
+        );
+    }
+
     /* Metáfora de carpeta física por capas con curva orgánica y hojas animadas */
     .project-folder-wrap {
         position: relative;
@@ -246,7 +394,7 @@
         padding: 0.45rem 0.95rem 0.95rem 0.95rem;
         border-top-left-radius: 16px;
         border-top-right-radius: 12px;
-        font-size: 0.75rem;
+        font-size: 0.875rem;
         font-weight: 700;
         line-height: 1.1;
         box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
@@ -273,7 +421,7 @@
         right: 0.85rem;
         height: 18px;
         border-radius: 10px 10px 0 0;
-        background-color: #ffffff;
+        background-color: var(--color-superficie);
         border: 1px solid rgb(221 211 247 / 0.85);
         box-shadow: 0 -2px 6px rgb(31 27 46 / 0.05);
         transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -575,5 +723,11 @@
 
     to {
         transform: scaleX(1);
+    }
+}
+
+@keyframes pmbok-neon-spin {
+    to {
+        --neon-angle: 360deg;
     }
 }
