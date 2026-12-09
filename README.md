@@ -4,7 +4,16 @@ Aplicación web para gestionar varios proyectos de desarrollo de software siguie
 
 Proyecto de la materia de Arquitectura de Software, UTPL. Stack: Laravel (MVC), Blade y Tailwind, MongoDB, Docker Compose y GitHub Actions.
 
-> **Estado:** specs 001 a 004, 006, 007 y 009 implementadas (base técnica, pipeline de calidad, usuarios, roles, auditoría, portafolio de proyectos, motor de fases, fase de Inicio con interesados y acta de constitución, y fase de Planificación con enfoque, alcance, cronograma, presupuesto, líneas base congeladas, equipo, RACI, riesgos, comunicaciones y calidad, y fase de Ejecución con tablero de tareas, horas y costos reales, incidentes y aceptación del cliente, y fase de Cierre con verificación de condiciones, informe final contra las líneas base, consolidación de lecciones, aprobación del cierre con el proyecto archivado en solo lectura y biblioteca de lecciones de proyectos cerrados). La aplicación se construye spec por spec según el [roadmap](docs/roadmap.md); las instrucciones completas se cierran en la spec 012.
+> **Estado:** implementadas las specs 001 a 011: base técnica y pipeline de calidad, usuarios y roles, portafolio con motor de fases, las cinco fases del PMBOK (Inicio, Planificación, Ejecución, Seguimiento y control y Cierre), cuadros de mando integrales (CMI) con exportación y personalización, y observabilidad con Prometheus y Grafana. La spec 012 (auditoría de UX y accesibilidad, datos de demostración y documentación) está en curso. El avance por spec está en [`docs/equipo/responsables.md`](docs/equipo/responsables.md) y el plan completo en el [roadmap](docs/roadmap.md).
+
+## Qué hace
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Superadmin (PMO)** | Ve todo el portafolio, crea proyectos y asigna gerentes, aprueba los pasos entre fases, administra usuarios, estados, plantilla de entregables y metas del CMI, y consulta la bitácora de auditoría. |
+| **Administrador (gerente)** | Gestiona solo sus proyectos: interesados y acta, plan y líneas base, tareas, horas, incidentes, valor ganado, cambios, cierre y su cuadro de mando. |
+
+Cada proyecto avanza por cinco fases en orden estricto: no se pasa a la siguiente sin cumplir los entregables obligatorios y la aprobación del paso. Al cerrarse, el proyecto queda archivado en solo lectura y sus lecciones pasan a una biblioteca compartida.
 
 ## Arranque rápido
 
@@ -26,7 +35,30 @@ Usuarios de demostración (contraseña `Pmbok2026!`, solo para el entorno local)
 | Superadmin (PMO) | `pmo@pmbok.local` |
 | Administrador (gerente) | `gerente1@pmbok.local`, `gerente2@pmbok.local`, `gerente3@pmbok.local` |
 
-El seeder también crea 5 proyectos de demostración, uno en cada fase, repartidos entre los tres gerentes.
+El seeder también crea proyectos de demostración en distintas fases y estados de salud, repartidos entre los tres gerentes.
+
+## Calidad
+
+Todos los comandos corren con Docker y desde `src/` (no hace falta PHP, Composer ni MongoDB en tu equipo):
+
+```bash
+docker compose exec app composer lint        # formato (Pint)
+docker compose exec app composer analyse     # análisis estático (Larastan)
+docker compose exec app composer test        # tests (Pest)
+docker compose exec app composer test:coverage
+```
+
+Cada Pull Request ejecuta las mismas verificaciones más SonarQube Cloud con Quality Gate, una prueba de carga con métricas y un único comentario de resumen. Detalle en [`AGENTS.md`](AGENTS.md) §3.
+
+## Documentación técnica
+
+| Documento | Para qué |
+|---|---|
+| [`docs/arquitectura.md`](docs/arquitectura.md) | Capas de la aplicación, entorno Docker, CI/CD y observabilidad, con diagramas. |
+| [`docs/modelo-de-datos.md`](docs/modelo-de-datos.md) | Colecciones de MongoDB, qué se embebe, qué se referencia e índices. |
+| [`docs/decisions/`](docs/decisions/) | Decisiones de arquitectura (ADR-001 a ADR-008). |
+| [`context/design/design-guidelines.md`](context/design/design-guidelines.md) | Dirección visual: carpetas, paleta morada, tokens con contraste AA. |
+| [`specs/`](specs/) | Spec, plan, tareas y contratos de cada módulo. |
 
 ## Monitoreo y prueba de carga (opcional)
 
