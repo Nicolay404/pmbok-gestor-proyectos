@@ -28,7 +28,7 @@ Quien abre o revisa un PR quiere saber, sin levantar nada en su equipo, si el ca
 
 **Escenarios de aceptación**:
 
-1. **Dado** un PR abierto con el pipeline en marcha, **cuando** terminan los tests y el análisis de calidad, **entonces** el pipeline levanta el entorno temporal, ejecuta la prueba de carga durante unos 60 segundos y el comentario del PR muestra latencia p95 (ms), tasa de errores (%), peticiones por segundo y memoria máxima (MB).
+1. **Dado** un PR abierto con el pipeline en marcha, **cuando** se ejecutan las verificaciones de calidad, **entonces**, en la misma ejecución, el pipeline levanta el entorno temporal, ejecuta la prueba de carga durante unos 60 segundos y el comentario del PR muestra latencia p95 (ms), tasa de errores (%), peticiones por segundo y memoria máxima (MB).
 2. **Dado** el mismo PR, **cuando** se publica el comentario, **entonces** incluye una imagen o un enlace a la captura del panel de monitoreo tomada al final de la prueba de carga.
 3. **Dado** un PR que ya tenía comentario, **cuando** se sube un nuevo commit, **entonces** se actualiza el mismo comentario (no se crea uno nuevo) con las métricas del último commit.
 4. **Dado** que el entorno temporal no arranca o la prueba de carga no se puede ejecutar, **cuando** se publica el comentario, **entonces** la sección de monitoreo indica que no hay métricas y el motivo, y el PR no queda integrable (igual que cualquier otra verificación que no se pudo ejecutar).
@@ -110,7 +110,7 @@ El equipo quiere enterarse sin vigilar el panel cuando la aplicación en producc
 
 **Pull Request**
 
-- **FR-005**: En cada PR, después de las verificaciones de calidad, el pipeline DEBE levantar un entorno temporal completo (aplicación, base de datos con datos de demostración y monitoreo) sin depender de servicios externos de pago.
+- **FR-005**: En cada PR, en la misma ejecución que las verificaciones de calidad, el pipeline DEBE levantar un entorno temporal completo (aplicación, base de datos con datos de demostración y monitoreo) sin depender de servicios externos de pago.
 - **FR-006**: El pipeline DEBE ejecutar una prueba de carga de unos 60 segundos que recorra los flujos principales de la aplicación: inicio de sesión, portafolio de proyectos, carpeta de un proyecto y página de estado, con usuarios de demostración.
 - **FR-007**: Al terminar la prueba, el pipeline DEBE calcular sobre la ventana de la prueba: latencia p95 en milisegundos, tasa de errores (respuestas 5xx sobre el total) en porcentaje, peticiones por segundo y memoria máxima de la aplicación en MB.
 - **FR-008**: El pipeline DEBE tomar una captura del panel de monitoreo al final de la prueba y conservarla como resultado descargable de la ejecución.
