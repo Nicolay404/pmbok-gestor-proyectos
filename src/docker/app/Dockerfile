@@ -61,7 +61,10 @@ ARG USER=app
 COPY --from=vendor /app /app
 COPY --from=assets /app/public/build /app/public/build
 COPY docker/app/Caddyfile /etc/frankenphp/Caddyfile
-RUN useradd --uid 1000 --create-home ${USER} \
+# Escuchamos en 8080 y 9180, así que el binario no necesita cap_net_bind_service. Sin quitarla,
+# las plataformas que arrancan sin capacidades (Render, ADR-009) rechazan el exec de frankenphp.
+RUN setcap -r /usr/local/bin/frankenphp \
+    && useradd --uid 1000 --create-home ${USER} \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/private bootstrap/cache \
     && chown -R ${USER}:${USER} storage bootstrap/cache /data/caddy /config/caddy
 USER ${USER}
