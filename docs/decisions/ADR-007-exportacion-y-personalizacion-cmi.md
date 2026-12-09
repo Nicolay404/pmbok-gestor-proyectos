@@ -1,6 +1,6 @@
 # ADR-007: Exportación a PDF y Excel, persistencia de tendencias y personalización del CMI
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada (PR #32)
 - **Fecha:** 2026-12-09
 - **Spec relacionada:** 010-cmi-completo
 - **Autor/a:** rafapalacios5

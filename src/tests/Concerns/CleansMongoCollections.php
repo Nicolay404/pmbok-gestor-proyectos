@@ -125,4 +125,26 @@ trait CleansMongoCollections
             $database->selectCollection($collection)->deleteMany([]);
         }
     }
+
+    /**
+     * Limpia las colecciones de las specs 002 a 010 (configuración de KPIs, diseños por rol, satisfacción, capacitación y cortes CMI).
+     */
+    protected function cleanSpec010Collections(): void
+    {
+        $this->cleanSpec009Collections();
+
+        /** @var Connection $connection */
+        $connection = DB::connection('mongodb');
+        $database = $connection->getDatabase();
+
+        foreach ([
+            'kpi_settings',
+            'dashboard_defaults',
+            'sponsor_satisfactions',
+            'training_records',
+            'kpi_snapshots',
+        ] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    }
 }
