@@ -18,10 +18,10 @@
 
 **Propósito**: dependencia de métricas, extensión APCu y configuración base.
 
-- [ ] T001 Verificar que la suite actual pasa (`composer test`, `composer lint`, `composer analyse` y `node --test "/var/www/ci-scripts/*.test.cjs"` dentro del contenedor) antes de empezar
-- [ ] T002 Nombrar la etapa actual del Dockerfile `dev` (`FROM php:8.4-cli AS dev`), añadirle la extensión PECL `apcu` 5.1.28 con `apc.enable_cli=1` y `apc.shm_size=32M` (`src/docker/app/php/apcu.ini`) y fijar `build.target: dev` en el servicio `app` de `src/compose.yaml`, para que `docker compose build app` (desarrollo y job `verificaciones`) siga construyendo esa etapa cuando existan las de producción (research R1)
-- [ ] T003 Añadir `promphp/prometheus_client_php` ^2.15 a `src/composer.json` y actualizar `src/composer.lock` (research R1)
-- [ ] T004 [P] Crear `src/config/metrics.php` con `enabled` (`METRICS_ENABLED`, por defecto true), `token` (`METRICS_TOKEN`), `diagnostics_token` (`DIAGNOSTICO_TOKEN`), `buckets` y `excluded_paths` según `data-model.md` MétricaDePetición.le y las exclusiones de §1; añadir a `src/.env.example` `METRICS_ENABLED=true` y `METRICS_TOKEN=` **vacío** (en desarrollo `/metrics` no exige token; research R3)
+- [X] T001 Verificar que la suite actual pasa (`composer test`, `composer lint`, `composer analyse` y `node --test "/var/www/ci-scripts/*.test.cjs"` dentro del contenedor) antes de empezar
+- [X] T002 Nombrar la etapa actual del Dockerfile `dev` (`FROM php:8.4-cli AS dev`), añadirle la extensión PECL `apcu` 5.1.28 con `apc.enable_cli=1` y `apc.shm_size=32M` (`src/docker/app/php/apcu.ini`) y fijar `build.target: dev` en el servicio `app` de `src/compose.yaml`, para que `docker compose build app` (desarrollo y job `verificaciones`) siga construyendo esa etapa cuando existan las de producción (research R1)
+- [X] T003 Añadir `promphp/prometheus_client_php` ^2.15 a `src/composer.json` y actualizar `src/composer.lock` (research R1)
+- [X] T004 [P] Crear `src/config/metrics.php` con `enabled` (`METRICS_ENABLED`, por defecto true), `token` (`METRICS_TOKEN`), `diagnostics_token` (`DIAGNOSTICO_TOKEN`), `buckets` y `excluded_paths` según `data-model.md` MétricaDePetición.le y las exclusiones de §1; añadir a `src/.env.example` `METRICS_ENABLED=true` y `METRICS_TOKEN=` **vacío** (en desarrollo `/metrics` no exige token; research R3)
 
 ---
 
@@ -31,19 +31,19 @@
 
 ### Tests (deben fallar primero)
 
-- [ ] T005 [P] Test unitario de normalización de etiquetas en `src/tests/Unit/MetricsRegistryTest.php`: `route` es la plantilla o `unmatched` (`data-model.md` MétricaDePetición.route), métodos fuera de la lista dan `OTHER` (`data-model.md` MétricaDePetición.method), `status` es el código (`data-model.md` MétricaDePetición.status), y un fallo del almacenamiento no lanza excepción
-- [ ] T006 [P] Test Feature del middleware en `src/tests/Feature/Metrics/RecordRequestMetricsTest.php` con los casos de `contracts/metricas.md` §"Tests que lo cubren": ruta con parámetro, ruta inexistente (404 `unmatched`), excepción (500), rutas excluidas no registradas, y la petición sigue igual si el registro falla
-- [ ] T007 [P] Test Feature de `/metrics` en `src/tests/Feature/Metrics/MetricsEndpointTest.php`: formato de exposición, bucket `le="1"` presente, 403 sin token o con token incorrecto cuando `METRICS_TOKEN` está definido, 200 sin token cuando no lo está, la propia petición no se registra y la respuesta no lleva `Set-Cookie` (sin sesión) (`contracts/metricas.md`)
+- [X] T005 [P] Test unitario de normalización de etiquetas en `src/tests/Unit/MetricsRegistryTest.php`: `route` es la plantilla o `unmatched` (`data-model.md` MétricaDePetición.route), métodos fuera de la lista dan `OTHER` (`data-model.md` MétricaDePetición.method), `status` es el código (`data-model.md` MétricaDePetición.status), y un fallo del almacenamiento no lanza excepción
+- [X] T006 [P] Test Feature del middleware en `src/tests/Feature/Metrics/RecordRequestMetricsTest.php` con los casos de `contracts/metricas.md` §"Tests que lo cubren": ruta con parámetro, ruta inexistente (404 `unmatched`), excepción (500), rutas excluidas no registradas, y la petición sigue igual si el registro falla
+- [X] T007 [P] Test Feature de `/metrics` en `src/tests/Feature/Metrics/MetricsEndpointTest.php`: formato de exposición, bucket `le="1"` presente, 403 sin token o con token incorrecto cuando `METRICS_TOKEN` está definido, 200 sin token cuando no lo está, la propia petición no se registra y la respuesta no lleva `Set-Cookie` (sin sesión) (`contracts/metricas.md`)
 
 ### Implementación
 
-- [ ] T008 Implementar `src/app/Services/MetricsRegistry.php` (envuelve promphp con el adaptador APCng; `observe(Request, Response, float $seconds)`, `render(): string`; normaliza etiquetas y captura `\Throwable` con aviso en el log) hasta que T005 pase
-- [ ] T009 Implementar el middleware `src/app/Http/Middleware/RecordRequestMetrics.php` (mide con `hrtime(true)`, usa `MetricsRegistry`, respeta `metrics.enabled` y las exclusiones) y registrarlo como middleware global en `src/bootstrap/app.php` hasta que T006 pase
-- [ ] T010 Implementar `src/app/Http/Controllers/MetricsController.php` (token de `config('metrics.token')` con `hash_equals`, `Content-Type` de Prometheus) y registrar `GET /metrics` **fuera del grupo `web`** (sin sesión, cookies ni CSRF) en el callback `then:` de `withRouting` de `src/bootstrap/app.php`, hasta que T007 pase
-- [ ] T011 [P] Crear el datasource provisionado `Prometheus` (`uid: prometheus`) en `src/monitoring/grafana/provisioning/datasources/prometheus.yaml` y el proveedor de paneles en `src/monitoring/grafana/provisioning/dashboards/pmbok.yaml` (`allowUiUpdates: false`)
-- [ ] T012 [P] Diseñar el panel `src/monitoring/grafana/dashboards/pmbok.json` con `uid` y `title` de `data-model.md` PanelDeMonitoreo.uid y PanelDeMonitoreo.title, y los paneles obligatorios de `data-model.md` PanelDeMonitoreo (FR-014), con títulos en español y la paleta de `context/design/design-guidelines.md`
-- [ ] T013 [P] Test `node:test` en `.github/scripts/panel.test.cjs` que lee `src/monitoring/grafana/dashboards/pmbok.json` y comprueba `data-model.md` PanelDeMonitoreo.uid y los paneles obligatorios de FR-014 (lo usan la captura y los enlaces de las alertas)
-- [ ] T013b Ejecutar `composer lint`, `composer analyse` y `composer test`; cobertura ≥ 80 % en el código nuevo (`MetricsRegistry`, middleware y controlador)
+- [X] T008 Implementar `src/app/Services/MetricsRegistry.php` (envuelve promphp con el adaptador APCng; `observe(Request, Response, float $seconds)`, `render(): string`; normaliza etiquetas y captura `\Throwable` con aviso en el log) hasta que T005 pase
+- [X] T009 Implementar el middleware `src/app/Http/Middleware/RecordRequestMetrics.php` (mide con `hrtime(true)`, usa `MetricsRegistry`, respeta `metrics.enabled` y las exclusiones) y registrarlo como middleware global en `src/bootstrap/app.php` hasta que T006 pase
+- [X] T010 Implementar `src/app/Http/Controllers/MetricsController.php` (token de `config('metrics.token')` con `hash_equals`, `Content-Type` de Prometheus) y registrar `GET /metrics` **fuera del grupo `web`** (sin sesión, cookies ni CSRF) en el callback `then:` de `withRouting` de `src/bootstrap/app.php`, hasta que T007 pase
+- [X] T011 [P] Crear el datasource provisionado `Prometheus` (`uid: prometheus`) en `src/monitoring/grafana/provisioning/datasources/prometheus.yaml` y el proveedor de paneles en `src/monitoring/grafana/provisioning/dashboards/pmbok.yaml` (`allowUiUpdates: false`)
+- [X] T012 [P] Diseñar el panel `src/monitoring/grafana/dashboards/pmbok.json` con `uid` y `title` de `data-model.md` PanelDeMonitoreo.uid y PanelDeMonitoreo.title, y los paneles obligatorios de `data-model.md` PanelDeMonitoreo (FR-014), con títulos en español y la paleta de `context/design/design-guidelines.md`
+- [X] T013 [P] Test `node:test` en `.github/scripts/panel.test.cjs` que lee `src/monitoring/grafana/dashboards/pmbok.json` y comprueba `data-model.md` PanelDeMonitoreo.uid y los paneles obligatorios de FR-014 (lo usan la captura y los enlaces de las alertas)
+- [X] T013b Ejecutar `composer lint`, `composer analyse` y `composer test`; cobertura ≥ 80 % en el código nuevo (`MetricsRegistry`, middleware y controlador)
 
 **Punto de control**: la app registra y expone la métrica; el panel existe como archivo.
 
@@ -57,13 +57,13 @@
 
 ### Tests (deben fallar primero)
 
-- [ ] T014 [P] [US1] Tests `node:test` de `buildMonitoringSection` y de la aprobación en `.github/scripts/informe-pr.test.cjs` con los casos de `contracts/comentario-monitoreo.md` §Tests, usando `.github/scripts/fixtures/monitoreo-ok.json` y `monitoreo-error.json` (campos de `data-model.md` ResultadoDeCarga.status, ResultadoDeCarga.reason, ResultadoDeCarga.metrics.p95_ms, ResultadoDeCarga.metrics.error_rate_pct, ResultadoDeCarga.metrics.rps, ResultadoDeCarga.metrics.memory_max_mb, ResultadoDeCarga.panel.available)
-- [ ] T015 [P] [US1] Tests `node:test` de `.github/scripts/monitoreo.test.cjs`: construcción de las 4 consultas de `contracts/monitoreo-json.md` con la ventana `W` (`data-model.md` ResultadoDeCarga.window.seconds), conversión de vector vacío o `NaN` a `null`, redondeo a 1 decimal y armado de `monitoreo.json` con `status = error` y motivo
+- [X] T014 [P] [US1] Tests `node:test` de `buildMonitoringSection` y de la aprobación en `.github/scripts/informe-pr.test.cjs` con los casos de `contracts/comentario-monitoreo.md` §Tests, usando `.github/scripts/fixtures/monitoreo-ok.json` y `monitoreo-error.json` (campos de `data-model.md` ResultadoDeCarga.status, ResultadoDeCarga.reason, ResultadoDeCarga.metrics.p95_ms, ResultadoDeCarga.metrics.error_rate_pct, ResultadoDeCarga.metrics.rps, ResultadoDeCarga.metrics.memory_max_mb, ResultadoDeCarga.panel.available)
+- [X] T015 [P] [US1] Tests `node:test` de `.github/scripts/monitoreo.test.cjs`: construcción de las 4 consultas de `contracts/monitoreo-json.md` con la ventana `W` (`data-model.md` ResultadoDeCarga.window.seconds), conversión de vector vacío o `NaN` a `null`, redondeo a 1 decimal y armado de `monitoreo.json` con `status = error` y motivo
 
 ### Implementación
 
-- [ ] T016 [US1] Implementar `.github/scripts/monitoreo.cjs` (funciones puras más un modo CLI que consulta `${PROMETHEUS_URL}/api/v1/query`, por defecto `http://127.0.0.1:9090`, y escribe `monitoreo.json` con `data-model.md` ResultadoDeCarga.version, ResultadoDeCarga.sha, ResultadoDeCarga.window.start, ResultadoDeCarga.window.end, ResultadoDeCarga.k6.requests, ResultadoDeCarga.k6.p95_ms y ResultadoDeCarga.panel.reason) hasta que T015 pase
-- [ ] T017 [US1] Ampliar `.github/scripts/informe-pr.cjs` con `buildMonitoringSection()` y la nueva condición de `approved` (FR-011) hasta que T014 pase, sin romper los tests existentes de la 001
+- [X] T016 [US1] Implementar `.github/scripts/monitoreo.cjs` (funciones puras más un modo CLI que consulta `${PROMETHEUS_URL}/api/v1/query`, por defecto `http://127.0.0.1:9090`, y escribe `monitoreo.json` con `data-model.md` ResultadoDeCarga.version, ResultadoDeCarga.sha, ResultadoDeCarga.window.start, ResultadoDeCarga.window.end, ResultadoDeCarga.k6.requests, ResultadoDeCarga.k6.p95_ms y ResultadoDeCarga.panel.reason) hasta que T015 pase
+- [X] T017 [US1] Ampliar `.github/scripts/informe-pr.cjs` con `buildMonitoringSection()` y la nueva condición de `approved` (FR-011) hasta que T014 pase, sin romper los tests existentes de la 001
 - [ ] T018 [US1] Añadir los stages `prod-base`, `vendor`, `assets` y `prod` a `src/docker/app/Dockerfile` (FrankenPHP 1.14.1, extensiones con `apcu`, `php.ini-production`, opcache sin revalidación, usuario no root), manteniendo `dev` igual; `storage/` y `bootstrap/cache` con propietario el usuario no root para que `config:cache` y los logs funcionen (research R11, ADR-007)
 - [ ] T019 [P] [US1] Crear `src/docker/app/Caddyfile` con el sitio `:8080` (404 en `/metrics`) y `:9180` (solo `/metrics`) y `src/docker/app/start-prod.sh` (`config:cache route:cache view:cache event:cache`, `migrate --force`, `frankenphp run`) (research R3)
 - [ ] T020 [P] [US1] Crear `src/.dockerignore` con las exclusiones de research R11 (`.env*` salvo `.env.example`, `vendor/`, `node_modules/`, `public/build/`, `tests/`, informes, `compose*.yaml`)

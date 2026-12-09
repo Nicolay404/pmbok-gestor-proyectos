@@ -47,7 +47,7 @@ Ver [data-model.md §4](../data-model.md). Lo cargan desarrollo, PR y producció
 | `grafana` | `grafana/grafana:13.4.0` | `${GRAFANA_PORT:-3000}:3000` | Provisioning de datasource, panel y alertas |
 | `grafana-init` (PR 2) | `curlimages/curl` (versión fijada) | No | Crea el usuario de solo lectura y termina |
 | `cadvisor` | `ghcr.io/google/cadvisor:v0.61.1` | No | Memoria del contenedor |
-| `renderer` (perfil `captura`) | `grafana/grafana-image-renderer:5.12.13` | No | Solo en el PR |
+| `renderer` (perfil `captura`) | `grafana/grafana-image-renderer:v5.12.13` | No | Solo en el PR |
 | `k6` (perfil `carga`) | `grafana/k6:2.4.0` | No | Prueba de carga y de alertas |
 
 Comando único: `docker compose -f compose.prod.yaml --env-file .env.prod up -d`. En el PR, el job `monitoreo` usa el mismo archivo con un `.env.ci` efímero generado con valores aleatorios.

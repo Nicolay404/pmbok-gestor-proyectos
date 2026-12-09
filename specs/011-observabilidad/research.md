@@ -11,7 +11,7 @@ Versiones verificadas el 2026-12-08 en Packagist, PECL, Docker Hub y las página
 | FrankenPHP (imagen base de producción) | `dunglas/frankenphp:1.14.1-php8.4` |
 | Prometheus | `prom/prometheus:v3.16.0` |
 | Grafana | `grafana/grafana:13.4.0` |
-| Renderizador de imágenes de Grafana | `grafana/grafana-image-renderer:5.12.13` |
+| Renderizador de imágenes de Grafana | `grafana/grafana-image-renderer:v5.12.13` |
 | cAdvisor | `ghcr.io/google/cadvisor:v0.61.1` |
 | k6 | `grafana/k6:2.4.0` |
 | Acciones | `docker/setup-buildx-action@v4`, `docker/build-push-action@v7`, `docker/login-action@v4`, `docker/metadata-action@v6`, `actions/upload-artifact@v7` |
@@ -20,7 +20,7 @@ Versiones verificadas el 2026-12-08 en Packagist, PECL, Docker Hub y las página
 
 ## R1. Cómo exponer las métricas de la aplicación
 
-- **Decisión:** `promphp/prometheus_client_php` con el adaptador **APCng** sobre la extensión `apcu`, y un middleware global propio (`RecordRequestMetrics`) que mide con `hrtime(true)` y registra una sola métrica: el histograma `pmbok_http_request_duration_seconds` con las etiquetas `route`, `method` y `status`. Su `_count` sirve de contador de peticiones, así que no hace falta un contador aparte. Buckets: `0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10` (incluye `le="1"`, que usa la alerta de latencia).
+- **Decisión:** `promphp/prometheus_client_php` con el adaptador **APCng** sobre la extensión `apcu`, y un middleware global propio (`RecordRequestMetrics`) que mide con `hrtime(true)` y registra una sola métrica: el histograma `pmbok_http_request_duration_seconds` con las etiquetas `route`, `method` y `status`. Su `_count` sirve de contador de peticiones, así que no hace falta un contador aparte. Buckets: `0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10` (incluye `le="1"`, que usa la alerta de latencia; los dos primeros se añadieron al medir la imagen de producción, que responde en unos 5 ms y dejaba el p95 sin resolución).
 - **Justificación:** APCu guarda los contadores en memoria compartida del proceso. Funciona con el servidor embebido de desarrollo (con `apc.enable_cli=1`, porque es un proceso de larga vida) y con FrankenPHP en producción (hilos de un mismo proceso). Cada observación son unas pocas operaciones atómicas (decenas de microsegundos), muy por debajo de los 5 ms de FR-004. El registro va dentro de `try/catch (\Throwable)` con un aviso en el log; nunca relanza (FR-004). Si el contenedor se reinicia, los contadores vuelven a cero y `rate()` lo gestiona.
 - **Alternativas descartadas:**
   - Adaptador Redis: añade un servicio fuera del stack, con su ADR y latencia de red.
@@ -80,7 +80,7 @@ Versiones verificadas el 2026-12-08 en Packagist, PECL, Docker Hub y las página
 
 ## R9. Captura del panel en el PR
 
-- **Decisión:** el renderizador de imágenes de Grafana se levanta **después** de k6 (para no competir por CPU durante la medición). Grafana usa `GF_RENDERING_SERVER_URL`, `GF_RENDERING_CALLBACK_URL` y un token compartido con el renderizador. Como Grafana no tiene acceso anónimo, la captura se pide con autenticación básica del admin del `.env.ci` efímero: `GET /render/d/<uid>/<slug>?orgId=1&from=<ms>&to=<ms>&width=1600&height=1000&tz=UTC&kiosk` (3 reintentos, 45 s máximo) y se sube con `actions/upload-artifact@v7` y `archive: false`. El comentario enlaza el `artifact-url`. Que falle la captura no bloquea: el comentario muestra "Captura no disponible" con el motivo.
+- **Decisión:** el renderizador de imágenes de Grafana se levanta **después** de k6 (para no competir por CPU durante la medición). Grafana usa `GF_RENDERING_SERVER_URL`, `GF_RENDERING_CALLBACK_URL` y un token compartido con el renderizador. Como Grafana no tiene acceso anónimo, la captura se pide con autenticación básica del admin del `.env.ci` efímero: `GET /render/d/<uid>/<slug>?orgId=1&from=<ms>&to=<ms>&width=1600&height=1000&tz=UTC&kiosk=1&theme=light` (3 reintentos, 45 s máximo) y se sube con `actions/upload-artifact@v7` y `archive: false`. El comentario enlaza el `artifact-url`. Que falle la captura no bloquea: el comentario muestra "Captura no disponible" con el motivo.
 - **Justificación:** cumple ADR-002 D3, no crea ramas (regla del equipo) y no necesita permisos de escritura. El enlace exige haber iniciado sesión en GitHub, lo que vale para el equipo y el evaluador.
 - **Descartado:** acceso anónimo a Grafana (difiere de producción); imagen en data URI (GitHub no la muestra); asset de una pre-release (crea etiquetas, necesita `contents: write` y falla en forks).
 

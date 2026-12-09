@@ -14,7 +14,7 @@ Origen: middleware `RecordRequestMetrics` de la aplicación, almacenado en APCu 
 | `route` | etiqueta, texto | Plantilla de la ruta de Laravel (`proyectos/{project}`) o `unmatched`. Nunca la URL con identificadores |
 | `method` | etiqueta, enum | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS` u `OTHER` |
 | `status` | etiqueta, texto | Código HTTP de la respuesta, de `100` a `599` |
-| `le` | etiqueta, enum | Límites del bucket en segundos: `0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, +Inf` |
+| `le` | etiqueta, enum | Límites del bucket en segundos: `0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, +Inf` |
 
 - **Exclusiones:** no se registran `/metrics`, `/up` ni `build/*`.
 - **Ciclo de vida:** los contadores son acumulativos desde el arranque del contenedor; se reinician al recrearlo (Prometheus lo gestiona con `rate()` e `increase()`).
