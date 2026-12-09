@@ -28,7 +28,7 @@ EXPOSE 8000
 CMD ["sh", "docker/app/start.sh"]
 
 # ---------------------------------------------------------------------------
-# Imagen de producción (spec 011, research R11, ADR-007): FrankenPHP en modo clásico.
+# Imagen de producción (spec 011, research R11, ADR-008): FrankenPHP en modo clásico.
 # La usan el entorno efímero del PR y el modo producción (compose.prod.yaml).
 # ---------------------------------------------------------------------------
 FROM dunglas/frankenphp:1.14.1-php8.4 AS prod-base

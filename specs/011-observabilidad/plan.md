@@ -6,7 +6,7 @@
 
 ## Resumen
 
-La aplicación registra con un middleware una métrica de Prometheus por petición (histograma de duración por ruta genérica, método y código) en memoria compartida APCu, y la expone en `/metrics` solo dentro de la red interna. Un Dockerfile multi-stage añade una imagen de producción con FrankenPHP en modo clásico ([ADR-007](../../docs/decisions/ADR-007-observabilidad-y-servidor-de-produccion.md)). En cada PR, un job `monitoreo` en paralelo a las verificaciones levanta esa imagen con `compose.prod.yaml` (app, MongoDB, Prometheus, Grafana, cAdvisor), aplica 60 s de carga con k6, consulta las cuatro métricas a Prometheus, captura el panel con el renderizador de Grafana y amplía el comentario del PR. Al fusionar en `main`, `publicar.yml` publica la imagen en GHCR, y el mismo `compose.prod.yaml` es el modo producción con el panel versionado y dos alertas de Grafana notificadas por Discord. Detalle en [research.md](research.md).
+La aplicación registra con un middleware una métrica de Prometheus por petición (histograma de duración por ruta genérica, método y código) en memoria compartida APCu, y la expone en `/metrics` solo dentro de la red interna. Un Dockerfile multi-stage añade una imagen de producción con FrankenPHP en modo clásico ([ADR-008](../../docs/decisions/ADR-008-observabilidad-y-servidor-de-produccion.md)). En cada PR, un job `monitoreo` en paralelo a las verificaciones levanta esa imagen con `compose.prod.yaml` (app, MongoDB, Prometheus, Grafana, cAdvisor), aplica 60 s de carga con k6, consulta las cuatro métricas a Prometheus, captura el panel con el renderizador de Grafana y amplía el comentario del PR. Al fusionar en `main`, `publicar.yml` publica la imagen en GHCR, y el mismo `compose.prod.yaml` es el modo producción con el panel versionado y dos alertas de Grafana notificadas por Discord. Detalle en [research.md](research.md).
 
 ## Contexto técnico
 
@@ -42,14 +42,14 @@ La aplicación registra con un middleware una métrica de Prometheus por petici�
 | IV. Test-first | `tasks.md` pondrá los tests de Pest del middleware, `/metrics` y diagnóstico, y los de `node:test` del comentario, antes de implementar. Cobertura ≥ 80 % en el servicio nuevo. | Cumple |
 | V. Calidad continua | La tabla "Entorno" de la constitución hace obligatorios Prometheus y Grafana desde esta spec en el pipeline; en local siguen siendo un perfil opcional (FR-015). Es la spec que activa la parte de monitoreo de este principio: entorno efímero, carga, métricas de Prometheus y captura de Grafana en el comentario. Si el monitoreo no se ejecuta, el pipeline queda en rojo. Además, los tests de los scripts del CI pasan a ejecutarse en el pipeline. | Cumple |
 | VI. Usabilidad | Comentario con unidades, coma decimal y "sin datos" en vez de 0; panel con títulos en español. | Cumple |
-| VII. MVC simple | Un middleware y un servicio (`MetricsRegistry`); sin capas nuevas. Dependencias nuevas (promphp, APCu, FrankenPHP) justificadas en ADR-007 y en la tabla de complejidad. | Cumple con justificación |
+| VII. MVC simple | Un middleware y un servicio (`MetricsRegistry`); sin capas nuevas. Dependencias nuevas (promphp, APCu, FrankenPHP) justificadas en ADR-008 y en la tabla de complejidad. | Cumple con justificación |
 | VIII. Specs pequeñas | Dos PR: (1) métricas, imagen `prod`, monitoreo local y del PR (historias 1 y 2); (2) publicación, modo producción y alertas (historias 3 y 4). | Cumple |
-| IX. ADR-002 | Sigue D3 (Compose en el runner, k6 de 60 s, `/metrics`, memoria del contenedor, captura como artefacto, GHCR). ADR-007 precisa el exportador y que el perfil `prod` es un archivo aparte. | Cumple |
+| IX. ADR-002 | Sigue D3 (Compose en el runner, k6 de 60 s, `/metrics`, memoria del contenedor, captura como artefacto, GHCR). ADR-008 precisa el exportador y que el perfil `prod` es un archivo aparte. | Cumple |
 | X. Diseño | El panel de Grafana usa la paleta de la guía de diseño en sus series y umbrales. | Cumple |
 | XI. Modelo de datos | [data-model.md](data-model.md) documenta métricas, JSON y reglas; no hay colecciones nuevas. | Cumple |
 | XII. Seguridad | `/metrics` en puerto interno con token; rutas de diagnóstico que no existen sin token; Grafana sin acceso anónimo ni contraseñas por defecto (`${VAR:?}`); imagen sin dependencias de desarrollo, sin `.env` (`.dockerignore`) y con usuario no root; `APP_DEBUG=false`. | Cumple |
 | XIII. Entorno reproducible | Todo con `docker compose`, versiones fijadas; k6 también como servicio, así que la prueba se reproduce en local. | Cumple |
-| XIV. SDD | Ciclo completo; ADR-007 para las decisiones de arquitectura; cambios en archivos compartidos avisados en el PR. | Cumple |
+| XIV. SDD | Ciclo completo; ADR-008 para las decisiones de arquitectura; cambios en archivos compartidos avisados en el PR. | Cumple |
 | XV. Idioma | Documentación, panel, alertas y comentario en español; código y nombres de métricas en inglés. | Cumple |
 
 **Resultado:** sin violaciones. Revisión posterior al diseño: sin cambios; las dependencias nuevas quedan en la tabla de complejidad.
@@ -146,7 +146,7 @@ src/
 
 .gitignore                                  # COMPARTIDO: !.env.prod.example
 AGENTS.md, README.md                        # COMPARTIDOS: comandos nuevos (FR-026)
-docs/decisions/ADR-007-...md                # nuevo
+docs/decisions/ADR-008-...md                # nuevo
 ```
 
 **Decisión de estructura:** el código de la app sigue en `src/` (ADR-003); la configuración de monitoreo se agrupa en `src/monitoring/` porque la montan los tres entornos. Los scripts del CI siguen en `.github/scripts/` junto a `informe-pr.cjs`.
@@ -171,6 +171,6 @@ docs/decisions/ADR-007-...md                # nuevo
 | Añadido | Por qué hace falta | Alternativa más simple descartada |
 |---|---|---|
 | `promphp/prometheus_client_php` + extensión `apcu` | FR-001: latencia por ruta con concurrencia y < 5 ms | Contadores propios en MongoDB: una escritura por petición, más lento y más código |
-| FrankenPHP en el target `prod` | Concurrencia real para que la carga mida la app; servidor apto para producción | `artisan serve`: atiende de una en una y no es para producción. php-fpm + nginx: dos contenedores y otra imagen para los activos (ADR-007) |
+| FrankenPHP en el target `prod` | Concurrencia real para que la carga mida la app; servidor apto para producción | `artisan serve`: atiende de una en una y no es para producción. php-fpm + nginx: dos contenedores y otra imagen para los activos (ADR-008) |
 | Servicios Prometheus, Grafana, cAdvisor, k6 y renderizador | Los exige el enunciado §7.4 y ADR-002 D3 | Ninguna: son el requisito |
-| `compose.prod.yaml` aparte | El override de desarrollo montaría el código sobre la imagen | Perfil en `compose.yaml` (ADR-007) |
+| `compose.prod.yaml` aparte | El override de desarrollo montaría el código sobre la imagen | Perfil en `compose.yaml` (ADR-008) |

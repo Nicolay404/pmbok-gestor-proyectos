@@ -45,7 +45,7 @@ Los miembros del equipo son **datos del proyecto**, no usuarios del sistema.
 - **Comentario del PR:** p95, tasa de errores, peticiones por segundo y memoria consultadas a la API de Prometheus, más una captura PNG del panel de Grafana (renderizador de imágenes de Grafana) subida como artefacto del workflow y enlazada.
 - **Producción:** al hacer merge a `main` se construye la imagen y se publica en GitHub Container Registry. "Producción" es un perfil `prod` de Docker Compose que levanta la imagen publicada con Grafana y alertas. Se ejecuta en la máquina de demostración del equipo; una VM gratuita queda como opción si sobra tiempo.
 
-**Afecta a:** 001, 011. Precisado por [ADR-007](ADR-007-observabilidad-y-servidor-de-produccion.md): exportador con APCu, servidor FrankenPHP en la imagen de producción y el perfil `prod` como archivo `compose.prod.yaml`.
+**Afecta a:** 001, 011. Precisado por [ADR-008](ADR-008-observabilidad-y-servidor-de-produccion.md): exportador con APCu, servidor FrankenPHP en la imagen de producción y el perfil `prod` como archivo `compose.prod.yaml`.
 
 ## D4. SonarQube
 

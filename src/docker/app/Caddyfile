@@ -1,4 +1,4 @@
-# FrankenPHP en modo clásico (ADR-007). Dos sitios:
+# FrankenPHP en modo clásico (ADR-008). Dos sitios:
 # :8080 es el público y nunca sirve /metrics; :9180 es interno (solo "expose" en Compose)
 # y solo sirve /metrics (contracts/metricas.md).
 {

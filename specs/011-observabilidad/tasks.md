@@ -1,6 +1,6 @@
 # Tareas: Observabilidad en CI/CD
 
-**Entrada**: documentos de diseño en `specs/011-observabilidad/` (`spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`) y [ADR-007](../../docs/decisions/ADR-007-observabilidad-y-servidor-de-produccion.md).
+**Entrada**: documentos de diseño en `specs/011-observabilidad/` (`spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`) y [ADR-008](../../docs/decisions/ADR-008-observabilidad-y-servidor-de-produccion.md).
 
 **Prerrequisitos**: specs 001 y 003 integradas en `main`; entorno Docker Compose operativo en `src/`.
 
@@ -64,7 +64,7 @@
 
 - [X] T016 [US1] Implementar `.github/scripts/monitoreo.cjs` (funciones puras más un modo CLI que consulta `${PROMETHEUS_URL}/api/v1/query`, por defecto `http://127.0.0.1:9090`, y escribe `monitoreo.json` con `data-model.md` ResultadoDeCarga.version, ResultadoDeCarga.sha, ResultadoDeCarga.window.start, ResultadoDeCarga.window.end, ResultadoDeCarga.k6.requests, ResultadoDeCarga.k6.p95_ms y ResultadoDeCarga.panel.reason) hasta que T015 pase
 - [X] T017 [US1] Ampliar `.github/scripts/informe-pr.cjs` con `buildMonitoringSection()` y la nueva condición de `approved` (FR-011) hasta que T014 pase, sin romper los tests existentes de la 001
-- [ ] T018 [US1] Añadir los stages `prod-base`, `vendor`, `assets` y `prod` a `src/docker/app/Dockerfile` (FrankenPHP 1.14.1, extensiones con `apcu`, `php.ini-production`, opcache sin revalidación, usuario no root), manteniendo `dev` igual; `storage/` y `bootstrap/cache` con propietario el usuario no root para que `config:cache` y los logs funcionen (research R11, ADR-007)
+- [ ] T018 [US1] Añadir los stages `prod-base`, `vendor`, `assets` y `prod` a `src/docker/app/Dockerfile` (FrankenPHP 1.14.1, extensiones con `apcu`, `php.ini-production`, opcache sin revalidación, usuario no root), manteniendo `dev` igual; `storage/` y `bootstrap/cache` con propietario el usuario no root para que `config:cache` y los logs funcionen (research R11, ADR-008)
 - [ ] T019 [P] [US1] Crear `src/docker/app/Caddyfile` con el sitio `:8080` (404 en `/metrics`) y `:9180` (solo `/metrics`) y `src/docker/app/start-prod.sh` (`config:cache route:cache view:cache event:cache`, `migrate --force`, `frankenphp run`) (research R3)
 - [ ] T020 [P] [US1] Crear `src/.dockerignore` con las exclusiones de research R11 (`.env*` salvo `.env.example`, `vendor/`, `node_modules/`, `public/build/`, `tests/`, informes, `compose*.yaml`)
 - [ ] T021 [US1] Crear `src/compose.prod.yaml` con las filas del PR 1 de `contracts/alertas.md` §Modo producción: `app` (`APP_IMAGE`, healthcheck sobre `/estado`, `:9180` solo `expose`), `mongodb`, `prometheus` (publicado solo en `127.0.0.1:${PROMETHEUS_PORT:-9090}`), `grafana` (con `GF_RENDERING_SERVER_URL`, `GF_RENDERING_CALLBACK_URL` y `GF_RENDERING_RENDERER_TOKEN`), `cadvisor`, `renderer` (perfil `captura`, `AUTH_TOKEN` igual al de Grafana) y `k6` (perfil `carga`, montajes `./monitoring/k6:/scripts:ro` y `./informe:/out`). El token de métricas llega a Prometheus como secret de Compose (`secrets: metrics_token: environment: METRICS_TOKEN`, en `/run/secrets/metrics_token`). Crear `src/monitoring/prometheus/prometheus.yml` (raspado de 5 s a `app:9180` con `authorization.credentials_file: /run/secrets/metrics_token` y a `cadvisor:8080`), donde la memoria es `data-model.md` MemoriaDelContenedor.name filtrada por MemoriaDelContenedor.container_label_com_docker_compose_service
@@ -129,7 +129,7 @@
 
 - [ ] T042 Medir la sobrecarga del registro (quickstart §7) y anotar el resultado de SC-007 en `specs/011-observabilidad/plan.md`
 - [ ] T043 [P] Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila de la 011 en `docs/equipo/responsables.md`; actualizar el estado de `AGENTS.md` §1 y del README
-- [ ] T044 Pasar ADR-007 a "Aceptada" cuando se integre el PR 2
+- [ ] T044 Pasar ADR-008 a "Aceptada" cuando se integre el PR 2
 - [ ] T045 Ejecutar `composer lint`, `composer analyse`, `composer test:coverage` y `docker compose exec app node --test "/var/www/ci-scripts/*.test.cjs"`, y `python scripts/spec.py pre-pr` antes de cada PR
 
 ---

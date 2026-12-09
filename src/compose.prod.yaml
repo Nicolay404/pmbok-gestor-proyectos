@@ -1,4 +1,4 @@
-# Modo producción y entorno efímero del PR (spec 011, ADR-007, contracts/alertas.md).
+# Modo producción y entorno efímero del PR (spec 011, ADR-008, contracts/alertas.md).
 # Producción:  docker compose -f compose.prod.yaml --env-file .env.prod up -d
 # PR (CI):     el job "monitoreo" usa este archivo con APP_IMAGE=pmbok-app:ci y un .env.ci efímero.
 # Perfiles:    "captura" (renderizador de Grafana, solo en el PR) y "carga" (k6).

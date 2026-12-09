@@ -31,7 +31,7 @@ Versiones verificadas el 2026-12-08 en Packagist, PECL, Docker Hub y las página
 
 ## R2. Servidor de la imagen publicable y del entorno del PR
 
-- **Decisión:** **FrankenPHP 1.14 en modo clásico** (sin modo worker) para el target `prod` del Dockerfile. El mismo target se usa en el entorno efímero del PR y en producción. `php artisan serve` queda solo para desarrollo local (target `dev`, sin cambios). Ver [ADR-007](../../docs/decisions/ADR-007-observabilidad-y-servidor-de-produccion.md).
+- **Decisión:** **FrankenPHP 1.14 en modo clásico** (sin modo worker) para el target `prod` del Dockerfile. El mismo target se usa en el entorno efímero del PR y en producción. `php artisan serve` queda solo para desarrollo local (target `dev`, sin cambios). Ver [ADR-008](../../docs/decisions/ADR-008-observabilidad-y-servidor-de-produccion.md).
 - **Justificación:** `artisan serve` atiende las peticiones de una en una; con carga, el p95 mediría la cola y no la aplicación, y el manual de PHP lo desaconseja en producción. FrankenPHP es un solo contenedor con concurrencia real por hilos, sirve `public/build` sin otra imagen y comparte APCu entre hilos. En modo clásico Laravel se ejecuta igual que con php-fpm (cada petición arranca limpia), así que no hay riesgo de estado compartido entre peticiones. Que el PR use la misma imagen que producción hace que sus métricas signifiquen algo.
 - **Alternativas descartadas:**
   - php-fpm con nginx: dos contenedores; nginx necesita los activos compilados, lo que obliga a publicar una segunda imagen o a compartir un volumen. Es más configuración que mantener.
@@ -98,7 +98,7 @@ Versiones verificadas el 2026-12-08 en Packagist, PECL, Docker Hub y las página
 ## R12. Modo producción
 
 - **Decisión:** archivo aparte `src/compose.prod.yaml` con nombre de proyecto propio. En el PR no hay `.env.prod` ni secretos (tampoco en forks): el job genera un `.env.ci` con valores aleatorios (`openssl rand`) para todas las variables obligatorias y lo pasa con `--env-file`; los datos de demostración se cargan con `db:seed --force` (en producción Laravel pide confirmación). Se levanta con `docker compose -f compose.prod.yaml --env-file .env.prod up -d`. Servicios: `app` (`image: ${APP_IMAGE:-ghcr.io/nicolay404/pmbok-gestor-proyectos:latest}`), `mongodb`, `prometheus` (retención 15 días), `grafana`, `grafana-init` y `cadvisor`; con perfiles, `renderer` (`captura`) y `k6` (`carga`). El mismo archivo se usa en el PR con `APP_IMAGE=pmbok-app:ci`, así que PR y producción comparten definición (FR-013). Secretos en `.env.prod` (ignorado por git) con `.env.prod.example` versionado; las obligatorias usan `${VAR:?mensaje}` para que Compose falle si faltan (FR-020). Solo se publican la app y Grafana.
-- **Justificación:** `compose.override.yaml` se carga solo con `compose.yaml` y montaría el código encima de la imagen; un archivo aparte lo evita. ADR-002 D3 decía "perfil `prod`"; ADR-007 registra que se implementa como este archivo.
+- **Justificación:** `compose.override.yaml` se carga solo con `compose.yaml` y montaría el código encima de la imagen; un archivo aparte lo evita. ADR-002 D3 decía "perfil `prod`"; ADR-008 registra que se implementa como este archivo.
 - **Descartado:** perfiles dentro de `compose.yaml` (choque con el override y con el servicio `app` de desarrollo).
 
 ## R13. Alertas
@@ -131,4 +131,4 @@ Versiones verificadas el 2026-12-08 en Packagist, PECL, Docker Hub y las página
 | Paquete de GHCR privado | Paso manual documentado y verificación con `docker pull` sin login |
 | Nombres de métricas distintos en reglas y exportador | Un único nombre de métrica en el contrato y un test que valida las consultas de las reglas |
 | `.env.prod` subido por error | `.env.*` ya está en `.gitignore`; se añade la excepción `!.env.prod.example` |
-| Cambio de servidor (FrankenPHP) poco conocido por el equipo | Solo afecta al target `prod`; el desarrollo sigue con `artisan serve`. ADR-007 explica cómo revertir |
+| Cambio de servidor (FrankenPHP) poco conocido por el equipo | Solo afecta al target `prod`; el desarrollo sigue con `artisan serve`. ADR-008 explica cómo revertir |
