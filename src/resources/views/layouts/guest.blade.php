@@ -41,7 +41,7 @@
     <div class="mx-auto grid min-h-screen max-w-7xl grid-cols-1 items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-12">
         {{-- Columna izquierda: composición editorial con tarjetas reales del producto --}}
         <section aria-hidden="true" class="hidden flex-col justify-center text-white lg:col-span-7 lg:flex lg:pr-8">
-            <div class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-sidebar-texto-suave backdrop-blur-sm" style="--stagger: 0;">
+            <div class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-sm font-semibold text-sidebar-texto-suave backdrop-blur-sm" style="--stagger: 0;">
                 <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
                 <span>Estándar PMBOK 7.ª edición</span>
             </div>
@@ -65,10 +65,10 @@
                             </span>
                             <div>
                                 <p class="text-sm font-bold text-texto">Migración del ERP financiero</p>
-                                <p class="text-xs text-texto-secundario">Seguimiento y control · 3/3 obligatorios</p>
+                                <p class="text-sm text-texto-secundario">Seguimiento y control · 3/3 obligatorios</p>
                             </div>
                         </div>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-salud-verde-fondo px-2.5 py-1 text-xs font-semibold text-salud-verde">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-salud-verde-fondo px-2.5 py-1 text-sm font-semibold text-salud-verde">
                             <x-icon name="check-circle" size="size-3.5" />
                             <span>En curso</span>
                         </span>
@@ -81,10 +81,10 @@
                 {{-- Fila inferior: 2 mini tarjetas métricas --}}
                 <div class="grid grid-cols-2 gap-4">
                     <div class="anim-stagger rounded-2xl border border-white/20 bg-sidebar-profundo/75 p-4 text-white backdrop-blur-md transition duration-300 hover:-translate-y-1" style="--stagger: 4;">
-                        <p class="text-xs font-medium text-sidebar-texto-suave">Desempeño EVM</p>
+                        <p class="text-sm font-medium text-sidebar-texto-suave">Desempeño EVM</p>
                         <div class="mt-2 flex items-baseline gap-3 font-mono">
                             <span class="text-lg font-bold text-white">CPI 1.04</span>
-                            <span class="text-xs font-semibold text-salud-verde-fondo">SPI 0.98</span>
+                            <span class="text-sm font-semibold text-salud-verde-fondo">SPI 0.98</span>
                         </div>
                         <div class="mt-2.5 flex items-end gap-1.5">
                             <span class="h-3 w-2.5 rounded-t bg-white/30"></span>
@@ -96,7 +96,7 @@
                     </div>
 
                     <div class="anim-stagger rounded-2xl border border-white/20 bg-white/95 p-4 text-texto shadow-xl shadow-sidebar-profundo/25 transition duration-300 hover:-translate-y-1" style="--stagger: 5;">
-                        <p class="text-xs font-semibold text-texto-secundario">Flujo por fases</p>
+                        <p class="text-sm font-semibold text-texto-secundario">Flujo por fases</p>
                         <div class="mt-2.5 flex items-center gap-1.5">
                             <span class="flex size-6 items-center justify-center rounded-full bg-fase-inicio-fondo text-fase-inicio"><x-icon name="check" size="size-3.5" /></span>
                             <span class="h-0.5 flex-1 rounded bg-primario/40"></span>
@@ -106,7 +106,7 @@
                             <span class="h-0.5 flex-1 rounded bg-borde"></span>
                             <span class="flex size-6 items-center justify-center rounded-full bg-primario text-white"><x-icon name="current" size="size-3.5" /></span>
                         </div>
-                        <p class="mt-2 text-[11px] font-medium text-texto-secundario">Aprobación auditable por paso</p>
+                        <p class="mt-2 text-sm font-medium text-texto-secundario">Aprobación auditable por paso</p>
                     </div>
                 </div>
             </div>
@@ -121,14 +121,14 @@
                    class="inline-flex size-13 items-center justify-center rounded-2xl bg-gradient-to-br from-sidebar-profundo via-primario to-sidebar-borde text-white shadow-md shadow-primario/30 transition hover:scale-105">
                     <x-icon name="folder" size="size-6" />
                 </a>
-                <span class="mt-2.5 inline-flex items-center rounded-full bg-primario-suave px-3 py-0.5 text-[11px] font-bold text-primario">
+                <span class="mt-2.5 inline-flex items-center rounded-full bg-primario-suave px-3 py-0.5 text-sm font-bold text-primario">
                     {{ config('app.name') }} · PMBOK 7
                 </span>
             </div>
 
             @yield('contenido')
 
-            <footer class="mt-6 border-t border-borde/70 pt-4 text-center text-xs text-texto-secundario">
+            <footer class="mt-6 border-t border-borde/70 pt-4 text-center text-sm text-texto-secundario">
                 <a href="{{ route('estado') }}" class="font-medium text-primario underline hover:text-primario-hover">
                     Consultar estado del sistema
                 </a>

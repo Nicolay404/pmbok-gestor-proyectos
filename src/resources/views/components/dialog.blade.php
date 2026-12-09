@@ -3,13 +3,13 @@
 
 <dialog id="{{ $id }}" closedby="any" aria-labelledby="{{ $id }}-titulo"
         @if($open || (old('_dialog') === $id && $errors->any())) data-open-on-load @endif
-        class="w-[min(36rem,calc(100vw-2rem))] rounded-contenedor border border-borde bg-superficie p-0 text-texto shadow-xl">
+        class="w-[min(36rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-contenedor border border-borde bg-superficie p-0 text-texto shadow-xl">
     <div class="p-6">
         <div class="flex items-start justify-between gap-4">
             <h1 id="{{ $id }}-titulo" class="text-lg font-bold leading-snug text-texto">{{ $title }}</h1>
             <button type="button" data-close-dialog="{{ $id }}"
                     aria-label="Cerrar diálogo"
-                    class="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-borde bg-superficie text-texto-secundario transition hover:bg-fondo hover:text-texto">
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-borde bg-superficie text-texto-secundario transition hover:bg-fondo hover:text-texto">
                 <x-icon name="x" size="size-4" />
             </button>
         </div>

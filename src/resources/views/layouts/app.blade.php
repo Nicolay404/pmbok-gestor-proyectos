@@ -32,7 +32,7 @@
                     </span>
                     <span>
                         <span class="block text-base font-bold leading-tight text-white">{{ config('app.name') }}</span>
-                        <span class="block text-xs text-sidebar-texto-suave">PMBOK 7.ª edición</span>
+                        <span class="block text-sm text-sidebar-texto-suave">PMBOK 7.ª edición</span>
                     </span>
                 </a>
                 <button type="button"
@@ -89,7 +89,7 @@
                 @stack('menu_especificaciones')
 
                 @if($usuario && $usuario->isSuperadmin() && (Route::has('templates.index') || Route::has('statuses.index') || Route::has('risk-categories.index')))
-                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-sidebar-texto-suave">Configuración</p>
+                    <p class="px-4 pt-5 pb-1 text-sm font-semibold text-sidebar-texto-suave">Configuración</p>
                     @if(Route::has('templates.index'))
                         <a href="{{ route('templates.index') }}"
                            @if(request()->routeIs('templates.*')) aria-current="page" @endif
@@ -117,7 +117,7 @@
                     @if(Route::has('cmi-settings.index'))
                         <a href="{{ route('cmi-settings.index') }}"
                            @if(request()->routeIs('cmi-settings.*')) aria-current="page" @endif
-                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('cmi-settings.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                           class="sidebar-link {{ request()->routeIs('cmi-settings.*') ? 'sidebar-link--active' : '' }}">
                             <x-icon name="bar-chart" size="size-4" />
                             <span>Metas y umbrales CMI</span>
                         </a>
@@ -125,7 +125,7 @@
                     @if(Route::has('cmi-defaults.index'))
                         <a href="{{ route('cmi-defaults.index') }}"
                            @if(request()->routeIs('cmi-defaults.*')) aria-current="page" @endif
-                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('cmi-defaults.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                           class="sidebar-link {{ request()->routeIs('cmi-defaults.*') ? 'sidebar-link--active' : '' }}">
                             <x-icon name="sliders" size="size-4" />
                             <span>Diseños por rol CMI</span>
                         </a>
@@ -133,7 +133,7 @@
                 @endif
 
                 @if($usuario && $usuario->isSuperadmin())
-                    <p class="px-4 pt-5 pb-1 text-xs font-semibold text-sidebar-texto-suave">Administración</p>
+                    <p class="px-4 pt-5 pb-1 text-sm font-semibold text-sidebar-texto-suave">Administración</p>
                     <a href="{{ Route::has('users.index') ? route('users.index') : url('/usuarios') }}"
                        @if(request()->routeIs('users.*')) aria-current="page" @endif
                        class="sidebar-link {{ request()->routeIs('users.*') ? 'sidebar-link--active' : '' }}">
@@ -160,15 +160,15 @@
             @if($usuario)
                 <div class="shrink-0 border-t border-sidebar-borde/60 bg-sidebar-profundo/60 px-4 py-4">
                     <div class="flex items-center gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-primario-hover" aria-hidden="true">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-primario-hover" aria-hidden="true">
                             {{ $iniciales }}
                         </span>
                         <div class="min-w-0">
                             <p class="truncate text-sm font-semibold text-white">{{ $usuario->name }}</p>
-                            <p class="truncate text-xs text-sidebar-texto-suave">{{ $usuario->email }}</p>
+                            <p class="truncate text-sm text-sidebar-texto-suave">{{ $usuario->email }}</p>
                         </div>
                     </div>
-                    <p class="mt-2.5 inline-flex items-center rounded-full border border-sidebar-borde bg-sidebar-profundo px-3 py-0.5 text-xs font-semibold text-sidebar-texto-suave">
+                    <p class="mt-2.5 inline-flex items-center rounded-full border border-sidebar-borde bg-sidebar-profundo px-3 py-0.5 text-sm font-semibold text-sidebar-texto-suave">
                         {{ $usuario->role->label() }}
                     </p>
 
@@ -184,11 +184,11 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col bg-fondo">
-            <header class="border-b border-borde/80 bg-fondo px-6 py-4">
+            <header class="border-b border-borde/80 bg-fondo px-4 py-4 sm:px-6">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
                     <div class="min-w-0">
-                        <p class="text-xs font-medium text-texto-secundario">@yield('migas', 'Inicio')</p>
-                        <h1 class="mt-0.5 truncate text-2xl font-bold tracking-tight text-texto">@yield('encabezado', 'Panel principal')</h1>
+                        <p class="text-sm font-medium text-texto-secundario">@yield('migas', 'Inicio')</p>
+                        <h1 class="mt-0.5 text-balance break-words text-xl font-bold tracking-tight text-texto sm:text-2xl">@yield('encabezado', 'Panel principal')</h1>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         @yield('acciones')

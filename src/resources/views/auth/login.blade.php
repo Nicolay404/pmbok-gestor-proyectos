@@ -22,7 +22,7 @@
         <span id="titulo-acceso" class="sr-only">Formulario de inicio de sesión</span>
 
         <div>
-            <label for="email" class="sr-only">Correo electrónico</label>
+            <label for="email" class="mb-1.5 block text-sm font-semibold text-texto">Correo electrónico</label>
             <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-texto-secundario" aria-hidden="true">
                     <x-icon name="mail" size="size-4" />
@@ -31,16 +31,16 @@
                        name="email"
                        type="email"
                        value="{{ old('email') }}"
-                       placeholder="Correo electrónico (ej. pmo@pmbok.local)"
+                       placeholder="ej. pmo@pmbok.local"
                        autocomplete="username"
                        spellcheck="false"
                        enterkeyhint="next"
                        required
                        @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                       class="block min-h-12 w-full rounded-2xl border border-borde bg-white/95 py-3 pr-4 pl-11 text-sm text-texto shadow-2xs transition placeholder:text-texto-secundario/75 focus:border-primario focus:bg-white">
+                       class="block min-h-12 w-full rounded-2xl border border-borde bg-white/95 py-3 pr-4 pl-11 text-base text-texto shadow-2xs transition placeholder:text-texto-secundario focus:border-primario focus:bg-white">
             </div>
             @error('email')
-                <p id="email-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-salud-rojo">
+                <p id="email-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
                     <x-icon name="x-circle" size="size-4" />
                     <span>{{ $message }}</span>
                 </p>
@@ -48,7 +48,7 @@
         </div>
 
         <div>
-            <label for="password" class="sr-only">Contraseña</label>
+            <label for="password" class="mb-1.5 block text-sm font-semibold text-texto">Contraseña</label>
             <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-texto-secundario" aria-hidden="true">
                     <x-icon name="lock" size="size-4" />
@@ -56,12 +56,12 @@
                 <input id="password"
                        name="password"
                        type="password"
-                       placeholder="Contraseña"
+                       placeholder="Tu contraseña"
                        autocomplete="current-password"
                        enterkeyhint="done"
                        required
                        @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                       class="block min-h-12 w-full rounded-2xl border border-borde bg-white/95 py-3 pr-12 pl-11 text-sm text-texto shadow-2xs transition placeholder:text-texto-secundario/75 focus:border-primario focus:bg-white">
+                       class="block min-h-12 w-full rounded-2xl border border-borde bg-white/95 py-3 pr-12 pl-11 text-base text-texto shadow-2xs transition placeholder:text-texto-secundario focus:border-primario focus:bg-white">
                 <button type="button"
                         data-toggle-password="password"
                         aria-pressed="false"
@@ -73,14 +73,14 @@
                 </button>
             </div>
             @error('password')
-                <p id="password-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-salud-rojo">
+                <p id="password-error" role="alert" class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-salud-rojo">
                     <x-icon name="x-circle" size="size-4" />
                     <span>{{ $message }}</span>
                 </p>
             @enderror
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-sm">
             <div class="flex items-center gap-2">
                 <input id="remember"
                        name="remember"
@@ -104,12 +104,12 @@
 
         <div class="relative pt-2 text-center">
             <div class="absolute inset-x-0 top-1/2 border-t border-borde/80" aria-hidden="true"></div>
-            <span class="relative bg-white/90 px-3 text-xs font-medium text-texto-secundario">
+            <span class="relative bg-white/90 px-3 text-sm font-medium text-texto-secundario">
                 Acceso gestionado por la PMO
             </span>
         </div>
 
-        <p class="text-center text-xs text-texto-secundario">
+        <p class="text-center text-sm text-texto-secundario">
             ¿No tienes cuenta? Solicita tu alta al Superadmin del portafolio.
         </p>
     </form>
