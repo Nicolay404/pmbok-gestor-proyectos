@@ -184,8 +184,8 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col bg-fondo">
-            <header class="border-b border-borde/80 bg-fondo px-4 py-4 sm:px-6">
-                <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+            <header class="border-b border-borde/80 bg-fondo px-4 py-4 sm:px-6 lg:px-8">
+                <div class="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-4">
                     <div class="min-w-0">
                         <p class="text-sm font-medium text-texto-secundario">@yield('migas', 'Inicio')</p>
                         <h1 class="mt-0.5 text-balance break-words text-xl font-bold tracking-tight text-texto sm:text-2xl">@yield('encabezado', 'Panel principal')</h1>
@@ -196,7 +196,7 @@
                 </div>
             </header>
 
-            <main id="contenido" class="anim-page-enter mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+            <main id="contenido" class="anim-page-enter mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
                 @if (session('status'))
                     <div role="status" class="anim-banner-enter mb-6 flex items-center gap-2.5 rounded-tarjeta border border-salud-verde bg-salud-verde-fondo px-4 py-3 text-sm font-medium text-salud-verde">
                         <x-icon name="check-circle" size="size-5" />
