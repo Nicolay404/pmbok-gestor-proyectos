@@ -1,4 +1,5 @@
 import './cmi-charts';
+import './cmi-personalization';
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-toggle-password]').forEach((button) => {

@@ -109,6 +109,22 @@
                             <span>Categorías de riesgo</span>
                         </a>
                     @endif
+                    @if(Route::has('cmi-settings.index'))
+                        <a href="{{ route('cmi-settings.index') }}"
+                           @if(request()->routeIs('cmi-settings.*')) aria-current="page" @endif
+                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('cmi-settings.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                            <x-icon name="bar-chart" size="size-4" />
+                            <span>Metas y umbrales CMI</span>
+                        </a>
+                    @endif
+                    @if(Route::has('cmi-defaults.index'))
+                        <a href="{{ route('cmi-defaults.index') }}"
+                           @if(request()->routeIs('cmi-defaults.*')) aria-current="page" @endif
+                           class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('cmi-defaults.*') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                            <x-icon name="sliders" size="size-4" />
+                            <span>Diseños por rol CMI</span>
+                        </a>
+                    @endif
                 @endif
 
                 @if($usuario && $usuario->isSuperadmin())
