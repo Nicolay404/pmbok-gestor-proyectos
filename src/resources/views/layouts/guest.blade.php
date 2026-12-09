@@ -31,12 +31,12 @@
     {{-- Fondo de pantalla completa: la misma imagen cubriendo toda la pantalla --}}
     <div aria-hidden="true" class="guest-hero pointer-events-none fixed inset-0" style="{{ $imageStyle }}"></div>
 
-    <div class="relative mx-auto flex min-h-screen w-full max-w-[1560px] items-center p-3 sm:p-6 lg:p-8">
-        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:min-h-[min(46rem,calc(100dvh-4rem))] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
+    <div class="relative mx-auto flex min-h-screen w-full max-w-[1240px] items-center p-3 sm:p-8 lg:p-12">
+        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:min-h-[min(42rem,calc(100dvh-6rem))] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
 
             {{-- Panel de marca: decorativo; usa la imagen si existe o las carpetas de las cinco fases si no --}}
             <section aria-hidden="true"
-                     class="guest-panel relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14"
+                     class="guest-panel relative hidden overflow-hidden p-8 text-white lg:flex lg:flex-col lg:justify-between xl:p-10"
                      style="clip-path: url(#guest-panel-clip); {{ $imageStyle }}">
                 @if ($loginImage)
                     <span class="guest-panel-scrim absolute inset-0"></span>
@@ -57,7 +57,7 @@
                     </p>
                 </div>
 
-                <div class="relative mt-8 pr-8">
+                <div class="relative mt-8 pr-4">
                     @unless ($loginImage)
                         {{-- Carpetas de las cinco fases, una tras otra, con la última aprobada --}}
                         <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[26rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
