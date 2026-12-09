@@ -16,7 +16,8 @@ Guía para publicar la app en una URL pública gratuita ([ADR-009](decisions/ADR
    - `APP_KEY`: `base64:` seguido de la salida de `openssl rand -base64 32`.
    - `APP_URL`: la URL que asigna Render (`https://<nombre>.onrender.com`). Si aún no se conoce, poner un valor provisional y corregirlo tras el primer despliegue.
    - `DB_URI`: la cadena de Atlas.
-3. Al arrancar, la imagen ejecuta `php artisan migrate --force`, que crea las colecciones y los índices en Atlas.
+3. Añadir `TRUSTED_PROXIES=*` (ya viene en el Blueprint): sin ella Laravel genera los enlaces de CSS y JS con `http://` y el navegador los bloquea.
+4. Al arrancar, la imagen ejecuta `php artisan migrate --force`, que crea las colecciones y los índices en Atlas.
 
 ## 3. Datos de demostración (una vez)
 
