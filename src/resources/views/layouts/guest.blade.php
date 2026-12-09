@@ -105,7 +105,7 @@
                     </ol>
                 </div>
                 @if ($slides->count() > 1)
-                    {{-- Controles del carrusel: anterior, siguiente y pausa (WCAG 2.2.2) --}}
+                    {{-- Controles del carrusel: anterior y siguiente --}}
                     <div role="group" aria-label="Carrusel de imágenes" class="absolute right-7 top-5 z-10 flex items-center gap-2">
                         <button type="button" data-slide-prev aria-label="Imagen anterior"
                                 class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
@@ -114,12 +114,6 @@
                         <button type="button" data-slide-next aria-label="Imagen siguiente"
                                 class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
                             <x-icon name="arrow-right" size="size-4" />
-                        </button>
-                        <button type="button" data-carousel-toggle
-                                aria-label="Pausar carrusel"
-                                class="guest-arrow inline-flex size-11 items-center justify-center rounded-full border border-white/80 text-white transition hover:bg-white/15">
-                            <span data-icon-pause><x-icon name="pause" size="size-4" /></span>
-                            <span data-icon-play class="hidden"><x-icon name="play" size="size-4" /></span>
                         </button>
                     </div>
                 @endif
@@ -150,9 +144,7 @@
             const root = document.querySelector('[data-carousel]');
             if (!root) { return; }
             const slides = [...root.querySelectorAll('[data-slide-item]')];
-            const toggle = root.querySelector('[data-carousel-toggle]');
-            if (slides.length < 2 || !toggle) { return; }
-
+            if (slides.length < 2) { return; }
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
             let current = 0;
             let timer = null;
@@ -161,21 +153,24 @@
                 current = (index + slides.length) % slides.length;
                 slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
             };
-            const setToggle = (playing) => {
-                toggle.setAttribute('aria-label', playing ? 'Pausar carrusel' : 'Reanudar carrusel');
-                toggle.querySelector('[data-icon-pause]').classList.toggle('hidden', !playing);
-                toggle.querySelector('[data-icon-play]').classList.toggle('hidden', playing);
+            const stop = () => { clearInterval(timer); timer = null; };
+            // Avanza solo durante una vuelta completa y se detiene al pasar el cursor o enfocar un control.
+            const play = () => {
+                stop();
+                timer = setInterval(() => {
+                    show(current + 1);
+                    if (current === slides.length - 1) { stop(); }
+                }, 6000);
             };
-            const stop = () => { clearInterval(timer); timer = null; setToggle(false); };
-            const play = () => { clearInterval(timer); timer = setInterval(() => show(current + 1), 6000); setToggle(true); };
+            const go = (step) => { show(current + step); stop(); };
 
-            const go = (step) => { show(current + step); if (timer) { play(); } };
             root.querySelector('[data-slide-prev]')?.addEventListener('click', () => go(-1));
             root.querySelector('[data-slide-next]')?.addEventListener('click', () => go(1));
-            toggle.addEventListener('click', () => (timer ? stop() : play()));
+            root.addEventListener('mouseenter', stop);
+            root.addEventListener('focusin', stop);
 
-            // Con "reducir movimiento" el carrusel arranca en pausa; la persona puede cambiar de imagen a mano.
-            reduceMotion.matches ? stop() : play();
+            // Con "reducir movimiento" no avanza sola; la persona cambia de imagen con las flechas.
+            if (!reduceMotion.matches) { play(); }
         })();
     </script>
 </body>
