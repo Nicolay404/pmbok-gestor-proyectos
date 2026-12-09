@@ -19,7 +19,7 @@ Alcance: vistas del Cuadro de Mando Integral de portafolio (`/cmi/portafolio`), 
 | Violaciones `axe-core` dentro de vistas del CMI (`<main>`) | 12 (`scrollable-region-focusable`, impacto serio) | **0** |
 | Violaciones `axe-core` en el diálogo de confirmación abierto | n/a (no existía diálogo) | **0** |
 | Violaciones `axe-core` en formulario con errores de validación (`<main>`) | n/d | **0** |
-| Violaciones heredadas del layout compartido (`layouts/app.blade.php`, fuera de alcance) | 44 nodos en 24 vistas (enlaces del menú lateral) | 44 (anotado en §6 para el área compartida) |
+| Violaciones heredadas del layout compartido (`layouts/app.blade.php`, fuera de alcance) | 44 nodos en 24 vistas (enlaces del menú lateral) | **0** (resuelto en `main` por PR #36) |
 
 ## 3. Hallazgos y correcciones
 
@@ -63,7 +63,7 @@ Alcance: vistas del Cuadro de Mando Integral de portafolio (`/cmi/portafolio`), 
 
 ## 6. Notas para otras áreas (no modificadas en esta rama)
 
-- **Componentes compartidos y CSS (María Paula):** en `src/resources/views/layouts/app.blade.php`, los enlaces del menú lateral "Metas y umbrales CMI" y "Diseños por rol CMI" usan clases de texto oscuro (`text-texto`) sobre el fondo morado oscuro de la barra lateral (`#1f1b2e` sobre `#5b21b6`, contraste 1,86:1). Esto genera 44 nodos de violación `color-contrast` en las 24 vistas del Superadmin. Conviene aplicarles `sidebar-link` / `sidebar-link--active` (ya detectado también en la rama `012-accesibilidad-fases`). No se editó en esta rama por pertenecer al layout compartido.
+- **Componentes compartidos y CSS (María Paula):** durante la auditoría inicial se detectaron 44 nodos de violación `color-contrast` en los enlaces del menú lateral "Metas y umbrales CMI" y "Diseños por rol CMI" en `src/resources/views/layouts/app.blade.php` (`#1f1b2e` sobre `#5b21b6`, contraste 1,86:1). No se modificó en esta rama por pertenecer al layout compartido; quedó **resuelto en `main` mediante el PR #36** (`012-accesibilidad-fases`), que los alineó con `sidebar-link` y `sidebar-link--active`.
 - **Vistas de fases (Nicolay):** no se modificaron archivos de fases. Los estados vacíos de satisfacción y capacitación del CMI enlazan de forma segura a `projects.stakeholders.index` y `projects.planning.team.index` cuando existen las rutas.
 
 ## 7. Límites
