@@ -3,6 +3,11 @@
 <x-cmi.widget-card :widget="$widget" subtitle="Acceso directo al cuadro de mando de cada proyecto">
     <search aria-label="Filtrar tabla de proyectos del CMI">
         <form method="GET" action="{{ route('scorecards.portfolio') }}" class="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-borde bg-fondo p-3.5">
+            @foreach (['gerente', 'corte', 'orden'] as $preservedParam)
+                @if (request()->filled($preservedParam))
+                    <input type="hidden" name="{{ $preservedParam }}" value="{{ request($preservedParam) }}">
+                @endif
+            @endforeach
             <div class="min-w-44 flex-1">
                 <label for="filtro-salud" class="block text-xs font-semibold text-texto">Semáforo de salud</label>
                 <select id="filtro-salud"
@@ -72,8 +77,9 @@
             </a>
         </div>
     @else
-        <section aria-label="Listado gerencial de proyectos y salud" class="table-region">
+        <div role="region" tabindex="0" aria-label="Listado gerencial de proyectos y salud" class="table-region">
             <table class="w-full border-collapse text-left text-sm">
+                <caption class="sr-only">Listado gerencial de proyectos con fase actual, días en fase, entregables obligatorios y semáforo de salud</caption>
                 <thead class="border-b border-borde bg-fondo text-xs text-texto-secundario">
                     <tr>
                         <th scope="col" class="px-4 py-3 font-semibold">Proyecto</th>
@@ -116,8 +122,8 @@
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ route('projects.scorecard', $item->project) }}"
-                                   class="inline-flex min-h-10 items-center gap-1 rounded-full border border-primario bg-primario-suave px-3.5 text-xs font-semibold text-primario no-underline transition hover:bg-primario hover:text-white">
-                                    <span>Abrir CMI</span>
+                                   class="inline-flex min-h-11 items-center gap-1 rounded-full border border-primario bg-primario-suave px-3.5 text-xs font-semibold text-primario no-underline transition hover:bg-primario hover:text-white">
+                                    <span>Abrir CMI<span class="sr-only"> de {{ $item->project->name }}</span></span>
                                     <x-icon name="chevron-right" size="size-3.5" />
                                 </a>
                             </td>
@@ -125,6 +131,6 @@
                     @endforeach
                 </tbody>
             </table>
-        </section>
+        </div>
     @endif
 </x-cmi.widget-card>

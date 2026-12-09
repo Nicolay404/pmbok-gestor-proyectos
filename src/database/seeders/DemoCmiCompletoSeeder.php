@@ -97,10 +97,15 @@ class DemoCmiCompletoSeeder extends Seeder
             return;
         }
 
-        $entries = [
-            ['days_ago' => 28, 'score' => 4, 'context' => 'Revisión de avance de iteración 1', 'comment' => 'Buen ritmo de entregas y comunicación clara.'],
-            ['days_ago' => 14, 'score' => 5, 'context' => 'Validación de entregables principales', 'comment' => 'Cumple criterios de calidad y alcance acordados.'],
-        ];
+        $entries = $project->current_phase === Phase::Execution
+            ? [
+                ['days_ago' => 28, 'score' => 3, 'context' => 'Revisión de avance de iteración 1', 'comment' => 'Se requieren ajustes en reportes lentos y guía docente.'],
+                ['days_ago' => 14, 'score' => 2, 'context' => 'Revisión tras vencimiento de fecha planificada', 'comment' => 'Preocupación por atraso de cronograma e incidente abierto.'],
+            ]
+            : [
+                ['days_ago' => 28, 'score' => 4, 'context' => 'Revisión de avance de iteración 1', 'comment' => 'Buen ritmo de entregas y comunicación clara.'],
+                ['days_ago' => 14, 'score' => 5, 'context' => 'Validación de entregables principales', 'comment' => 'Cumple criterios de calidad y alcance acordados.'],
+            ];
 
         foreach ($entries as $entry) {
             SponsorSatisfaction::query()->create([

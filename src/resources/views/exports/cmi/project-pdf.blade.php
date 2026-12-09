@@ -20,13 +20,21 @@
     </style>
 </head>
 <body>
+    @php
+        $filterLabels = [
+            'corte' => 'Corte',
+            'desde' => 'Desde',
+            'hasta' => 'Hasta',
+            'perspectiva' => 'Perspectiva',
+        ];
+    @endphp
     <h1>Cuadro de Mando Integral (Balanced Scorecard) · {{ $bsc->base->project->name }}</h1>
     <p class="small">
         Emitido el {{ $generatedAt }} · Fecha de corte: {{ $bsc->cutOffDate }}
         @if ($bsc->filters !== [])
             · Filtros activos:
             @foreach ($bsc->filters as $k => $v)
-                {{ $k }}={{ $v }}@if (! $loop->last), @endif
+                {{ $filterLabels[$k] ?? $k }}: {{ $v }}@if (! $loop->last), @endif
             @endforeach
         @endif
     </p>
@@ -55,12 +63,12 @@
         <table class="data">
             <thead>
                 <tr>
-                    <th style="width: 24%;">Indicador</th>
-                    <th style="width: 12%;">Valor</th>
-                    <th style="width: 10%;">Meta</th>
-                    <th style="width: 18%;">Umbrales</th>
-                    <th style="width: 10%;">Semáforo</th>
-                    <th style="width: 26%;">Fórmula y detalle</th>
+                    <th scope="col" style="width: 24%;">Indicador</th>
+                    <th scope="col" style="width: 12%;">Valor</th>
+                    <th scope="col" style="width: 10%;">Meta</th>
+                    <th scope="col" style="width: 18%;">Umbrales</th>
+                    <th scope="col" style="width: 10%;">Semáforo</th>
+                    <th scope="col" style="width: 26%;">Fórmula y detalle</th>
                 </tr>
             </thead>
             <tbody>
@@ -101,9 +109,9 @@
         <table class="data">
             <thead>
                 <tr>
-                    <th>Indicador</th>
+                    <th scope="col">Indicador</th>
                     @foreach ($trendDates as $date)
-                        <th>{{ $date }}</th>
+                        <th scope="col">{{ $date }}</th>
                     @endforeach
                 </tr>
             </thead>

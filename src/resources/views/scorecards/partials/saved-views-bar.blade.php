@@ -8,7 +8,8 @@
                 Vistas guardadas:
             </h2>
             <a href="{{ $baseUrl }}"
-               class="inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-semibold no-underline transition {{ $layoutData['active_view_id'] === null ? 'border-primario bg-primario-suave text-primario' : 'border-borde bg-fondo text-texto hover:bg-primario-suave/50' }}">
+               @if ($layoutData['active_view_id'] === null) aria-current="page" @endif
+               class="inline-flex min-h-11 items-center rounded-full border px-4 text-xs font-semibold no-underline transition {{ $layoutData['active_view_id'] === null ? 'border-primario bg-primario-suave text-primario' : 'border-borde bg-fondo text-texto hover:bg-primario-suave/50' }}">
                 Vista activa
             </a>
             @foreach ($layoutData['saved_views'] as $view)
@@ -18,17 +19,20 @@
                 @endphp
                 <div class="inline-flex items-center gap-1 rounded-full border {{ $isActive ? 'border-primario bg-primario-suave' : 'border-borde bg-fondo' }} pl-3 pr-1 py-0.5">
                     <a href="{{ $baseUrl.'?'.http_build_query($viewQuery) }}"
-                       class="text-xs font-semibold no-underline {{ $isActive ? 'text-primario' : 'text-texto' }}">
+                       @if ($isActive) aria-current="page" @endif
+                       class="inline-flex min-h-10 items-center px-1 text-xs font-semibold no-underline {{ $isActive ? 'text-primario' : 'text-texto' }}">
                         {{ $view['name'] }}
                     </a>
-                    <form method="POST" action="{{ route('scorecards.views.destroy', ['scope' => $scope, 'viewId' => $view['id']]) }}">
+                    <form method="POST"
+                          action="{{ route('scorecards.views.destroy', ['scope' => $scope, 'viewId' => $view['id']]) }}"
+                          data-cmi-confirm="¿Eliminar la vista guardada «{{ $view['name'] }}»? Esta acción no afecta a los datos de los proyectos.">
                         @csrf
                         @method('DELETE')
                         <input type="hidden" name="return_url" value="{{ $baseUrl }}">
                         <button type="submit"
                                 aria-label="Eliminar vista {{ $view['name'] }}"
-                                class="inline-flex size-6 items-center justify-center rounded-full text-texto-secundario hover:bg-salud-rojo-fondo hover:text-salud-rojo">
-                            <x-icon name="x" size="size-3" />
+                                class="inline-flex size-9 items-center justify-center rounded-full text-texto-secundario transition hover:bg-salud-rojo-fondo hover:text-salud-rojo">
+                            <x-icon name="x" size="size-3.5" />
                         </button>
                     </form>
                 </div>
@@ -57,9 +61,9 @@
                    maxlength="60"
                    required
                    placeholder="Nombre de vista (con filtros)"
-                   class="min-h-9 rounded-full border border-borde bg-fondo px-3 py-1 text-xs text-texto">
+                   class="min-h-11 rounded-full border border-borde bg-fondo px-3.5 py-2 text-xs text-texto">
             <button type="submit"
-                    class="inline-flex min-h-9 items-center rounded-full bg-primario px-3.5 text-xs font-semibold text-white transition hover:bg-primario-hover">
+                    class="inline-flex min-h-11 items-center rounded-full bg-primario px-4 text-xs font-semibold text-white transition hover:bg-primario-hover">
                 Guardar vista
             </button>
         </form>

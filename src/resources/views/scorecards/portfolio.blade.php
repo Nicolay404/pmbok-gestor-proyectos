@@ -40,6 +40,17 @@
         </output>
     @endif
 
+    @if ($errors->any())
+        <div role="alert" class="mb-6 rounded-tarjeta border border-salud-rojo/30 bg-salud-rojo-fondo px-5 py-3 text-sm text-salud-rojo">
+            <p class="font-semibold">Revisa los parámetros de consulta del portafolio:</p>
+            <ul class="mt-1 list-disc pl-5 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <section aria-labelledby="filtros-portafolio-bsc" class="mb-6 rounded-tarjeta border border-borde bg-superficie px-5 py-4">
         <h2 id="filtros-portafolio-bsc" class="sr-only">Filtros del cuadro de mando del portafolio</h2>
         <form method="GET" action="{{ route('scorecards.portfolio') }}" class="flex flex-wrap items-end gap-3">

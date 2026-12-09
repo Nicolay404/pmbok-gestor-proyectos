@@ -10,7 +10,9 @@
         <x-icon name="bar-chart" size="size-4" />
         <span>Ver CMI del portafolio</span>
     </a>
-    <form method="POST" action="{{ route('cmi-settings.reset') }}">
+    <form method="POST"
+          action="{{ route('cmi-settings.reset') }}"
+          data-cmi-confirm="¿Restablecer todas las metas y umbrales del CMI a los valores predeterminados del sistema?">
         @csrf
         <button type="submit"
                 class="inline-flex min-h-11 items-center gap-2 rounded-full border border-borde bg-superficie px-4 py-2 text-sm font-semibold text-texto transition hover:bg-fondo">
@@ -55,8 +57,12 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div role="region"
+                     tabindex="0"
+                     aria-label="Tabla de metas y umbrales de la perspectiva {{ $perspective->label() }}"
+                     class="overflow-x-auto">
                     <table class="w-full min-w-[760px] text-left text-sm">
+                        <caption class="sr-only">Metas y umbrales configurables de la perspectiva {{ $perspective->label() }}</caption>
                         <thead class="border-b border-borde text-xs uppercase tracking-wide text-texto-secundario">
                             <tr>
                                 <th scope="col" class="pb-3 pr-4 font-semibold">Indicador y fórmula</th>
@@ -74,11 +80,11 @@
                                         $direction = \App\Enums\KpiDirection::from($definition['direction']);
                                     @endphp
                                     <tr>
-                                        <td class="py-4 pr-4 align-top">
+                                        <th scope="row" class="py-4 pr-4 align-top font-normal">
                                             <p class="font-semibold text-texto">{{ $definition['name'] }}</p>
                                             <p class="mt-0.5 font-mono text-xs text-primario">{{ $definition['formula'] }}</p>
                                             <p class="mt-0.5 text-xs text-texto-secundario">{{ $definition['source'] }}</p>
-                                        </td>
+                                        </th>
                                         <td class="py-4 pr-4 align-top text-xs text-texto-secundario">
                                             <span class="inline-flex rounded-full bg-fondo px-2.5 py-1 font-medium text-texto">
                                                 {{ $direction->label() }}
@@ -91,7 +97,11 @@
                                                    type="number"
                                                    step="0.01"
                                                    value="{{ old("kpis.{$code}.target", $current->target) }}"
-                                                   class="min-h-11 w-28 rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto focus:border-primario focus:outline-none">
+                                                   @error("kpis.{$code}.target") aria-invalid="true" aria-describedby="kpi-{{ $code }}-target-error" @enderror
+                                                   class="min-h-11 w-28 rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto focus:border-primario">
+                                            @error("kpis.{$code}.target")
+                                                <p id="kpi-{{ $code }}-target-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                            @enderror
                                         </td>
                                         <td class="py-4 pr-4 align-top">
                                             <label for="kpi-{{ $code }}-green" class="sr-only">Umbral verde de {{ $definition['name'] }}</label>
@@ -100,9 +110,10 @@
                                                    type="number"
                                                    step="0.01"
                                                    value="{{ old("kpis.{$code}.green_threshold", $current->green_threshold) }}"
-                                                   class="min-h-11 w-28 rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto focus:border-primario focus:outline-none">
+                                                   @error("kpis.{$code}.green_threshold") aria-invalid="true" aria-describedby="kpi-{{ $code }}-green-error" @enderror
+                                                   class="min-h-11 w-28 rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto focus:border-primario">
                                             @error("kpis.{$code}.green_threshold")
-                                                <p class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                                <p id="kpi-{{ $code }}-green-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
                                             @enderror
                                         </td>
                                         <td class="py-4 align-top">
@@ -112,7 +123,11 @@
                                                    type="number"
                                                    step="0.01"
                                                    value="{{ old("kpis.{$code}.amber_threshold", $current->amber_threshold) }}"
-                                                   class="min-h-11 w-28 rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto focus:border-primario focus:outline-none">
+                                                   @error("kpis.{$code}.amber_threshold") aria-invalid="true" aria-describedby="kpi-{{ $code }}-amber-error" @enderror
+                                                   class="min-h-11 w-28 rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto focus:border-primario">
+                                            @error("kpis.{$code}.amber_threshold")
+                                                <p id="kpi-{{ $code }}-amber-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                            @enderror
                                         </td>
                                     </tr>
                                 @endif
@@ -138,9 +153,10 @@
                            min="1"
                            max="365"
                            value="{{ old('operational.phase_days_warning', $operational['phase_days_warning']) }}"
+                           @error('operational.phase_days_warning') aria-invalid="true" aria-describedby="phase_days_warning_error" @enderror
                            class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto">
                     @error('operational.phase_days_warning')
-                        <p class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                        <p id="phase_days_warning_error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
@@ -151,7 +167,11 @@
                            min="2"
                            max="730"
                            value="{{ old('operational.phase_days_critical', $operational['phase_days_critical']) }}"
+                           @error('operational.phase_days_critical') aria-invalid="true" aria-describedby="phase_days_critical_error" @enderror
                            class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto">
+                    @error('operational.phase_days_critical')
+                        <p id="phase_days_critical_error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
                     <label for="schedule_warning_days" class="block text-sm font-medium text-texto">Días previos al vencimiento del plazo</label>
@@ -161,7 +181,11 @@
                            min="0"
                            max="180"
                            value="{{ old('operational.schedule_warning_days', $operational['schedule_warning_days']) }}"
+                           @error('operational.schedule_warning_days') aria-invalid="true" aria-describedby="schedule_warning_days_error" @enderror
                            class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-fondo px-3 py-2 font-mono text-sm text-texto">
+                    @error('operational.schedule_warning_days')
+                        <p id="schedule_warning_days_error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
         </section>
