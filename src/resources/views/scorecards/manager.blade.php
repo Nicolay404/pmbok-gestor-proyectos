@@ -19,6 +19,13 @@
             <p class="mt-2 text-sm text-texto-secundario">
                 Cuando la PMO te asigne un proyecto, verás aquí su semáforo de salud, fase actual, días en fase y avance de entregables.
             </p>
+            <div class="mt-5">
+                <a href="{{ route('projects.index') }}"
+                   class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primario px-5 text-sm font-semibold text-white no-underline transition hover:bg-primario-hover">
+                    <x-icon name="folder" size="size-4" />
+                    <span>Ir a mis proyectos</span>
+                </a>
+            </div>
         </section>
     @else
         <div class="grid gap-5 sm:grid-cols-2">
@@ -38,15 +45,15 @@
 
                         <dl class="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-fondo p-3 text-center">
                             <div>
-                                <dt class="text-[11px] font-medium text-texto-secundario">Días en fase</dt>
+                                <dt class="text-xs font-medium text-texto-secundario">Días en fase</dt>
                                 <dd class="mt-0.5 font-mono text-lg font-bold text-texto">{{ $item->daysInCurrentPhase }}</dd>
                             </div>
                             <div>
-                                <dt class="text-[11px] font-medium text-texto-secundario">Obligatorios</dt>
+                                <dt class="text-xs font-medium text-texto-secundario">Obligatorios</dt>
                                 <dd class="mt-0.5 font-mono text-lg font-bold text-texto">{{ $item->mandatoryCompleted }}/{{ $item->mandatoryTotal }}</dd>
                             </div>
                             <div>
-                                <dt class="text-[11px] font-medium text-texto-secundario">Ciclo</dt>
+                                <dt class="text-xs font-medium text-texto-secundario">Ciclo</dt>
                                 <dd class="mt-0.5 font-mono text-lg font-bold text-primario">{{ $item->lifecycleProgressPercent }}%</dd>
                             </div>
                         </dl>
@@ -63,7 +70,7 @@
                         <a href="{{ route('projects.scorecard', $item->project) }}"
                            class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primario px-4 text-sm font-semibold text-white no-underline transition hover:bg-primario-hover">
                             <x-icon name="bar-chart" size="size-4" />
-                            <span>Ver CMI del proyecto</span>
+                            <span>Ver CMI del proyecto<span class="sr-only">: {{ $item->project->name }}</span></span>
                         </a>
                     </div>
                 </article>

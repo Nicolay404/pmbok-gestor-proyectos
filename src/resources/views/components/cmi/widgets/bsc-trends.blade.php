@@ -46,6 +46,12 @@
         ],
     ];
     $chartId = 'cmi-trend-chart-'.$bsc->base->project->getProjectId();
+    $trendSummaryParts = [];
+    foreach ($evmMetrics as $metric) {
+        $trendSummaryParts[] = $metric->name.': '.$metric->formattedValue;
+    }
+    $trendSummaryText = count($dates).' fecha(s) registradas hasta '.$bsc->cutOffDate
+        .($trendSummaryParts !== [] ? '. Últimos valores: '.implode('; ', $trendSummaryParts).'.' : '.');
 @endphp
 
 <section aria-labelledby="widget-{{ $widget->id }}"
@@ -73,7 +79,11 @@
                            max="{{ now()->toDateString() }}"
                            value="{{ old('cut_off_date', $bsc->cutOffDate) }}"
                            required
+                           @error('cut_off_date') aria-invalid="true" aria-describedby="snapshot-cutoff-error" @enderror
                            class="mt-1 min-h-11 rounded-xl border border-borde bg-fondo px-3 py-1.5 text-sm text-texto">
+                    @error('cut_off_date')
+                        <p id="snapshot-cutoff-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
                     <label for="snapshot-note" class="block text-xs font-medium text-texto-secundario">Nota del corte (opcional)</label>
@@ -83,7 +93,11 @@
                            maxlength="300"
                            placeholder="Ej. Cierre sprint 2"
                            value="{{ old('note') }}"
+                           @error('note') aria-invalid="true" aria-describedby="snapshot-note-error" @enderror
                            class="mt-1 min-h-11 rounded-xl border border-borde bg-fondo px-3 py-1.5 text-sm text-texto">
+                    @error('note')
+                        <p id="snapshot-note-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                    @enderror
                 </div>
                 <button type="submit"
                         class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primario px-4 py-2 text-sm font-semibold text-white transition hover:bg-primario-hover">
@@ -95,22 +109,40 @@
     </div>
 
     @if ($dates === [])
-        <p class="mt-4 rounded-xl bg-fondo p-4 text-sm text-texto-secundario">
-            Todavía no existen cortes históricos en el rango seleccionado. Registra un corte de valor ganado o un corte de CMI para construir la tendencia en el tiempo.
-        </p>
-    @else
-        <div class="mt-4 h-64 w-full">
-            <canvas data-cmi-chart="{{ $chartId }}"
-                    aria-label="Tendencia histórica de CPI y SPI para {{ $bsc->base->project->name }}"></canvas>
-            <script type="application/json" id="{{ $chartId }}">@json($chartPayload)</script>
+        <div class="mt-4 rounded-xl bg-fondo p-4 text-sm text-texto-secundario">
+            <p>
+                Todavía no existen cortes históricos en el rango seleccionado. Registra un corte de valor ganado o un corte de CMI para construir la tendencia en el tiempo.
+            </p>
+            @if (request()->hasAny(['desde', 'hasta']))
+                <a href="{{ route('projects.scorecard', $bsc->base->project) }}"
+                   class="mt-3 inline-flex min-h-11 items-center rounded-full border border-borde bg-superficie px-4 text-xs font-semibold text-texto no-underline hover:bg-primario-suave hover:text-primario">
+                    Quitar filtros de fechas
+                </a>
+            @endif
         </div>
+    @else
+        <figure class="mt-4">
+            <div class="h-64 w-full">
+                <canvas data-cmi-chart="{{ $chartId }}"
+                        aria-label="Tendencia histórica de CPI y SPI para {{ $bsc->base->project->name }}"
+                        aria-describedby="{{ $chartId }}-summary">Tendencia histórica de CPI y SPI para {{ $bsc->base->project->name }}. {{ $trendSummaryText }}</canvas>
+                <script type="application/json" id="{{ $chartId }}">@json($chartPayload)</script>
+            </div>
+            <figcaption id="{{ $chartId }}-summary" class="mt-2 text-xs text-texto-secundario">
+                Resumen del gráfico: {{ $trendSummaryText }} Los valores completos por indicador están en la tabla inferior.
+            </figcaption>
+        </figure>
 
         <details class="mt-4 rounded-xl border border-borde/80 bg-fondo/50 p-4" open>
-            <summary class="cursor-pointer text-sm font-semibold text-texto">
+            <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-texto">
                 Tabla de datos históricos ({{ count($dates) }} fecha(s) registradas)
             </summary>
-            <div class="mt-3 overflow-x-auto">
+            <div role="region"
+                 tabindex="0"
+                 aria-label="Tabla de datos históricos de indicadores de {{ $bsc->base->project->name }}"
+                 class="mt-3 overflow-x-auto">
                 <table class="w-full min-w-[720px] text-left text-xs">
+                    <caption class="sr-only">Evolución histórica por fecha de corte de los indicadores del Balanced Scorecard</caption>
                     <thead class="border-b border-borde text-texto-secundario">
                         <tr>
                             <th scope="col" class="pb-2 pr-3 font-semibold">Indicador</th>

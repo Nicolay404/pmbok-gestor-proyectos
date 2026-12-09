@@ -74,20 +74,20 @@
                                 <div class="flex flex-wrap items-center gap-4">
                                     <span class="font-semibold text-texto">{{ $widget->title }}</span>
                                     <input type="hidden" name="widgets[{{ $idx }}][visible]" value="0">
-                                    <label class="inline-flex items-center gap-1.5 text-xs text-texto">
+                                    <label class="inline-flex min-h-11 items-center gap-2 text-xs text-texto">
                                         <input type="checkbox"
                                                name="widgets[{{ $idx }}][visible]"
                                                value="1"
                                                @checked($saved['visible'] || $isMandatory)
-                                               class="size-4 rounded border-borde text-primario">
+                                               class="size-5 rounded border-borde text-primario">
                                         <span>Visible por defecto</span>
                                     </label>
-                                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-primario">
+                                    <label class="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-primario">
                                         <input type="checkbox"
                                                name="mandatory_widget_ids[]"
                                                value="{{ $widget->id }}"
                                                @checked($isMandatory)
-                                               class="size-4 rounded border-borde text-primario">
+                                               class="size-5 rounded border-borde text-primario">
                                         <span>Fijar como obligatorio</span>
                                     </label>
                                 </div>
@@ -95,16 +95,22 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <select name="widgets[{{ $idx }}][span]"
                                             aria-label="Tamaño de {{ $widget->title }}"
-                                            class="min-h-9 rounded-lg border border-borde bg-superficie px-2.5 py-1 text-xs text-texto">
+                                            class="min-h-11 rounded-lg border border-borde bg-superficie px-2.5 py-2 text-xs text-texto">
                                         <option value="1" @selected((int) $saved['span'] === 1)>1 columna</option>
                                         <option value="2" @selected((int) $saved['span'] === 2)>2 columnas</option>
                                         <option value="4" @selected((int) $saved['span'] === 4)>4 columnas</option>
                                     </select>
-                                    <button type="button" data-move-up class="inline-flex min-h-9 items-center gap-1 rounded-full border border-borde bg-superficie px-3 text-xs font-medium text-texto">
+                                    <button type="button"
+                                            data-move-up
+                                            aria-label="Mover antes: {{ $widget->title }}"
+                                            class="inline-flex min-h-11 items-center gap-1 rounded-full border border-borde bg-superficie px-3.5 text-xs font-medium text-texto transition hover:bg-primario-suave hover:text-primario disabled:opacity-40">
                                         <x-icon name="arrow-up" size="size-3.5" />
                                         <span>Mover antes</span>
                                     </button>
-                                    <button type="button" data-move-down class="inline-flex min-h-9 items-center gap-1 rounded-full border border-borde bg-superficie px-3 text-xs font-medium text-texto">
+                                    <button type="button"
+                                            data-move-down
+                                            aria-label="Mover después: {{ $widget->title }}"
+                                            class="inline-flex min-h-11 items-center gap-1 rounded-full border border-borde bg-superficie px-3.5 text-xs font-medium text-texto transition hover:bg-primario-suave hover:text-primario disabled:opacity-40">
                                         <x-icon name="arrow-down" size="size-3.5" />
                                         <span>Mover después</span>
                                     </button>

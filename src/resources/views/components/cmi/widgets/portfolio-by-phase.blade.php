@@ -36,16 +36,23 @@
 @endphp
 
 <x-cmi.widget-card :widget="$widget" subtitle="Proyectos activos y cerrados por etapa del ciclo de vida PMBOK 7">
-    <div class="relative h-56 w-full">
-        <canvas
-            data-cmi-chart="{{ $chartId }}"
-            aria-label="Distribución de proyectos por fase. {{ implode(', ', $summaryParts) }}"
-        >Distribución de proyectos por fase: {{ implode(', ', $summaryParts) }}</canvas>
-        <script id="{{ $chartId }}" type="application/json">@json($chartConfig)</script>
-    </div>
+    <figure>
+        <div class="relative h-56 w-full">
+            <canvas
+                data-cmi-chart="{{ $chartId }}"
+                aria-label="Distribución de proyectos por fase"
+                aria-describedby="{{ $chartId }}-summary"
+            >Distribución de proyectos por fase: {{ implode(', ', $summaryParts) }}</canvas>
+            <script id="{{ $chartId }}" type="application/json">@json($chartConfig)</script>
+        </div>
+        <figcaption id="{{ $chartId }}-summary" class="mt-2 text-xs text-texto-secundario">
+            Resumen por fase: {{ implode(', ', $summaryParts) }}.
+        </figcaption>
+    </figure>
 
-    <section aria-label="Tabla de distribución por fase" class="table-region mt-4">
+    <div role="region" tabindex="0" aria-label="Tabla de distribución por fase" class="table-region mt-4">
         <table class="w-full border-collapse text-left text-xs">
+            <caption class="sr-only">Cantidad de proyectos por fase del ciclo de vida PMBOK 7</caption>
             <thead>
                 <tr class="border-b border-borde text-texto-secundario">
                     <th scope="col" class="py-2 pr-3 font-semibold">Fase</th>
@@ -65,5 +72,5 @@
                 @endforeach
             </tbody>
         </table>
-    </section>
+    </div>
 </x-cmi.widget-card>

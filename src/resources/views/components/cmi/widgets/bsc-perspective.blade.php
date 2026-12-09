@@ -61,14 +61,14 @@
                             {{ $metric->formattedValue }}
                         </span>
                         @if ($directionBadge !== null)
-                            <span class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $directionBadge[1] }}">
+                            <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold {{ $directionBadge[1] }}">
                                 {{ $directionBadge[0] }}
                             </span>
                         @endif
                     </div>
                     <div class="text-right text-xs text-texto-secundario">
                         <p>Meta: <strong class="font-mono text-texto">{{ $metric->formattedTarget() }}</strong></p>
-                        <p class="mt-0.5 font-mono text-[11px]">{{ $metric->formattedThresholds() }}</p>
+                        <p class="mt-0.5 font-mono text-xs">{{ $metric->formattedThresholds() }}</p>
                     </div>
                 </div>
 
@@ -94,7 +94,7 @@
                     </p>
                 @endif
 
-                <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-borde/60 pt-2 text-[11px] text-texto-secundario">
+                <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-borde/60 pt-2 text-xs text-texto-secundario">
                     <div>
                         <dt class="inline font-semibold">Fórmula:</dt>
                         <dd class="inline font-mono">{{ $metric->formula }}</dd>
