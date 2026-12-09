@@ -27,6 +27,9 @@ services:
       # https://<servicio>.onrender.com
       - key: APP_URL
         sync: false
+      # Render termina el TLS en su proxy (ADR-009).
+      - key: TRUSTED_PROXIES
+        value: "*"
       - key: LOG_CHANNEL
         value: stderr
       - key: DB_CONNECTION
