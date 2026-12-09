@@ -6,6 +6,11 @@
         ->map(fn (string $ext): string => 'images/login-fondo.'.$ext)
         ->first(fn (string $path): bool => file_exists(public_path($path)));
     $imageStyle = $loginImage ? "background-image: url('".asset($loginImage)."');" : '';
+    // Fondo de pantalla completa: login-fondo-pantalla.* y, si no existe, la misma imagen del panel.
+    $screenImage = collect(['jpg', 'webp', 'png'])
+        ->map(fn (string $ext): string => 'images/login-fondo-pantalla.'.$ext)
+        ->first(fn (string $path): bool => file_exists(public_path($path))) ?? $loginImage;
+    $screenStyle = $screenImage ? "background-image: url('".asset($screenImage)."');" : '';
 @endphp
 <head>
     <meta charset="utf-8">
@@ -29,7 +34,7 @@
     </svg>
 
     {{-- Fondo de pantalla completa: la misma imagen cubriendo toda la pantalla --}}
-    <div aria-hidden="true" class="guest-hero pointer-events-none fixed inset-0" style="{{ $imageStyle }}"></div>
+    <div aria-hidden="true" class="guest-hero pointer-events-none fixed inset-0" style="{{ $screenStyle }}"></div>
 
     <div class="relative mx-auto flex min-h-screen w-full max-w-[1380px] items-center p-3 sm:p-6 lg:p-10">
         <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:min-h-[min(42rem,calc(100dvh-6rem))] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
