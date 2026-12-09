@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             ExecutionDemoSeeder::class,
             MonitoringDemoSeeder::class,
             ClosingDemoSeeder::class,
+            DemoCmiCompletoSeeder::class,
         ]);
     }
 }

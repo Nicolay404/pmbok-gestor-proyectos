@@ -22,6 +22,10 @@ class PortfolioScorecardFilterRequest extends FormRequest
         return [
             'salud' => ['nullable', 'string', Rule::in(HealthStatus::values())],
             'fase' => ['nullable', 'string', Rule::in(Phase::values())],
+            'gerente' => ['nullable', 'string', 'max:64'],
+            'corte' => ['nullable', 'date', 'before_or_equal:today'],
+            'orden' => ['nullable', 'string', Rule::in(['best_first', 'critical_first'])],
+            'vista' => ['nullable', 'string', 'max:64'],
         ];
     }
 
@@ -33,6 +37,8 @@ class PortfolioScorecardFilterRequest extends FormRequest
         return [
             'salud.in' => 'El filtro de salud seleccionado no es válido.',
             'fase.in' => 'El filtro de fase seleccionado no es válido.',
+            'corte.before_or_equal' => 'La fecha de corte no puede ser futura.',
+            'orden.in' => 'El criterio de ordenación del ranking no es válido.',
         ];
     }
 }

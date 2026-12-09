@@ -1,0 +1,152 @@
+@props(['widget', 'bsc', 'canRecordMeasurements' => false])
+
+@php
+    $evmMetrics = array_filter([
+        'cpi' => $bsc->allMetrics['cpi'] ?? null,
+        'spi' => $bsc->allMetrics['spi'] ?? null,
+    ]);
+
+    $allDates = [];
+    foreach ($bsc->allMetrics as $metric) {
+        foreach ($metric->trend as $point) {
+            $allDates[$point['date']] = true;
+        }
+    }
+    $dates = array_keys($allDates);
+    sort($dates);
+
+    $seriesFor = static function (\App\Data\KpiMetric $metric, array $dates): array {
+        $map = [];
+        foreach ($metric->trend as $point) {
+            $map[$point['date']] = $point['value'];
+        }
+
+        return array_map(static fn (string $date): ?float => $map[$date] ?? null, $dates);
+    };
+
+    $chartPayload = [
+        'type' => 'line',
+        'showLegend' => true,
+        'beginAtZero' => false,
+        'precision' => 2,
+        'data' => [
+            'labels' => $dates,
+            'datasets' => array_values(array_map(
+                static fn (\App\Data\KpiMetric $metric, string $color): array => [
+                    'label' => $metric->name,
+                    'data' => $seriesFor($metric, $dates),
+                    'borderColor' => $color,
+                    'backgroundColor' => $color,
+                    'tension' => 0.25,
+                    'spanGaps' => true,
+                ],
+                array_values($evmMetrics),
+                ['#6D28D9', '#0F766E'],
+            )),
+        ],
+    ];
+    $chartId = 'cmi-trend-chart-'.$bsc->base->project->getProjectId();
+@endphp
+
+<section aria-labelledby="widget-{{ $widget->id }}"
+         class="{{ $widget->gridSpanClasses() }} rounded-tarjeta border border-borde bg-superficie p-5">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-borde/80 pb-4">
+        <div>
+            <h2 id="widget-{{ $widget->id }}" class="text-base font-bold text-texto">
+                {{ $widget->title }}
+            </h2>
+            <p class="mt-1 text-xs text-texto-secundario">
+                Evolución cronológica construida exclusivamente con cortes reales (EVM y CMI) hasta {{ $bsc->cutOffDate }}.
+            </p>
+        </div>
+
+        @if ($canRecordMeasurements)
+            <form method="POST"
+                  action="{{ route('projects.scorecard.snapshots.store', $bsc->base->project) }}"
+                  class="flex flex-wrap items-end gap-2">
+                @csrf
+                <div>
+                    <label for="snapshot-cutoff" class="block text-xs font-medium text-texto-secundario">Fecha de corte</label>
+                    <input id="snapshot-cutoff"
+                           name="cut_off_date"
+                           type="date"
+                           max="{{ now()->toDateString() }}"
+                           value="{{ old('cut_off_date', $bsc->cutOffDate) }}"
+                           required
+                           class="mt-1 min-h-11 rounded-xl border border-borde bg-fondo px-3 py-1.5 text-sm text-texto">
+                </div>
+                <div>
+                    <label for="snapshot-note" class="block text-xs font-medium text-texto-secundario">Nota del corte (opcional)</label>
+                    <input id="snapshot-note"
+                           name="note"
+                           type="text"
+                           maxlength="300"
+                           placeholder="Ej. Cierre sprint 2"
+                           value="{{ old('note') }}"
+                           class="mt-1 min-h-11 rounded-xl border border-borde bg-fondo px-3 py-1.5 text-sm text-texto">
+                </div>
+                <button type="submit"
+                        class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primario px-4 py-2 text-sm font-semibold text-white transition hover:bg-primario-hover">
+                    <x-icon name="plus" size="size-4" />
+                    <span>Registrar corte CMI</span>
+                </button>
+            </form>
+        @endif
+    </div>
+
+    @if ($dates === [])
+        <p class="mt-4 rounded-xl bg-fondo p-4 text-sm text-texto-secundario">
+            Todavía no existen cortes históricos en el rango seleccionado. Registra un corte de valor ganado o un corte de CMI para construir la tendencia en el tiempo.
+        </p>
+    @else
+        <div class="mt-4 h-64 w-full">
+            <canvas data-cmi-chart="{{ $chartId }}"
+                    aria-label="Tendencia histórica de CPI y SPI para {{ $bsc->base->project->name }}"></canvas>
+            <script type="application/json" id="{{ $chartId }}">@json($chartPayload)</script>
+        </div>
+
+        <details class="mt-4 rounded-xl border border-borde/80 bg-fondo/50 p-4" open>
+            <summary class="cursor-pointer text-sm font-semibold text-texto">
+                Tabla de datos históricos ({{ count($dates) }} fecha(s) registradas)
+            </summary>
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full min-w-[720px] text-left text-xs">
+                    <thead class="border-b border-borde text-texto-secundario">
+                        <tr>
+                            <th scope="col" class="pb-2 pr-3 font-semibold">Indicador</th>
+                            @foreach ($dates as $date)
+                                <th scope="col" class="pb-2 px-2 font-mono font-semibold">{{ $date }}</th>
+                            @endforeach
+                            <th scope="col" class="pb-2 pl-2 font-semibold">Tendencia</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-borde/60">
+                        @foreach ($bsc->allMetrics as $metric)
+                            @php
+                                $valuesByDate = [];
+                                foreach ($metric->trend as $point) {
+                                    $valuesByDate[$point['date']] = $point['value'];
+                                }
+                                $dirText = match ($metric->trendDirection()) {
+                                    'improving' => 'Mejora',
+                                    'worsening' => 'Empeora',
+                                    'stable' => 'Estable',
+                                    default => 'Sin serie suficiente',
+                                };
+                            @endphp
+                            <tr>
+                                <th scope="row" class="py-2 pr-3 font-medium text-texto">{{ $metric->name }}</th>
+                                @foreach ($dates as $date)
+                                    <td class="py-2 px-2 font-mono text-texto">
+                                        {{ array_key_exists($date, $valuesByDate) ? \App\Data\KpiMetric::formatNumber($valuesByDate[$date], $metric->unit) : '-' }}
+                                    </td>
+                                @endforeach
+                                <td class="py-2 pl-2 text-texto-secundario">{{ $dirText }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    @endif
+</section>
