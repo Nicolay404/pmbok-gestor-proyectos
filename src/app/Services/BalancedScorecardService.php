@@ -292,23 +292,7 @@ class BalancedScorecardService
      */
     private function computeClientMetrics(Project $project, Carbon $cutOff, Collection $satisfactions): array
     {
-        $deliveries = $this->deliveryService->items($project);
-        $totalDeliveries = count($deliveries);
-        $acceptedDeliveries = 0;
-        $clientRejections = 0;
-
-        foreach ($deliveries as $delivery) {
-            if ($delivery['status'] === DeliveryStatus::Accepted) {
-                $acceptedDeliveries++;
-            }
-
-            foreach ($delivery['history'] as $event) {
-                if (($event['kind'] ?? null) === 'rejected') {
-                    $clientRejections++;
-                }
-            }
-        }
-
+        [$totalDeliveries, $acceptedDeliveries, $clientRejections] = $this->summarizeDeliveries($project);
         $acceptedPercent = $totalDeliveries > 0
             ? round(($acceptedDeliveries / $totalDeliveries) * 100, 2)
             : null;
@@ -318,24 +302,7 @@ class BalancedScorecardService
             ? round((float) $satisfactions->avg('score'), 2)
             : null;
 
-        $incidents = $this->incidentService->forProject($project);
-        $openIncidents = 0;
-        $resolvedIncidents = 0;
-
-        foreach ($incidents as $incident) {
-            if ($incident->reported_on->greaterThan($cutOff)) {
-                continue;
-            }
-
-            $resolvedByCutOff = $incident->status === IncidentStatus::Resolved
-                && ($incident->resolved_on === null || $incident->resolved_on->lessThanOrEqualTo($cutOff));
-
-            if ($resolvedByCutOff) {
-                $resolvedIncidents++;
-            } else {
-                $openIncidents++;
-            }
-        }
+        [$openIncidents, $resolvedIncidents] = $this->summarizeIncidents($project, $cutOff);
 
         return [
             'accepted_deliverables' => [
@@ -366,6 +333,55 @@ class BalancedScorecardService
                 'missing_reason' => null,
             ],
         ];
+    }
+
+    /**
+     * @return array{0: int, 1: int, 2: int}
+     */
+    private function summarizeDeliveries(Project $project): array
+    {
+        $deliveries = $this->deliveryService->items($project);
+        $accepted = 0;
+        $rejections = 0;
+
+        foreach ($deliveries as $delivery) {
+            if ($delivery['status'] === DeliveryStatus::Accepted) {
+                $accepted++;
+            }
+
+            $rejections += count(array_filter(
+                $delivery['history'],
+                static fn (array $event): bool => ($event['kind'] ?? null) === 'rejected',
+            ));
+        }
+
+        return [count($deliveries), $accepted, $rejections];
+    }
+
+    /**
+     * @return array{0: int, 1: int}
+     */
+    private function summarizeIncidents(Project $project, Carbon $cutOff): array
+    {
+        $open = 0;
+        $resolved = 0;
+
+        foreach ($this->incidentService->forProject($project) as $incident) {
+            if ($incident->reported_on->greaterThan($cutOff)) {
+                continue;
+            }
+
+            $resolvedByCutOff = $incident->status === IncidentStatus::Resolved
+                && ($incident->resolved_on === null || $incident->resolved_on->lessThanOrEqualTo($cutOff));
+
+            if ($resolvedByCutOff) {
+                $resolved++;
+            } else {
+                $open++;
+            }
+        }
+
+        return [$open, $resolved];
     }
 
     /**
@@ -596,26 +612,7 @@ class BalancedScorecardService
         ?Carbon $dateFrom,
         Carbon $dateTo,
     ): array {
-        /** @var array<string, float> $byDate */
-        $byDate = [];
-
-        if (in_array($code, ['cpi', 'budget_deviation', 'eac_vs_bac', 'spi'], true)) {
-            foreach ($evmSnapshots->reverse() as $snapshot) {
-                $date = $snapshot->cut_off_date->toDateString();
-                $val = $this->extractEvmSnapshotMetric($code, $snapshot);
-                if ($val !== null) {
-                    $byDate[$date] = $val;
-                }
-            }
-        }
-
-        foreach ($kpiSnapshots->reverse() as $snapshot) {
-            $date = $snapshot->cut_off_date->toDateString();
-            $raw = $snapshot->metrics[$code] ?? null;
-            if (is_numeric($raw)) {
-                $byDate[$date] = (float) $raw;
-            }
-        }
+        $byDate = $this->collectHistoricalPoints($code, $evmSnapshots, $kpiSnapshots);
 
         if ($currentValue !== null) {
             $byDate[$currentDate] = $currentValue;
@@ -623,16 +620,48 @@ class BalancedScorecardService
 
         ksort($byDate);
 
-        $fromStr = $dateFrom?->toDateString();
-        $toStr = $dateTo->toDateString();
+        return $this->filterTrendRange($byDate, $dateFrom?->toDateString(), $dateTo->toDateString());
+    }
+
+    /**
+     * @param  Collection<int, EvmSnapshot>  $evmSnapshots
+     * @param  Collection<int, KpiSnapshot>  $kpiSnapshots
+     * @return array<string, float>
+     */
+    private function collectHistoricalPoints(string $code, Collection $evmSnapshots, Collection $kpiSnapshots): array
+    {
+        /** @var array<string, float> $byDate */
+        $byDate = [];
+
+        if (in_array($code, ['cpi', 'budget_deviation', 'eac_vs_bac', 'spi'], true)) {
+            foreach ($evmSnapshots->reverse() as $snapshot) {
+                $val = $this->extractEvmSnapshotMetric($code, $snapshot);
+                if ($val !== null) {
+                    $byDate[$snapshot->cut_off_date->toDateString()] = $val;
+                }
+            }
+        }
+
+        foreach ($kpiSnapshots->reverse() as $snapshot) {
+            $raw = $snapshot->metrics[$code] ?? null;
+            if (is_numeric($raw)) {
+                $byDate[$snapshot->cut_off_date->toDateString()] = (float) $raw;
+            }
+        }
+
+        return $byDate;
+    }
+
+    /**
+     * @param  array<string, float>  $byDate
+     * @return list<array{date: string, value: float}>
+     */
+    private function filterTrendRange(array $byDate, ?string $fromStr, string $toStr): array
+    {
         $series = [];
 
         foreach ($byDate as $date => $value) {
-            if ($fromStr !== null && $date < $fromStr) {
-                continue;
-            }
-
-            if ($date > $toStr) {
+            if (($fromStr !== null && $date < $fromStr) || $date > $toStr) {
                 continue;
             }
 
@@ -668,7 +697,12 @@ class BalancedScorecardService
 
     private function formatSignedCents(int $cents): string
     {
-        $prefix = $cents < 0 ? '-' : ($cents > 0 ? '+' : '');
+        $prefix = '';
+        if ($cents < 0) {
+            $prefix = '-';
+        } elseif ($cents > 0) {
+            $prefix = '+';
+        }
 
         return $prefix.CharterData::formatBudget(abs($cents));
     }

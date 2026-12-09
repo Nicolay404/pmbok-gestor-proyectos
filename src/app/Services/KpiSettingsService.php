@@ -38,10 +38,8 @@ class KpiSettingsService
      */
     public function definitions(): array
     {
-        /** @var array<string, array{perspective: string, name: string, description: string, formula: string, source: string, unit: string, direction: string, target: float, green_threshold: float, amber_threshold: float}> $kpis */
-        $kpis = config('cmi.kpis', []);
-
-        return $kpis;
+        /** @var array<string, array{perspective: string, name: string, description: string, formula: string, source: string, unit: string, direction: string, target: float, green_threshold: float, amber_threshold: float}> */
+        return config('cmi.kpis', []);
     }
 
     /**
@@ -118,21 +116,15 @@ class KpiSettingsService
         }
 
         $resolved = $setting ?? $this->forCode($code);
-        $direction = KpiDirection::from($resolved->direction);
+        $higher = KpiDirection::from($resolved->direction) === KpiDirection::HigherIsBetter;
+        $isGreen = $higher ? $value >= $resolved->green_threshold : $value <= $resolved->green_threshold;
+        $isAmber = $higher ? $value >= $resolved->amber_threshold : $value <= $resolved->amber_threshold;
 
-        if ($direction === KpiDirection::HigherIsBetter) {
-            if ($value >= $resolved->green_threshold) {
-                return HealthStatus::Green;
-            }
-
-            return $value >= $resolved->amber_threshold ? HealthStatus::Amber : HealthStatus::Red;
-        }
-
-        if ($value <= $resolved->green_threshold) {
+        if ($isGreen) {
             return HealthStatus::Green;
         }
 
-        return $value <= $resolved->amber_threshold ? HealthStatus::Amber : HealthStatus::Red;
+        return $isAmber ? HealthStatus::Amber : HealthStatus::Red;
     }
 
     /**
@@ -201,7 +193,7 @@ class KpiSettingsService
     }
 
     /**
-     * Restaura un indicador específico o todo el catálogo a los valores predeterminados.
+     * Restaura un indicador específico o el catálogo completo a los valores predeterminados.
      */
     public function resetDefaults(?string $code, User $actor): void
     {

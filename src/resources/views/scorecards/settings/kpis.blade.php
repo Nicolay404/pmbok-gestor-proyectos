@@ -21,9 +21,9 @@
 
 @section('contenido')
     @if (session('status'))
-        <div role="status" class="mb-6 rounded-tarjeta border border-salud-verde/30 bg-salud-verde-fondo px-5 py-3 text-sm font-medium text-salud-verde">
+        <output class="mb-6 block rounded-tarjeta border border-salud-verde/30 bg-salud-verde-fondo px-5 py-3 text-sm font-medium text-salud-verde">
             {{ session('status') }}
-        </div>
+        </output>
     @endif
 
     @if ($errors->any())

@@ -28,12 +28,22 @@
     </p>
 
     <table class="meta">
-        <tr>
-            <td><strong>Proyectos incluidos:</strong> {{ count($portfolioBsc->ranking) }}</td>
-            <td><strong>Presupuesto planificado:</strong> {{ \App\Data\CharterData::formatBudget($portfolioBsc->budgetSummary['planned_total_cents']) }}</td>
-            <td><strong>Presupuesto ejecutado:</strong> {{ \App\Data\CharterData::formatBudget($portfolioBsc->budgetSummary['executed_total_cents']) }}</td>
-            <td><strong>Ejecución:</strong> {{ $portfolioBsc->budgetSummary['execution_percent'] !== null ? number_format($portfolioBsc->budgetSummary['execution_percent'], 1, '.', '').' %' : 'Sin datos' }}</td>
-        </tr>
+        <thead>
+            <tr>
+                <th scope="col">Proyectos incluidos</th>
+                <th scope="col">Presupuesto planificado</th>
+                <th scope="col">Presupuesto ejecutado</th>
+                <th scope="col">Ejecución</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ count($portfolioBsc->ranking) }}</td>
+                <td>{{ \App\Data\CharterData::formatBudget($portfolioBsc->budgetSummary['planned_total_cents']) }}</td>
+                <td>{{ \App\Data\CharterData::formatBudget($portfolioBsc->budgetSummary['executed_total_cents']) }}</td>
+                <td>{{ $portfolioBsc->budgetSummary['execution_percent'] !== null ? number_format($portfolioBsc->budgetSummary['execution_percent'], 1, '.', '').' %' : 'Sin datos' }}</td>
+            </tr>
+        </tbody>
     </table>
 
     @if (in_array('portfolio_bsc_overview', $visibleWidgetIds, true))

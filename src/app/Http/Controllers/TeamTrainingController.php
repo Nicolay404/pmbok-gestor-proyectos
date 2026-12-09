@@ -31,24 +31,21 @@ class TeamTrainingController extends Controller
             ->where('project_id', $project->getProjectId())
             ->find($validated['team_member_id']);
 
+        $error = null;
         if ($member === null) {
-            return redirect()
-                ->route('projects.scorecard', $project)
-                ->withErrors(['team_member_id' => 'Selecciona un miembro registrado en el equipo de este proyecto.'])
-                ->withInput();
+            $error = ['team_member_id' => 'Selecciona un miembro registrado en el equipo de este proyecto.'];
+        } else {
+            try {
+                $this->service->record($project, $member, $validated, $actor);
+            } catch (MemberNotAssignable) {
+                $error = ['team_member_id' => 'El miembro seleccionado no pertenece a este proyecto.'];
+            } catch (ProjectNotActive) {
+                $error = ['cmi' => 'El proyecto no está activo; el CMI es de solo lectura.'];
+            }
         }
 
-        try {
-            $this->service->record($project, $member, $validated, $actor);
-        } catch (MemberNotAssignable) {
-            return redirect()
-                ->route('projects.scorecard', $project)
-                ->withErrors(['team_member_id' => 'El miembro seleccionado no pertenece a este proyecto.'])
-                ->withInput();
-        } catch (ProjectNotActive) {
-            return redirect()
-                ->route('projects.scorecard', $project)
-                ->withErrors(['cmi' => 'El proyecto no está activo; el CMI es de solo lectura.']);
+        if ($error !== null) {
+            return redirect()->route('projects.scorecard', $project)->withErrors($error)->withInput();
         }
 
         return redirect()

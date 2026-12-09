@@ -31,24 +31,21 @@ class SponsorSatisfactionController extends Controller
             ->where('project_id', $project->getProjectId())
             ->find($validated['stakeholder_id']);
 
+        $error = null;
         if ($stakeholder === null) {
-            return redirect()
-                ->route('projects.scorecard', $project)
-                ->withErrors(['stakeholder_id' => 'Selecciona un interesado activo registrado en este proyecto.'])
-                ->withInput();
+            $error = ['stakeholder_id' => 'Selecciona un interesado activo registrado en este proyecto.'];
+        } else {
+            try {
+                $this->service->record($project, $stakeholder, $validated, $actor);
+            } catch (StakeholderInactive) {
+                $error = ['stakeholder_id' => 'El interesado seleccionado está inactivo.'];
+            } catch (ProjectNotActive) {
+                $error = ['cmi' => 'El proyecto no está activo; el CMI es de solo lectura.'];
+            }
         }
 
-        try {
-            $this->service->record($project, $stakeholder, $validated, $actor);
-        } catch (StakeholderInactive) {
-            return redirect()
-                ->route('projects.scorecard', $project)
-                ->withErrors(['stakeholder_id' => 'El interesado seleccionado está inactivo.'])
-                ->withInput();
-        } catch (ProjectNotActive) {
-            return redirect()
-                ->route('projects.scorecard', $project)
-                ->withErrors(['cmi' => 'El proyecto no está activo; el CMI es de solo lectura.']);
+        if ($error !== null) {
+            return redirect()->route('projects.scorecard', $project)->withErrors($error)->withInput();
         }
 
         return redirect()

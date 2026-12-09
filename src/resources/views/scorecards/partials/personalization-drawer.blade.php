@@ -13,7 +13,7 @@
         <span class="text-xs font-normal text-texto-secundario">WCAG 2.2 accesible por teclado</span>
     </summary>
 
-    <div id="{{ $announcerId }}" role="status" aria-live="polite" class="sr-only"></div>
+    <output id="{{ $announcerId }}" aria-live="polite" class="sr-only"></output>
 
     <div class="mt-4 space-y-4 border-t border-borde/80 pt-4">
         <form method="POST" action="{{ route('scorecards.preferences.update', $scope) }}" class="space-y-3">

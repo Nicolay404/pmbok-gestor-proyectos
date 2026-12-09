@@ -32,12 +32,22 @@
     </p>
 
     <table class="meta">
-        <tr>
-            <td><strong>Gerente:</strong> {{ $bsc->base->manager?->name ?? 'Sin gerente asignado' }}</td>
-            <td><strong>Fase actual:</strong> {{ $bsc->base->currentPhase->label() }} ({{ $bsc->base->daysInCurrentPhase }} días)</td>
-            <td><strong>Salud general:</strong> {{ $bsc->base->health->label() }}</td>
-            <td><strong>Índice compuesto CMI:</strong> {{ number_format($bsc->healthScore, 1, '.', '') }} / 100</td>
-        </tr>
+        <thead>
+            <tr>
+                <th scope="col">Gerente</th>
+                <th scope="col">Fase actual</th>
+                <th scope="col">Salud general</th>
+                <th scope="col">Índice compuesto CMI</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ $bsc->base->manager?->name ?? 'Sin gerente asignado' }}</td>
+                <td>{{ $bsc->base->currentPhase->label() }} ({{ $bsc->base->daysInCurrentPhase }} días)</td>
+                <td>{{ $bsc->base->health->label() }}</td>
+                <td>{{ number_format($bsc->healthScore, 1, '.', '') }} / 100</td>
+            </tr>
+        </tbody>
     </table>
 
     @foreach ($visiblePerspectives as $perspective)

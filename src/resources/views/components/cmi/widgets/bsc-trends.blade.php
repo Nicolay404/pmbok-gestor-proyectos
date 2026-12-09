@@ -101,7 +101,6 @@
     @else
         <div class="mt-4 h-64 w-full">
             <canvas data-cmi-chart="{{ $chartId }}"
-                    role="img"
                     aria-label="Tendencia histórica de CPI y SPI para {{ $bsc->base->project->name }}"></canvas>
             <script type="application/json" id="{{ $chartId }}">@json($chartPayload)</script>
         </div>

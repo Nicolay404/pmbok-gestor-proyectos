@@ -126,75 +126,14 @@ class PortfolioBscService
             return [];
         }
 
-        /** @var array<string, array{version: int, cents: int}> $baselines */
-        $baselines = [];
-        $costBaselines = PlanBaseline::query()
-            ->whereIn('project_id', $projectIds)
-            ->where('kind', BaselineKind::Cost->value)
-            ->get();
-
-        foreach ($costBaselines as $baseline) {
-            $pid = (string) $baseline->project_id;
-            $version = (int) $baseline->version;
-            if (! isset($baselines[$pid]) || $version > $baselines[$pid]['version']) {
-                $total = (int) ($baseline->snapshot['total_cents'] ?? 0);
-                if ($total === 0) {
-                    foreach ((array) ($baseline->snapshot['lines'] ?? []) as $line) {
-                        $total += (int) ($line['amount_cents'] ?? 0);
-                    }
-                }
-                $baselines[$pid] = ['version' => $version, 'cents' => $total];
-            }
-        }
-
-        /** @var array<string, int> $planTotals */
-        $planTotals = [];
-        foreach (ProjectPlan::query()->whereIn('project_id', $projectIds)->get() as $plan) {
-            $sum = 0;
-            foreach ((array) ($plan->budget_lines ?? []) as $line) {
-                $sum += (int) ($line['amount_cents'] ?? 0);
-            }
-            if ($sum > 0) {
-                $planTotals[(string) $plan->project_id] = $sum;
-            }
-        }
-
-        /** @var array<string, int> $charterTotals */
-        $charterTotals = [];
-        foreach (ProjectCharter::query()->whereIn('project_id', $projectIds)->get() as $charter) {
-            if ($charter->preliminary_budget_cents !== null && $charter->preliminary_budget_cents > 0) {
-                $charterTotals[(string) $charter->project_id] = (int) $charter->preliminary_budget_cents;
-            }
-        }
-
-        /** @var array<string, int> $executedTotals */
-        $executedTotals = [];
-        $logs = WorkLog::query()
-            ->whereIn('project_id', $projectIds)
-            ->where('worked_on', '<=', $cutOff->copy()->endOfDay())
-            ->get();
-
-        foreach ($logs as $log) {
-            $pid = (string) $log->project_id;
-            $executedTotals[$pid] = ($executedTotals[$pid] ?? 0) + (int) $log->amount_cents;
-        }
+        $baselines = $this->loadLatestCostBaselines($projectIds);
+        $planTotals = $this->loadPlanBudgetTotals($projectIds);
+        $charterTotals = $this->loadCharterBudgetTotals($projectIds);
+        $executedTotals = $this->loadExecutedTotals($projectIds, $cutOff);
 
         $result = [];
         foreach ($projectIds as $pid) {
-            if (isset($baselines[$pid])) {
-                $planned = $baselines[$pid]['cents'];
-                $source = 'baseline';
-            } elseif (isset($planTotals[$pid])) {
-                $planned = $planTotals[$pid];
-                $source = 'plan';
-            } elseif (isset($charterTotals[$pid])) {
-                $planned = $charterTotals[$pid];
-                $source = 'charter';
-            } else {
-                $planned = 0;
-                $source = 'none';
-            }
-
+            [$planned, $source] = $this->resolvePlannedBudget($pid, $baselines, $planTotals, $charterTotals);
             $result[$pid] = [
                 'planned' => $planned,
                 'executed' => $executedTotals[$pid] ?? 0,
@@ -203,6 +142,124 @@ class PortfolioBscService
         }
 
         return $result;
+    }
+
+    /**
+     * @param  list<string>  $projectIds
+     * @return array<string, int>
+     */
+    private function loadLatestCostBaselines(array $projectIds): array
+    {
+        /** @var array<string, array{version: int, cents: int}> $latest */
+        $latest = [];
+        $rows = PlanBaseline::query()
+            ->whereIn('project_id', $projectIds)
+            ->where('kind', BaselineKind::Cost->value)
+            ->get();
+
+        foreach ($rows as $baseline) {
+            $pid = (string) $baseline->project_id;
+            $version = (int) $baseline->version;
+            if (! isset($latest[$pid]) || $version > $latest[$pid]['version']) {
+                $latest[$pid] = ['version' => $version, 'cents' => $this->baselineTotalCents($baseline)];
+            }
+        }
+
+        return array_map(static fn (array $entry): int => $entry['cents'], $latest);
+    }
+
+    private function baselineTotalCents(PlanBaseline $baseline): int
+    {
+        $total = (int) ($baseline->snapshot['total_cents'] ?? 0);
+        if ($total > 0) {
+            return $total;
+        }
+
+        $sum = 0;
+        foreach ((array) ($baseline->snapshot['lines'] ?? []) as $line) {
+            $sum += (int) ($line['amount_cents'] ?? 0);
+        }
+
+        return $sum;
+    }
+
+    /**
+     * @param  list<string>  $projectIds
+     * @return array<string, int>
+     */
+    private function loadPlanBudgetTotals(array $projectIds): array
+    {
+        $totals = [];
+        foreach (ProjectPlan::query()->whereIn('project_id', $projectIds)->get() as $plan) {
+            $sum = array_sum(array_map(
+                static fn (array $line): int => (int) ($line['amount_cents'] ?? 0),
+                (array) ($plan->budget_lines ?? []),
+            ));
+            if ($sum > 0) {
+                $totals[(string) $plan->project_id] = $sum;
+            }
+        }
+
+        return $totals;
+    }
+
+    /**
+     * @param  list<string>  $projectIds
+     * @return array<string, int>
+     */
+    private function loadCharterBudgetTotals(array $projectIds): array
+    {
+        $totals = [];
+        foreach (ProjectCharter::query()->whereIn('project_id', $projectIds)->get() as $charter) {
+            if ($charter->preliminary_budget_cents !== null && $charter->preliminary_budget_cents > 0) {
+                $totals[(string) $charter->project_id] = (int) $charter->preliminary_budget_cents;
+            }
+        }
+
+        return $totals;
+    }
+
+    /**
+     * @param  list<string>  $projectIds
+     * @return array<string, int>
+     */
+    private function loadExecutedTotals(array $projectIds, Carbon $cutOff): array
+    {
+        $totals = [];
+        $logs = WorkLog::query()
+            ->whereIn('project_id', $projectIds)
+            ->where('worked_on', '<=', $cutOff->copy()->endOfDay())
+            ->get();
+
+        foreach ($logs as $log) {
+            $pid = (string) $log->project_id;
+            $totals[$pid] = ($totals[$pid] ?? 0) + (int) $log->amount_cents;
+        }
+
+        return $totals;
+    }
+
+    /**
+     * @param  array<string, int>  $baselines
+     * @param  array<string, int>  $plans
+     * @param  array<string, int>  $charters
+     * @return array{0: int, 1: string}
+     */
+    private function resolvePlannedBudget(string $pid, array $baselines, array $plans, array $charters): array
+    {
+        if (isset($baselines[$pid])) {
+            return [$baselines[$pid], 'baseline'];
+        }
+
+        if (isset($plans[$pid])) {
+            return [$plans[$pid], 'plan'];
+        }
+
+        if (isset($charters[$pid])) {
+            return [$charters[$pid], 'charter'];
+        }
+
+        return [0, 'none'];
     }
 
     /**

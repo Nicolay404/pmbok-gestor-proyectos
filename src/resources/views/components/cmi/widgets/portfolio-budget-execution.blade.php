@@ -68,7 +68,6 @@
     @if ($portfolioBsc->ranking !== [])
         <div class="mt-5 h-64 w-full">
             <canvas data-cmi-chart="{{ $budgetChartId }}"
-                    role="img"
                     aria-label="Comparación entre presupuesto planificado y ejecutado por proyecto"></canvas>
             <script type="application/json" id="{{ $budgetChartId }}">@json($budgetChartPayload)</script>
         </div>

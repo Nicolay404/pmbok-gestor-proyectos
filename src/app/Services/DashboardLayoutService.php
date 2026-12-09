@@ -39,10 +39,7 @@ class DashboardLayoutService
     {
         $scope = $this->normalizeScope($scope);
         $catalogWidgets = $this->catalog->forScope($scope);
-        $catalogById = [];
-        foreach ($catalogWidgets as $widget) {
-            $catalogById[$widget->id] = $widget;
-        }
+        $catalogById = $this->catalogIndex($scope);
 
         $default = $this->defaultFor($scope, $user->role);
         $mandatoryIds = array_values(array_intersect($default->mandatory_widget_ids ?? [], array_keys($catalogById)));
@@ -50,18 +47,8 @@ class DashboardLayoutService
         $prefs = $this->preferencesForScope($user, $scope);
         /** @var list<array<string, mixed>> $savedViews */
         $savedViews = $prefs['saved_views'];
+        $selectedView = $this->findSavedView($savedViews, $savedViewId);
 
-        $selectedView = null;
-        if ($savedViewId !== null && $savedViewId !== '') {
-            foreach ($savedViews as $view) {
-                if ((string) ($view['id'] ?? '') === $savedViewId) {
-                    $selectedView = $view;
-                    break;
-                }
-            }
-        }
-
-        /** @var list<array{id: string, visible: bool, span: int, order: int}> $baseOrder */
         $baseOrder = $this->normalizeItems((array) ($default->layout ?? []), $catalogById);
         $userLayout = $selectedView !== null
             ? (array) ($selectedView['layout'] ?? [])
@@ -71,43 +58,83 @@ class DashboardLayoutService
             ? $this->mergeWithFallback($this->normalizeItems($userLayout, $catalogById), $baseOrder, $catalogWidgets)
             : $this->mergeWithFallback($baseOrder, [], $catalogWidgets);
 
-        $resolved = [];
-        $orderCounter = 1;
-        foreach ($effectiveItems as $item) {
-            $definition = $catalogById[$item['id']];
-            $isMandatory = in_array($item['id'], $mandatoryIds, true);
-            $resolved[] = new ResolvedWidget(
-                definition: $definition,
-                visible: $isMandatory ? true : (bool) $item['visible'],
-                span: $this->validSpan((int) $item['span'], $definition->span),
-                order: $orderCounter++,
-                mandatory: $isMandatory,
-            );
-        }
-
+        $resolved = $this->buildResolvedWidgets($effectiveItems, $catalogById, $mandatoryIds);
         $visibleDefinitions = array_values(array_map(
             static fn (ResolvedWidget $w): CmiWidgetDefinition => $w->asDefinition(),
             array_filter($resolved, static fn (ResolvedWidget $w): bool => $w->visible),
         ));
-
-        /** @var array<string, string> $activeFilters */
-        $activeFilters = [];
-        if ($selectedView !== null && is_array($selectedView['filters'] ?? null)) {
-            foreach ($selectedView['filters'] as $key => $val) {
-                if (is_string($key) && is_string($val) && $val !== '') {
-                    $activeFilters[$key] = $val;
-                }
-            }
-        }
 
         return [
             'widgets' => $resolved,
             'visible_definitions' => $visibleDefinitions,
             'saved_views' => $savedViews,
             'active_view_id' => $selectedView !== null ? (string) $selectedView['id'] : null,
-            'active_filters' => $activeFilters,
+            'active_filters' => $this->extractViewFilters($selectedView),
             'mandatory_ids' => $mandatoryIds,
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $savedViews
+     * @return array<string, mixed>|null
+     */
+    private function findSavedView(array $savedViews, ?string $savedViewId): ?array
+    {
+        if ($savedViewId === null || $savedViewId === '') {
+            return null;
+        }
+
+        foreach ($savedViews as $view) {
+            if ((string) ($view['id'] ?? '') === $savedViewId) {
+                return $view;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $selectedView
+     * @return array<string, string>
+     */
+    private function extractViewFilters(?array $selectedView): array
+    {
+        if ($selectedView === null || ! is_array($selectedView['filters'] ?? null)) {
+            return [];
+        }
+
+        $filters = [];
+        foreach ($selectedView['filters'] as $key => $val) {
+            if (is_string($key) && is_string($val) && $val !== '') {
+                $filters[$key] = $val;
+            }
+        }
+
+        return $filters;
+    }
+
+    /**
+     * @param  list<array{id: string, visible: bool, span: int, order: int}>  $items
+     * @param  array<string, CmiWidgetDefinition>  $catalogById
+     * @param  list<string>  $mandatoryIds
+     * @return list<ResolvedWidget>
+     */
+    private function buildResolvedWidgets(array $items, array $catalogById, array $mandatoryIds): array
+    {
+        $resolved = [];
+        foreach ($items as $index => $item) {
+            $definition = $catalogById[$item['id']];
+            $isMandatory = in_array($item['id'], $mandatoryIds, true);
+            $resolved[] = new ResolvedWidget(
+                definition: $definition,
+                visible: $isMandatory ? true : (bool) $item['visible'],
+                span: $this->validSpan((int) $item['span'], $definition->span),
+                order: $index + 1,
+                mandatory: $isMandatory,
+            );
+        }
+
+        return $resolved;
     }
 
     /**
