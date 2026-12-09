@@ -1,0 +1,12 @@
+# Se copia a provisioning/alerting solo si DISCORD_WEBHOOK_URL tiene valor (entrypoint.sh, FR-023a).
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: equipo-discord
+    receivers:
+      - uid: equipo-discord
+        type: discord
+        settings:
+          url: $DISCORD_WEBHOOK_URL
+          title: '{{ .CommonLabels.alertname }}: {{ .Status }}'
+        disableResolveMessage: false
