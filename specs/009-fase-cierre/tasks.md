@@ -100,7 +100,7 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 - [X] T037 [P] `database/seeders/ClosingDemoSeeder.php` idempotente: un proyecto en Cierre listo para cerrar, uno con condiciones incumplidas y uno Cerrado con lecciones; registrarlo en `DatabaseSeeder` y probarlo en `tests/Feature/Closing/ClosingDemoSeederTest.php`
 - [X] T038 [P] Documentar en `specs/003-portafolio-fases/contracts/motor-fases.md` la gestión de los entregables de Cierre, actualizar `AGENTS.md` §1 y `README.md`, `docs/lecciones-aprendidas.md` y `docs/equipo/responsables.md`
 - [ ] T039 Recorrido manual de `quickstart.md` en el navegador (escenarios 1 a 7). Pendiente a propósito: los escenarios están cubiertos por pruebas automáticas
-- [ ] T040 PR 2: `composer test`, `composer lint`, `composer analyse`, cobertura de Services y Policies >= 80 % y `python scripts/spec.py pre-pr`
+- [X] T040 PR 2: `composer test`, `composer lint`, `composer analyse`, cobertura de Services y Policies >= 80 % y `python scripts/spec.py pre-pr`
 
 ---
 
