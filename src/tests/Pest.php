@@ -423,3 +423,41 @@ function frozenBaselinesFor(Project $project, array $scopeItems, array $activiti
 
     return $plan;
 }
+
+/**
+ * Proyecto en Cierre con los 3 entregables obligatorios de la plantilla (spec 009).
+ *
+ * @param  array<string, string>  $statuses
+ */
+function closingProject(User $manager, array $statuses = [], ProjectStatus $status = ProjectStatus::Active, Phase $phase = Phase::Closing): Project
+{
+    $names = [
+        'formal_acceptance' => 'Aceptación formal de los entregables',
+        'final_report' => 'Informe final',
+        'lessons_learned' => 'Lecciones aprendidas',
+    ];
+
+    $deliverables = [];
+    $order = 0;
+    foreach ($names as $key => $name) {
+        $deliverables[] = ProjectFactory::deliverable(Phase::Closing, true, $statuses[$key] ?? 'pending', [
+            'key' => $key,
+            'name' => $name,
+            'order' => ++$order,
+        ]);
+    }
+
+    return Project::factory()->managedBy($manager)->inPhase($phase)->withStatus($status)->withDeliverables($deliverables)->create();
+}
+
+/**
+ * Estado de cada entregable de Cierre por su clave.
+ *
+ * @return array<string, string>
+ */
+function closingStatuses(Project $project): array
+{
+    return collect($project->fresh()->deliverablesFor(Phase::Closing))->mapWithKeys(
+        fn (array $item): array => [$item['key'] => $item['status']],
+    )->all();
+}

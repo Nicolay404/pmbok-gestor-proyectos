@@ -34,7 +34,7 @@ function demoProject(string $name): Project
 it('deja con las líneas base congeladas a cada proyecto que pasó de Planificación (FR-028, SC-006)', function (): void {
     $passed = Project::all()->filter(fn (Project $project): bool => Phase::Planning->isBefore($project->current_phase));
 
-    expect($passed)->toHaveCount(3);
+    expect($passed)->toHaveCount(4);
 
     foreach ($passed as $project) {
         $plan = ProjectPlan::query()->where('project_id', (string) $project->getKey())->firstOrFail();
@@ -131,10 +131,10 @@ it('PlanningDemoSeeder completa proyectos ya sembrados sin duplicar nada (R13)',
     (new PlanningDemoSeeder)->run();
     (new PlanningDemoSeeder)->run();
 
-    expect(ProjectPlan::query()->count())->toBe(4)
-        ->and(ProjectPlan::query()->where('status', 'frozen')->count())->toBe(3)
+    expect(ProjectPlan::query()->count())->toBe(5)
+        ->and(ProjectPlan::query()->where('status', 'frozen')->count())->toBe(4)
         ->and(ProjectPlan::query()->where('status', 'open')->count())->toBe(1)
-        ->and(PlanBaseline::query()->count())->toBe(9);
+        ->and(PlanBaseline::query()->count())->toBe(12);
 
     $closed = demoProject('Repositorio de tesis digitales');
     $plan = ProjectPlan::query()->where('project_id', (string) $closed->getKey())->firstOrFail();

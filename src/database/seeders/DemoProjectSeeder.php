@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * Datos de demostración (FR-021, SC-006): 5 proyectos, uno por fase, repartidos entre los gerentes
+ * Datos de demostración (FR-021, SC-006): 6 proyectos, uno por fase y uno más en Cierre listo para el informe final, repartidos entre los gerentes
  * de la spec 002, con un historial construido con el propio motor para que sea coherente.
  * Idempotente: no vuelve a crear un proyecto con el mismo nombre.
  */
@@ -36,6 +36,7 @@ class DemoProjectSeeder extends Seeder
         ['name' => 'Sistema de tutorías académicas', 'description' => 'Agenda y seguimiento de tutorías entre docentes y estudiantes.', 'manager' => 'gerente3@pmbok.local', 'phase' => Phase::Execution, 'status' => ProjectStatus::Active],
         ['name' => 'Migración del ERP financiero', 'description' => 'Paso del ERP local a la nube con integración contable.', 'manager' => 'gerente1@pmbok.local', 'phase' => Phase::MonitoringControl, 'status' => ProjectStatus::Active],
         ['name' => 'Repositorio de tesis digitales', 'description' => 'Publicación y búsqueda de trabajos de titulación.', 'manager' => 'gerente2@pmbok.local', 'phase' => Phase::Closing, 'status' => ProjectStatus::Closed],
+        ['name' => 'Plataforma de becas universitarias', 'description' => 'Postulación y asignación de becas con seguimiento de requisitos.', 'manager' => 'gerente3@pmbok.local', 'phase' => Phase::Closing, 'status' => ProjectStatus::Active],
     ];
 
     /**
@@ -127,6 +128,12 @@ class DemoProjectSeeder extends Seeder
                 // Spec 008: valor ganado, seguimiento de riesgos y lecciones completan los entregables de seguimiento.
                 MonitoringDemoSeeder::seedForPhasePass($project, $manager);
                 app(MonitoringDeliverableSync::class)->sync($project, $manager);
+                $project = $project->fresh() ?? $project;
+            }
+
+            if ($phase === Phase::Closing && $passes) {
+                // Spec 009: el informe final, la consolidación de lecciones y la aceptación se completan desde sus artefactos.
+                ClosingDemoSeeder::closeFor($project, $manager);
                 $project = $project->fresh() ?? $project;
             }
 
