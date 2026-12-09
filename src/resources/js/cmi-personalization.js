@@ -62,8 +62,16 @@ function initCmiPersonalization() {
             const title = item.getAttribute('data-widget-title') || 'Bloque';
             announce(`${title} movido a la posición ${targetIndex + 1} de ${items.length}.`);
 
-            if (triggerButton instanceof HTMLElement) {
-                triggerButton.focus();
+            if (triggerButton instanceof HTMLButtonElement) {
+                if (triggerButton.disabled) {
+                    const fallbackSelector = direction < 0 ? '[data-move-down]' : '[data-move-up]';
+                    const fallback = item.querySelector(fallbackSelector);
+                    if (fallback instanceof HTMLButtonElement && !fallback.disabled) {
+                        fallback.focus();
+                    }
+                } else {
+                    triggerButton.focus();
+                }
             }
         };
 
@@ -96,8 +104,15 @@ function initCmiPersonalization() {
 
         list.addEventListener('dragend', () => {
             if (draggedItem) {
-                draggedItem.classList.remove('opacity-60');
+                const moved = draggedItem;
+                moved.classList.remove('opacity-60');
                 draggedItem = null;
+                const items = Array.from(list.querySelectorAll('[data-widget-item]'));
+                const index = items.indexOf(moved);
+                if (index >= 0) {
+                    const title = moved.getAttribute('data-widget-title') || 'Bloque';
+                    announce(`${title} movido a la posición ${index + 1} de ${items.length}.`);
+                }
             }
         });
 
@@ -122,4 +137,91 @@ function initCmiPersonalization() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', initCmiPersonalization);
+/**
+ * Confirmación accesible mediante `<dialog>` nativo para acciones de reinicio o eliminación en el CMI (Nielsen #5, WCAG 2.4.3).
+ */
+function initCmiConfirmDialogs() {
+    const forms = document.querySelectorAll('form[data-cmi-confirm]');
+    if (forms.length === 0 || typeof HTMLDialogElement === 'undefined') {
+        return;
+    }
+
+    const dialog = document.createElement('dialog');
+    dialog.id = 'cmi-confirm-dialog';
+    dialog.setAttribute('aria-labelledby', 'cmi-confirm-title');
+    dialog.setAttribute('aria-describedby', 'cmi-confirm-message');
+    dialog.className = 'm-auto w-full max-w-md rounded-tarjeta border border-borde bg-superficie p-6 text-texto shadow-lg backdrop:bg-texto/40';
+    dialog.innerHTML = `
+        <h2 id="cmi-confirm-title" class="text-base font-bold text-texto">Confirmar acción</h2>
+        <p id="cmi-confirm-message" class="mt-2 text-sm text-texto-secundario"></p>
+        <div class="mt-5 flex flex-wrap justify-end gap-2">
+            <button type="button" data-cmi-cancel class="inline-flex min-h-11 items-center rounded-full border border-borde bg-superficie px-4 text-sm font-semibold text-texto transition hover:bg-fondo">
+                Cancelar
+            </button>
+            <button type="button" data-cmi-accept class="inline-flex min-h-11 items-center rounded-full bg-salud-rojo px-4 text-sm font-semibold text-white transition hover:opacity-90">
+                Confirmar
+            </button>
+        </div>
+    `;
+    document.body.appendChild(dialog);
+
+    const messageEl = dialog.querySelector('#cmi-confirm-message');
+    const cancelBtn = dialog.querySelector('[data-cmi-cancel]');
+    const acceptBtn = dialog.querySelector('[data-cmi-accept]');
+
+    let pendingForm = null;
+    let triggerEl = null;
+
+    const closeDialog = () => {
+        if (dialog.open) {
+            dialog.close();
+        }
+        if (triggerEl instanceof HTMLElement) {
+            triggerEl.focus();
+        }
+        pendingForm = null;
+        triggerEl = null;
+    };
+
+    cancelBtn?.addEventListener('click', closeDialog);
+    dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeDialog();
+    });
+
+    acceptBtn?.addEventListener('click', () => {
+        const formToSubmit = pendingForm;
+        if (dialog.open) {
+            dialog.close();
+        }
+        pendingForm = null;
+        triggerEl = null;
+        if (formToSubmit instanceof HTMLFormElement) {
+            formToSubmit.dataset.cmiConfirmed = 'true';
+            formToSubmit.submit();
+        }
+    });
+
+    forms.forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (form.dataset.cmiConfirmed === 'true') {
+                return;
+            }
+            event.preventDefault();
+            pendingForm = form;
+            triggerEl = event.submitter instanceof HTMLElement ? event.submitter : document.activeElement;
+            if (messageEl) {
+                messageEl.textContent = form.getAttribute('data-cmi-confirm') || '¿Confirmas esta acción?';
+            }
+            dialog.showModal();
+            if (cancelBtn instanceof HTMLButtonElement) {
+                cancelBtn.focus();
+            }
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initCmiPersonalization();
+    initCmiConfirmDialogs();
+});

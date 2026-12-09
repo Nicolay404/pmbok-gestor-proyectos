@@ -96,7 +96,7 @@
                 <dd class="mt-0.5 font-mono text-base font-bold text-primario">
                     {{ number_format($bsc->healthScore, 1, '.', '') }} / 100
                     <span class="block font-sans text-xs font-normal text-texto-secundario">
-                        {{ $bsc->kpiCounts['green'] }}V · {{ $bsc->kpiCounts['amber'] }}A · {{ $bsc->kpiCounts['red'] }}R
+                        {{ $bsc->kpiCounts['green'] }} en curso · {{ $bsc->kpiCounts['amber'] }} en riesgo · {{ $bsc->kpiCounts['red'] }} críticos
                     </span>
                 </dd>
             </div>

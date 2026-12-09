@@ -16,13 +16,22 @@
     </style>
 </head>
 <body>
+    @php
+        $filterLabels = [
+            'salud' => 'Salud',
+            'fase' => 'Fase',
+            'gerente' => 'Gerente',
+            'corte' => 'Corte',
+            'orden' => 'Orden',
+        ];
+    @endphp
     <h1>Cuadro de Mando Integral del Portafolio</h1>
     <p class="small">
         Emitido el {{ $generatedAt }} · Fecha de corte: {{ $portfolioBsc->cutOffDate }}
         @if ($portfolioBsc->filters !== [])
             · Filtros activos:
             @foreach ($portfolioBsc->filters as $k => $v)
-                {{ $k }}={{ $v }}@if (! $loop->last), @endif
+                {{ $filterLabels[$k] ?? $k }}: {{ $v }}@if (! $loop->last), @endif
             @endforeach
         @endif
     </p>
@@ -52,8 +61,8 @@
         <table class="data">
             <thead>
                 <tr>
-                    <th>Perspectiva</th>
-                    <th>Indicadores consolidados</th>
+                    <th scope="col">Perspectiva</th>
+                    <th scope="col">Indicadores consolidados</th>
                 </tr>
             </thead>
             <tbody>
@@ -82,15 +91,15 @@
         <table class="data">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Proyecto</th>
-                    <th>Fase</th>
-                    <th>Gerente</th>
-                    <th>Puntaje</th>
-                    <th>Salud</th>
-                    <th>KPIs (V/A/R)</th>
-                    <th>CPI</th>
-                    <th>SPI</th>
+                    <th scope="col">#</th>
+                    <th scope="col">Proyecto</th>
+                    <th scope="col">Fase</th>
+                    <th scope="col">Gerente</th>
+                    <th scope="col">Puntaje</th>
+                    <th scope="col">Salud</th>
+                    <th scope="col">KPIs (Verde / Ámbar / Rojo)</th>
+                    <th scope="col">CPI</th>
+                    <th scope="col">SPI</th>
                 </tr>
             </thead>
             <tbody>
@@ -120,11 +129,11 @@
         <table class="data">
             <thead>
                 <tr>
-                    <th>Proyecto</th>
-                    <th>Origen presupuestario</th>
-                    <th>Planificado</th>
-                    <th>Ejecutado</th>
-                    <th>% Ejecución</th>
+                    <th scope="col">Proyecto</th>
+                    <th scope="col">Origen presupuestario</th>
+                    <th scope="col">Planificado</th>
+                    <th scope="col">Ejecutado</th>
+                    <th scope="col">% Ejecución</th>
                 </tr>
             </thead>
             <tbody>

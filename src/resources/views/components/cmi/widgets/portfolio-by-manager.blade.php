@@ -33,16 +33,23 @@
             Aún no hay proyectos asignados a gerentes.
         </p>
     @else
-        <div class="relative h-56 w-full">
-            <canvas
-                data-cmi-chart="{{ $chartId }}"
-                aria-label="Distribución de proyectos por gerente. {{ implode(', ', $summaryParts) }}"
-            >Distribución de proyectos por gerente: {{ implode(', ', $summaryParts) }}</canvas>
-            <script id="{{ $chartId }}" type="application/json">@json($chartConfig)</script>
-        </div>
+        <figure>
+            <div class="relative h-56 w-full">
+                <canvas
+                    data-cmi-chart="{{ $chartId }}"
+                    aria-label="Distribución de proyectos por gerente"
+                    aria-describedby="{{ $chartId }}-summary"
+                >Distribución de proyectos por gerente: {{ implode(', ', $summaryParts) }}</canvas>
+                <script id="{{ $chartId }}" type="application/json">@json($chartConfig)</script>
+            </div>
+            <figcaption id="{{ $chartId }}-summary" class="mt-2 text-xs text-texto-secundario">
+                Resumen por gerente: {{ implode(', ', $summaryParts) }}.
+            </figcaption>
+        </figure>
 
-        <section aria-label="Tabla de distribución por gerente" class="table-region mt-4">
+        <div role="region" tabindex="0" aria-label="Tabla de distribución por gerente" class="table-region mt-4">
             <table class="w-full border-collapse text-left text-xs">
+                <caption class="sr-only">Cantidad de proyectos asignados y alertas activas por gerente</caption>
                 <thead>
                     <tr class="border-b border-borde text-texto-secundario">
                         <th scope="col" class="py-2 pr-3 font-semibold">Gerente</th>
@@ -57,7 +64,7 @@
                             <th scope="row" class="py-2 pr-3 font-medium text-texto">
                                 {{ $row['name'] }}
                                 @if (! $row['active'])
-                                    <span class="ml-1 text-[11px] font-semibold text-salud-rojo">(desactivado)</span>
+                                    <span class="ml-1 text-xs font-semibold text-salud-rojo">(desactivado)</span>
                                 @endif
                             </th>
                             <td class="py-2 pr-3 text-right font-mono font-semibold text-texto">{{ $row['count'] }}</td>
@@ -68,6 +75,6 @@
                     @endforeach
                 </tbody>
             </table>
-        </section>
+        </div>
     @endif
 </x-cmi.widget-card>

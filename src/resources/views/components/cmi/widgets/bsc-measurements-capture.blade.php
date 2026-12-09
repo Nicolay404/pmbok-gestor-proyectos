@@ -24,9 +24,15 @@
 
             @if ($canRecordMeasurements)
                 @if ($activeStakeholders->isEmpty())
-                    <p class="rounded-xl bg-fondo p-3 text-xs text-texto-secundario">
-                        Registra al menos un interesado activo en la fase de Inicio para capturar evaluaciones de satisfacción.
-                    </p>
+                    <div class="rounded-xl bg-fondo p-3 text-xs text-texto-secundario">
+                        <p>Registra al menos un interesado activo en la fase de Inicio para capturar evaluaciones de satisfacción.</p>
+                        @if (Route::has('projects.stakeholders.index'))
+                            <a href="{{ route('projects.stakeholders.index', $bsc->base->project) }}"
+                               class="mt-2 inline-flex min-h-11 items-center rounded-full border border-borde bg-superficie px-3.5 text-xs font-semibold text-primario no-underline hover:bg-primario-suave">
+                                Ir a interesados
+                            </a>
+                        @endif
+                    </div>
                 @else
                     <form method="POST"
                           action="{{ route('projects.scorecard.satisfaction.store', $bsc->base->project) }}"
@@ -38,6 +44,7 @@
                                 <select id="sat-stakeholder"
                                         name="stakeholder_id"
                                         required
+                                        @error('stakeholder_id') aria-invalid="true" aria-describedby="sat-stakeholder-error" @enderror
                                         class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">
                                     <option value="">Selecciona un interesado</option>
                                     @foreach ($activeStakeholders as $stakeholder)
@@ -47,7 +54,7 @@
                                     @endforeach
                                 </select>
                                 @error('stakeholder_id')
-                                    <p class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                    <p id="sat-stakeholder-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
                                 @enderror
                             </div>
                             <div class="grid grid-cols-2 gap-2">
@@ -56,11 +63,15 @@
                                     <select id="sat-score"
                                             name="score"
                                             required
+                                            @error('score') aria-invalid="true" aria-describedby="sat-score-error" @enderror
                                             class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 font-mono text-sm text-texto">
                                         @for ($s = 5; $s >= 1; $s--)
                                             <option value="{{ $s }}" @selected((int) old('score', 5) === $s)>{{ $s }}</option>
                                         @endfor
                                     </select>
+                                    @error('score')
+                                        <p id="sat-score-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                    @enderror
                                 </div>
                                 <div>
                                     <label for="sat-date" class="block text-xs font-medium text-texto">Fecha</label>
@@ -70,7 +81,11 @@
                                            max="{{ now()->toDateString() }}"
                                            value="{{ old('evaluated_on', now()->toDateString()) }}"
                                            required
+                                           @error('evaluated_on') aria-invalid="true" aria-describedby="sat-date-error" @enderror
                                            class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">
+                                    @error('evaluated_on')
+                                        <p id="sat-date-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -84,9 +99,10 @@
                                    required
                                    value="{{ old('context') }}"
                                    placeholder="Ej. Aprobación de entregable módulo reportes"
+                                   @error('context') aria-invalid="true" aria-describedby="sat-context-error" @enderror
                                    class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">
                             @error('context')
-                                <p class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                <p id="sat-context-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
                             @enderror
                         </div>
 
@@ -96,7 +112,11 @@
                                       name="comment"
                                       rows="2"
                                       maxlength="1000"
+                                      @error('comment') aria-invalid="true" aria-describedby="sat-comment-error" @enderror
                                       class="mt-1 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">{{ old('comment') }}</textarea>
+                            @error('comment')
+                                <p id="sat-comment-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <button type="submit"
@@ -125,12 +145,14 @@
                                 @endif
                             </div>
                             @if ($canRecordMeasurements)
-                                <form method="POST" action="{{ route('projects.scorecard.satisfaction.destroy', [$bsc->base->project, $record]) }}">
+                                <form method="POST"
+                                      action="{{ route('projects.scorecard.satisfaction.destroy', [$bsc->base->project, $record]) }}"
+                                      data-cmi-confirm="¿Eliminar la evaluación de satisfacción de {{ $record->stakeholder_name }} ({{ $record->score }}/5)?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
                                             aria-label="Eliminar evaluación de {{ $record->stakeholder_name }}"
-                                            class="inline-flex min-h-9 items-center rounded-full border border-borde px-2.5 text-xs font-medium text-salud-rojo hover:bg-salud-rojo-fondo">
+                                            class="inline-flex min-h-11 items-center rounded-full border border-borde px-3 text-xs font-medium text-salud-rojo transition hover:bg-salud-rojo-fondo">
                                         Eliminar
                                     </button>
                                 </form>
@@ -147,9 +169,15 @@
 
             @if ($canRecordMeasurements)
                 @if ($teamMembers->isEmpty())
-                    <p class="rounded-xl bg-fondo p-3 text-xs text-texto-secundario">
-                        Registra miembros en el equipo del proyecto (Planificación) para registrar horas de capacitación.
-                    </p>
+                    <div class="rounded-xl bg-fondo p-3 text-xs text-texto-secundario">
+                        <p>Registra miembros en el equipo del proyecto (Planificación) para registrar horas de capacitación.</p>
+                        @if (Route::has('projects.planning.team.index'))
+                            <a href="{{ route('projects.planning.team.index', $bsc->base->project) }}"
+                               class="mt-2 inline-flex min-h-11 items-center rounded-full border border-borde bg-superficie px-3.5 text-xs font-semibold text-primario no-underline hover:bg-primario-suave">
+                                Ir a equipo del proyecto
+                            </a>
+                        @endif
+                    </div>
                 @else
                     <form method="POST"
                           action="{{ route('projects.scorecard.training.store', $bsc->base->project) }}"
@@ -161,6 +189,7 @@
                                 <select id="tr-member"
                                         name="team_member_id"
                                         required
+                                        @error('team_member_id') aria-invalid="true" aria-describedby="tr-member-error" @enderror
                                         class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">
                                     <option value="">Selecciona un miembro</option>
                                     @foreach ($teamMembers as $member)
@@ -170,7 +199,7 @@
                                     @endforeach
                                 </select>
                                 @error('team_member_id')
-                                    <p class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                    <p id="tr-member-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
                                 @enderror
                             </div>
                             <div class="grid grid-cols-2 gap-2">
@@ -184,7 +213,11 @@
                                            max="200"
                                            required
                                            value="{{ old('hours', 4) }}"
+                                           @error('hours') aria-invalid="true" aria-describedby="tr-hours-error" @enderror
                                            class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 font-mono text-sm text-texto">
+                                    @error('hours')
+                                        <p id="tr-hours-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                    @enderror
                                 </div>
                                 <div>
                                     <label for="tr-date" class="block text-xs font-medium text-texto">Fecha</label>
@@ -194,7 +227,11 @@
                                            max="{{ now()->toDateString() }}"
                                            value="{{ old('trained_on', now()->toDateString()) }}"
                                            required
+                                           @error('trained_on') aria-invalid="true" aria-describedby="tr-date-error" @enderror
                                            class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">
+                                    @error('trained_on')
+                                        <p id="tr-date-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -208,9 +245,10 @@
                                    required
                                    value="{{ old('topic') }}"
                                    placeholder="Ej. Pruebas automatizadas y accesibilidad WCAG 2.2"
+                                   @error('topic') aria-invalid="true" aria-describedby="tr-topic-error" @enderror
                                    class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">
                             @error('topic')
-                                <p class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                                <p id="tr-topic-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
                             @enderror
                         </div>
 
@@ -221,7 +259,11 @@
                                    type="text"
                                    maxlength="600"
                                    value="{{ old('notes') }}"
+                                   @error('notes') aria-invalid="true" aria-describedby="tr-notes-error" @enderror
                                    class="mt-1 min-h-11 w-full rounded-xl border border-borde bg-superficie px-3 py-2 text-sm text-texto">
+                            @error('notes')
+                                <p id="tr-notes-error" role="alert" class="mt-1 text-xs text-salud-rojo">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <button type="submit"
@@ -250,12 +292,14 @@
                                 @endif
                             </div>
                             @if ($canRecordMeasurements)
-                                <form method="POST" action="{{ route('projects.scorecard.training.destroy', [$bsc->base->project, $record]) }}">
+                                <form method="POST"
+                                      action="{{ route('projects.scorecard.training.destroy', [$bsc->base->project, $record]) }}"
+                                      data-cmi-confirm="¿Eliminar el registro de capacitación de {{ $record->team_member_name }} ({{ number_format($record->hours, 1, '.', '') }} h)?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
                                             aria-label="Eliminar capacitación de {{ $record->team_member_name }}"
-                                            class="inline-flex min-h-9 items-center rounded-full border border-borde px-2.5 text-xs font-medium text-salud-rojo hover:bg-salud-rojo-fondo">
+                                            class="inline-flex min-h-11 items-center rounded-full border border-borde px-3 text-xs font-medium text-salud-rojo transition hover:bg-salud-rojo-fondo">
                                         Eliminar
                                     </button>
                                 </form>

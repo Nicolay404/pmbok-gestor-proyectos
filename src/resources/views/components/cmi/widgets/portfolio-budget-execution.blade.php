@@ -22,13 +22,16 @@
                 [
                     'label' => 'Presupuesto ejecutado ($)',
                     'data' => $executedValues,
-                    'backgroundColor' => '#14B8A6',
+                    'backgroundColor' => '#0F766E',
                     'borderRadius' => 6,
                 ],
             ],
         ],
     ];
     $budgetChartId = 'portfolio-budget-chart';
+    $budgetSummaryText = 'Presupuesto total planificado: '.\App\Data\CharterData::formatBudget($summary['planned_total_cents'])
+        .', ejecutado: '.\App\Data\CharterData::formatBudget($summary['executed_total_cents'])
+        .($summary['execution_percent'] !== null ? ' ('.number_format($summary['execution_percent'], 1, '.', '').' %).' : '.');
 @endphp
 
 <section aria-labelledby="widget-{{ $widget->id }}"
@@ -66,14 +69,24 @@
     </dl>
 
     @if ($portfolioBsc->ranking !== [])
-        <div class="mt-5 h-64 w-full">
-            <canvas data-cmi-chart="{{ $budgetChartId }}"
-                    aria-label="Comparación entre presupuesto planificado y ejecutado por proyecto"></canvas>
-            <script type="application/json" id="{{ $budgetChartId }}">@json($budgetChartPayload)</script>
-        </div>
+        <figure class="mt-5">
+            <div class="h-64 w-full">
+                <canvas data-cmi-chart="{{ $budgetChartId }}"
+                        aria-label="Comparación entre presupuesto planificado y ejecutado por proyecto"
+                        aria-describedby="{{ $budgetChartId }}-summary">Comparación de presupuesto planificado y ejecutado por proyecto. {{ $budgetSummaryText }}</canvas>
+                <script type="application/json" id="{{ $budgetChartId }}">@json($budgetChartPayload)</script>
+            </div>
+            <figcaption id="{{ $budgetChartId }}-summary" class="mt-2 text-xs text-texto-secundario">
+                Resumen del gráfico: {{ $budgetSummaryText }} El desglose por proyecto se encuentra en la tabla inferior.
+            </figcaption>
+        </figure>
 
-        <div class="mt-4 overflow-x-auto">
+        <div role="region"
+             tabindex="0"
+             aria-label="Tabla comparativa de presupuesto planificado y ejecutado por proyecto"
+             class="mt-4 overflow-x-auto">
             <table class="w-full min-w-[680px] text-left text-xs">
+                <caption class="sr-only">Presupuesto planificado, ejecutado y porcentaje de ejecución por proyecto</caption>
                 <thead class="border-b border-borde text-texto-secundario">
                     <tr>
                         <th scope="col" class="pb-2 pr-3 font-semibold">Proyecto</th>

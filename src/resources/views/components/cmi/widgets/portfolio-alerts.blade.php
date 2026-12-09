@@ -28,8 +28,8 @@
                         </ul>
                     </div>
                     <a href="{{ route('projects.scorecard', $item->project) }}"
-                       class="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-texto-secundario bg-superficie px-3.5 text-xs font-semibold text-texto no-underline transition hover:bg-fondo">
-                        <span>Abrir CMI</span>
+                       class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-texto-secundario bg-superficie px-3.5 text-xs font-semibold text-texto no-underline transition hover:bg-fondo">
+                        <span>Abrir CMI<span class="sr-only"> de {{ $item->project->name }}</span></span>
                         <x-icon name="chevron-right" size="size-3.5" />
                     </a>
                 </li>

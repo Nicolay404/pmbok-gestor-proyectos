@@ -21,22 +21,22 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * Datos de demostración (FR-021, SC-006): 6 proyectos, uno por fase y uno más en Cierre listo para el informe final, repartidos entre los gerentes
- * de la spec 002, con un historial construido con el propio motor para que sea coherente.
+ * Datos de demostración (FR-021, SC-006, spec 012): 6 proyectos (cubre las 5 fases y todos los estados de salud:
+ * verde, amarillo y rojo), repartidos entre los 3 gerentes de la spec 002, con historial construido por el motor.
  * Idempotente: no vuelve a crear un proyecto con el mismo nombre.
  */
 class DemoProjectSeeder extends Seeder
 {
     /**
-     * @var list<array{name: string, description: string, manager: string, phase: Phase, status: ProjectStatus}>
+     * @var list<array{name: string, description: string, manager: string, phase: Phase, status: ProjectStatus, planned_months: int}>
      */
     private const PROJECTS = [
-        ['name' => 'Portal de matrículas en línea', 'description' => 'Autoservicio de matrícula para estudiantes de pregrado.', 'manager' => 'gerente1@pmbok.local', 'phase' => Phase::Initiation, 'status' => ProjectStatus::Active],
-        ['name' => 'App móvil de biblioteca', 'description' => 'Reserva y renovación de préstamos desde el teléfono.', 'manager' => 'gerente2@pmbok.local', 'phase' => Phase::Planning, 'status' => ProjectStatus::Paused],
-        ['name' => 'Sistema de tutorías académicas', 'description' => 'Agenda y seguimiento de tutorías entre docentes y estudiantes.', 'manager' => 'gerente3@pmbok.local', 'phase' => Phase::Execution, 'status' => ProjectStatus::Active],
-        ['name' => 'Migración del ERP financiero', 'description' => 'Paso del ERP local a la nube con integración contable.', 'manager' => 'gerente1@pmbok.local', 'phase' => Phase::MonitoringControl, 'status' => ProjectStatus::Active],
-        ['name' => 'Repositorio de tesis digitales', 'description' => 'Publicación y búsqueda de trabajos de titulación.', 'manager' => 'gerente2@pmbok.local', 'phase' => Phase::Closing, 'status' => ProjectStatus::Closed],
-        ['name' => 'Plataforma de becas universitarias', 'description' => 'Postulación y asignación de becas con seguimiento de requisitos.', 'manager' => 'gerente3@pmbok.local', 'phase' => Phase::Closing, 'status' => ProjectStatus::Active],
+        ['name' => 'Portal de matrículas en línea', 'description' => 'Autoservicio de matrícula para estudiantes de pregrado.', 'manager' => 'gerente1@pmbok.local', 'phase' => Phase::Initiation, 'status' => ProjectStatus::Active, 'planned_months' => 8],
+        ['name' => 'App móvil de biblioteca', 'description' => 'Reserva y renovación de préstamos desde el teléfono.', 'manager' => 'gerente2@pmbok.local', 'phase' => Phase::Planning, 'status' => ProjectStatus::Paused, 'planned_months' => 8],
+        ['name' => 'Sistema de tutorías académicas', 'description' => 'Agenda y seguimiento de tutorías entre docentes y estudiantes.', 'manager' => 'gerente3@pmbok.local', 'phase' => Phase::Execution, 'status' => ProjectStatus::Active, 'planned_months' => 3],
+        ['name' => 'Migración del ERP financiero', 'description' => 'Paso del ERP local a la nube con integración contable.', 'manager' => 'gerente1@pmbok.local', 'phase' => Phase::MonitoringControl, 'status' => ProjectStatus::Active, 'planned_months' => 8],
+        ['name' => 'Repositorio de tesis digitales', 'description' => 'Publicación y búsqueda de trabajos de titulación.', 'manager' => 'gerente2@pmbok.local', 'phase' => Phase::Closing, 'status' => ProjectStatus::Closed, 'planned_months' => 8],
+        ['name' => 'Plataforma de becas universitarias', 'description' => 'Postulación y asignación de becas con seguimiento de requisitos.', 'manager' => 'gerente3@pmbok.local', 'phase' => Phase::Closing, 'status' => ProjectStatus::Active, 'planned_months' => 8],
     ];
 
     /**
@@ -78,7 +78,7 @@ class DemoProjectSeeder extends Seeder
     }
 
     /**
-     * @param  array{name: string, description: string, manager: string, phase: Phase, status: ProjectStatus}  $definition
+     * @param  array{name: string, description: string, manager: string, phase: Phase, status: ProjectStatus, planned_months: int}  $definition
      */
     private function build(array $definition, int $index, User $pmo, User $manager): void
     {
@@ -91,7 +91,7 @@ class DemoProjectSeeder extends Seeder
             'name' => $definition['name'],
             'description' => $definition['description'],
             'planned_start' => $start->toDateString(),
-            'planned_end' => $start->copy()->addMonths(8)->toDateString(),
+            'planned_end' => $start->copy()->addMonths($definition['planned_months'])->toDateString(),
             'manager_id' => (string) $manager->getKey(),
         ], $pmo);
 

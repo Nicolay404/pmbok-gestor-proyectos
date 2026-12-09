@@ -107,11 +107,11 @@
                                         <option value="2" @selected((int) $saved['span'] === 2)>2 columnas</option>
                                         <option value="4" @selected((int) $saved['span'] === 4)>4 columnas</option>
                                     </select>
-                                    <button type="button" data-move-up class="inline-flex min-h-11 items-center gap-1 rounded-full border border-texto-secundario bg-superficie px-3 text-sm font-medium text-texto transition hover:bg-fondo">
+                                    <button type="button" data-move-up aria-label="Mover antes: {{ $widget->title }}" class="inline-flex min-h-11 items-center gap-1 rounded-full border border-texto-secundario bg-superficie px-3.5 text-sm font-medium text-texto transition hover:bg-primario-suave hover:text-primario disabled:opacity-40">
                                         <x-icon name="arrow-up" size="size-3.5" />
                                         <span>Mover antes</span>
                                     </button>
-                                    <button type="button" data-move-down class="inline-flex min-h-11 items-center gap-1 rounded-full border border-texto-secundario bg-superficie px-3 text-sm font-medium text-texto transition hover:bg-fondo">
+                                    <button type="button" data-move-down aria-label="Mover después: {{ $widget->title }}" class="inline-flex min-h-11 items-center gap-1 rounded-full border border-texto-secundario bg-superficie px-3.5 text-sm font-medium text-texto transition hover:bg-primario-suave hover:text-primario disabled:opacity-40">
                                         <x-icon name="arrow-down" size="size-3.5" />
                                         <span>Mover después</span>
                                     </button>
