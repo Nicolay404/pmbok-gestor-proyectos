@@ -9,6 +9,7 @@ use App\Models\TeamMember;
 use App\Models\TrainingRecord;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoCmiCompletoSeeder;
 use Illuminate\Support\Carbon;
 use Tests\Concerns\CleansMongoCollections;
 
@@ -144,7 +145,7 @@ it('ejecuta el seeder de demostración del CMI completo de forma idempotente sin
     $firstSatisfactionCount = SponsorSatisfaction::query()->count();
     $firstTrainingCount = TrainingRecord::query()->count();
 
-    $this->seed(DatabaseSeeder::class);
+    $this->seed(DemoCmiCompletoSeeder::class);
 
     expect($firstSatisfactionCount)->toBeGreaterThan(0)
         ->and($firstTrainingCount)->toBeGreaterThan(0)
