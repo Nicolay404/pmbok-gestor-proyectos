@@ -1,5 +1,6 @@
 # Entorno local reproducible: desde la carpeta src/, docker compose up -d
-# Servicios: app (Laravel) y mongodb. SonarQube Community es opcional (perfil "calidad").
+# Servicios: app (Laravel) y mongodb. Opcionales por perfil: SonarQube ("calidad"),
+# Prometheus, Grafana y cAdvisor ("monitoreo") y la prueba de carga con k6 ("carga"), spec 011.
 
 name: pmbok
 
@@ -8,6 +9,7 @@ services:
     build:
       context: .
       dockerfile: docker/app/Dockerfile
+      target: dev
     # La primera vez instala dependencias y compila activos (unos minutos); luego arranca en segundos.
     command: sh docker/app/start.sh
     ports:
@@ -46,6 +48,59 @@ services:
     volumes:
       - sonarqube-data:/opt/sonarqube/data
       - sonarqube-extensions:/opt/sonarqube/extensions
+
+  # Monitoreo local opcional (spec 011, FR-015): docker compose --profile monitoreo up -d
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    profiles: ["monitoreo"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.dev.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    profiles: ["monitoreo"]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    profiles: ["monitoreo"]
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=5s
+      - --store_container_labels=true
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+
+  # Prueba de carga (spec 011, FR-016): docker compose --profile carga run --rm k6 run /scripts/pr.js
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["carga"]
+    environment:
+      BASE_URL: http://app:8000
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    volumes:
+      - ./monitoring/k6:/scripts:ro
+      - ./informe:/out
 
 volumes:
   mongodb-data:
