@@ -6,134 +6,94 @@
     <title>@yield('titulo', 'Acceso') | {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="relative min-h-screen overflow-x-hidden bg-fondo font-sans text-texto antialiased">
+<body class="guest-backdrop min-h-screen overflow-x-hidden font-sans text-texto antialiased">
     <a href="#contenido"
        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primario focus:px-4 focus:py-2 focus:text-white">
         Saltar al contenido
     </a>
 
-    {{-- Fondo geométrico editorial en morado (CSS y SVG puro, sin imágenes generadas por IA) --}}
-    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        {{-- Bloque morado diagonal izquierdo --}}
-        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
-            <defs>
-                <linearGradient id="login-purple-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#4C1D95" />
-                    <stop offset="55%" stop-color="#5B21B6" />
-                    <stop offset="100%" stop-color="#6D28D9" />
-                </linearGradient>
-                <pattern id="login-dot-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-                    <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" fill-opacity="0.14" />
-                </pattern>
-            </defs>
+    <div class="mx-auto flex min-h-screen w-full max-w-6xl items-center p-3 sm:p-6 lg:p-8">
+        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie shadow-[0_32px_80px_-24px_rgb(76_29_149_/_0.35)] ring-1 ring-borde lg:min-h-[640px] lg:grid-cols-[1.08fr_1fr] lg:rounded-[36px]">
 
-            {{-- Onda diagonal morada principal --}}
-            <path d="M0 0H860C760 260 800 600 660 900H0V0Z" fill="url(#login-purple-grad)" />
-            <path d="M0 0H860C760 260 800 600 660 900H0V0Z" fill="url(#login-dot-grid)" />
+            {{-- Panel de marca: decorativo, con la metáfora de carpetas y las cinco fases (CSS y SVG propios) --}}
+            <section aria-hidden="true"
+                     class="guest-panel relative hidden overflow-hidden p-10 text-white lg:m-3 lg:flex lg:flex-col lg:justify-between lg:rounded-[28px] xl:p-12">
+                <div>
+                    <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-sidebar-texto-suave" style="--stagger: 0;">
+                        <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
+                        Estándar PMBOK 7.ª edición
+                    </p>
 
-            {{-- Acento sutil en esquina superior derecha --}}
-            <path d="M1140 0H1440V220C1320 140 1230 70 1140 0Z" fill="#EDE7FE" />
-            {{-- Acento sutil en esquina inferior derecha --}}
-            <path d="M1440 660V900H1080C1210 830 1340 760 1440 660Z" fill="#EDE7FE" />
-        </svg>
-    </div>
+                    <p class="anim-stagger mt-6 max-w-md text-balance text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-[2.75rem]" style="--stagger: 1;">
+                        Controla cada fase de tus proyectos sin perder trazabilidad.
+                    </p>
 
-    <div class="mx-auto grid min-h-screen max-w-7xl grid-cols-1 items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-12">
-        {{-- Columna izquierda: composición editorial con tarjetas reales del producto --}}
-        <section aria-hidden="true" class="hidden flex-col justify-center text-white lg:col-span-7 lg:flex lg:pr-8">
-            <div class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-sm font-semibold text-sidebar-texto-suave backdrop-blur-sm" style="--stagger: 0;">
-                <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
-                <span>Estándar PMBOK 7.ª edición</span>
-            </div>
+                    <p class="anim-stagger mt-4 max-w-sm text-base leading-relaxed text-sidebar-texto-suave" style="--stagger: 2;">
+                        Portafolio por carpetas, líneas base congeladas, valor ganado y aprobaciones auditadas en una sola plataforma.
+                    </p>
+                </div>
 
-            <h2 class="anim-stagger mt-5 max-w-lg text-4xl font-extrabold leading-[1.12] tracking-tight text-white xl:text-[42px]" style="--stagger: 1;">
-                Controla cada fase de tus proyectos sin perder trazabilidad.
-            </h2>
+                {{-- Carpetas de las cinco fases, una tras otra, con la última aprobada --}}
+                <div class="relative mt-8">
+                    <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[22rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
+                        @foreach (['inicio', 'planificacion', 'ejecucion', 'seguimiento', 'cierre'] as $i => $phaseKey)
+                            <g style="transform: translate({{ $i * 28 }}px, {{ $i * 24 }}px);">
+                                <g class="anim-stagger" style="--stagger: {{ 3 + $i }};">
+                                    <rect x="0" y="0" width="96" height="30" rx="11" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
+                                    <rect x="0" y="14" width="232" height="128" rx="18" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
+                                    <rect x="16" y="30" width="46" height="6" rx="3" fill="var(--color-fase-{{ $phaseKey }})" opacity="0.55" />
+                                    @if ($phaseKey === 'cierre')
+                                        {{-- Carpeta delantera: avance completo y aprobación --}}
+                                        <rect x="16" y="64" width="150" height="8" rx="4" fill="var(--color-fase-cierre)" />
+                                        <rect x="16" y="84" width="96" height="6" rx="3" fill="var(--color-fase-cierre)" opacity="0.4" />
+                                        <circle cx="196" cy="94" r="22" fill="var(--color-primario)" />
+                                        <path d="M185 94l8 8 14-16" stroke="var(--color-superficie)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    @endif
+                                </g>
+                            </g>
+                        @endforeach
+                    </svg>
 
-            <p class="anim-stagger mt-3.5 max-w-md text-sm leading-relaxed text-sidebar-texto-suave" style="--stagger: 2;">
-                Portafolio por carpetas, líneas base congeladas, valor ganado y aprobaciones auditadas en una sola plataforma.
-            </p>
+                    <ol class="mt-6 flex flex-wrap gap-1.5">
+                        @foreach (['inicio' => 'Inicio', 'planificacion' => 'Planificación', 'ejecucion' => 'Ejecución', 'seguimiento' => 'Seguimiento', 'cierre' => 'Cierre'] as $phaseKey => $label)
+                            <li class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-semibold"
+                                style="background-color: var(--color-fase-{{ $phaseKey }}-fondo); color: var(--color-fase-{{ $phaseKey }});">
+                                {{ $label }}
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
 
-            {{-- Composición de tarjetas flotantes de interfaz real --}}
-            <div class="relative mt-9 max-w-lg space-y-4">
-                {{-- Tarjeta 1: Carpeta de proyecto en curso --}}
-                <div class="anim-stagger rounded-2xl border border-white/20 bg-white/95 p-4 text-texto shadow-2xl shadow-sidebar-profundo/35 transition duration-300 hover:-translate-y-1" style="--stagger: 3;">
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="flex size-10 items-center justify-center rounded-xl bg-fase-seguimiento-fondo text-fase-seguimiento">
-                                <x-icon name="folder" size="size-5" />
-                            </span>
-                            <div>
-                                <p class="text-sm font-bold text-texto">Migración del ERP financiero</p>
-                                <p class="text-sm text-texto-secundario">Seguimiento y control · 3/3 obligatorios</p>
-                            </div>
-                        </div>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-salud-verde-fondo px-2.5 py-1 text-sm font-semibold text-salud-verde">
-                            <x-icon name="check-circle" size="size-3.5" />
-                            <span>En curso</span>
+                {{-- Borde curvo que une el panel con la zona del formulario --}}
+                <svg class="pointer-events-none absolute inset-y-0 -right-px h-full w-14 text-superficie" viewBox="0 0 56 640" preserveAspectRatio="none" fill="currentColor">
+                    <path d="M56 0H0C26 120 4 230 24 330C44 430 10 540 0 640H56Z" />
+                </svg>
+            </section>
+
+            {{-- Zona del formulario --}}
+            <main id="contenido" class="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14 xl:px-16">
+                <div class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
+                    <a href="{{ route('login') }}" class="mb-8 inline-flex w-fit items-center gap-3 no-underline">
+                        <span class="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sidebar-profundo via-primario to-sidebar-borde text-white shadow-md shadow-primario/30" aria-hidden="true">
+                            <x-icon name="folder" size="size-5" />
                         </span>
-                    </div>
-                    <div class="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-fondo">
-                        <div class="anim-bar-grow h-full w-4/5 rounded-full bg-gradient-to-r from-primario to-sidebar-borde"></div>
-                    </div>
+                        <span class="leading-tight">
+                            <span class="block text-base font-bold text-texto">{{ config('app.name') }}</span>
+                            <span class="block text-sm text-texto-secundario">PMBOK 7.ª edición</span>
+                        </span>
+                    </a>
+
+                    @yield('contenido')
                 </div>
 
-                {{-- Fila inferior: 2 mini tarjetas métricas --}}
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="anim-stagger rounded-2xl border border-white/20 bg-sidebar-profundo/75 p-4 text-white backdrop-blur-md transition duration-300 hover:-translate-y-1" style="--stagger: 4;">
-                        <p class="text-sm font-medium text-sidebar-texto-suave">Desempeño EVM</p>
-                        <div class="mt-2 flex items-baseline gap-3 font-mono">
-                            <span class="text-lg font-bold text-white">CPI 1.04</span>
-                            <span class="text-sm font-semibold text-salud-verde-fondo">SPI 0.98</span>
-                        </div>
-                        <div class="mt-2.5 flex items-end gap-1.5">
-                            <span class="h-3 w-2.5 rounded-t bg-white/30"></span>
-                            <span class="h-5 w-2.5 rounded-t bg-white/45"></span>
-                            <span class="h-4 w-2.5 rounded-t bg-white/40"></span>
-                            <span class="h-7 w-2.5 rounded-t bg-white/75"></span>
-                            <span class="h-8 w-2.5 rounded-t bg-salud-verde-fondo"></span>
-                        </div>
-                    </div>
-
-                    <div class="anim-stagger rounded-2xl border border-white/20 bg-white/95 p-4 text-texto shadow-xl shadow-sidebar-profundo/25 transition duration-300 hover:-translate-y-1" style="--stagger: 5;">
-                        <p class="text-sm font-semibold text-texto-secundario">Flujo por fases</p>
-                        <div class="mt-2.5 flex items-center gap-1.5">
-                            <span class="flex size-6 items-center justify-center rounded-full bg-fase-inicio-fondo text-fase-inicio"><x-icon name="check" size="size-3.5" /></span>
-                            <span class="h-0.5 flex-1 rounded bg-primario/40"></span>
-                            <span class="flex size-6 items-center justify-center rounded-full bg-fase-planificacion-fondo text-fase-planificacion"><x-icon name="check" size="size-3.5" /></span>
-                            <span class="h-0.5 flex-1 rounded bg-primario/40"></span>
-                            <span class="flex size-6 items-center justify-center rounded-full bg-fase-ejecucion-fondo text-fase-ejecucion"><x-icon name="check" size="size-3.5" /></span>
-                            <span class="h-0.5 flex-1 rounded bg-borde"></span>
-                            <span class="flex size-6 items-center justify-center rounded-full bg-primario text-white"><x-icon name="current" size="size-3.5" /></span>
-                        </div>
-                        <p class="mt-2 text-sm font-medium text-texto-secundario">Aprobación auditable por paso</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- Columna derecha: tarjeta flotante de inicio de sesión --}}
-        <main id="contenido"
-              class="anim-card-enter mx-auto w-full max-w-[430px] rounded-[28px] border border-borde/80 bg-superficie/95 p-7 shadow-[0_24px_64px_-16px_rgb(91_33_182_/_0.22)] backdrop-blur-xl sm:p-9 lg:col-span-5 lg:ml-auto">
-            <div class="mb-6 flex flex-col items-center text-center">
-                <a href="{{ route('login') }}"
-                   aria-label="{{ config('app.name') }}"
-                   class="inline-flex size-13 items-center justify-center rounded-2xl bg-gradient-to-br from-sidebar-profundo via-primario to-sidebar-borde text-white shadow-md shadow-primario/30 transition hover:scale-105">
-                    <x-icon name="folder" size="size-6" />
-                </a>
-                <span class="mt-2.5 inline-flex items-center rounded-full bg-primario-suave px-3 py-0.5 text-sm font-bold text-primario">
-                    {{ config('app.name') }} · PMBOK 7
-                </span>
-            </div>
-
-            @yield('contenido')
-
-            <footer class="mt-6 border-t border-borde/70 pt-4 text-center text-sm text-texto-secundario">
-                <a href="{{ route('estado') }}" class="font-medium text-primario underline hover:text-primario-hover">
-                    Consultar estado del sistema
-                </a>
-            </footer>
-        </main>
+                <footer class="mx-auto mt-8 w-full max-w-sm border-t border-borde pt-4 text-sm text-texto-secundario">
+                    <a href="{{ route('estado') }}" class="inline-flex min-h-11 items-center gap-2 font-medium text-primario underline hover:text-primario-hover">
+                        <x-icon name="activity" size="size-4" />
+                        Consultar estado del sistema
+                    </a>
+                </footer>
+            </main>
+        </div>
     </div>
 </body>
 </html>

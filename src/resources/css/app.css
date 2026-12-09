@@ -263,6 +263,24 @@
         }
     }
 
+    /* Pantallas de acceso: fondo lavanda y panel de marca morado (solo tokens de la guía) */
+    .guest-backdrop {
+        background-color: var(--color-fondo);
+        background-image:
+            radial-gradient(60rem 36rem at 12% -10%, var(--color-primario-suave), transparent 70%),
+            radial-gradient(50rem 30rem at 100% 110%, var(--color-borde), transparent 65%);
+        background-attachment: fixed;
+    }
+
+    .guest-panel {
+        background-color: var(--color-sidebar-profundo);
+        background-image:
+            radial-gradient(28rem 20rem at 85% 0%, var(--color-sidebar-borde), transparent 70%),
+            radial-gradient(circle at 2px 2px, rgb(255 255 255 / 0.13) 1.4px, transparent 1.6px),
+            linear-gradient(160deg, var(--color-sidebar-profundo), var(--color-sidebar) 60%, var(--color-primario));
+        background-size: auto, 28px 28px, auto;
+    }
+
     /* Metáfora de carpeta física por capas con curva orgánica y hojas animadas */
     .project-folder-wrap {
         position: relative;
