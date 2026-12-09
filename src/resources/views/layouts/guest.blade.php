@@ -12,12 +12,12 @@
         Saltar al contenido
     </a>
 
-    <div class="mx-auto flex min-h-screen w-full max-w-6xl items-center p-3 sm:p-6 lg:p-8">
-        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie shadow-[0_32px_80px_-24px_rgb(76_29_149_/_0.35)] ring-1 ring-borde lg:min-h-[640px] lg:grid-cols-[1.08fr_1fr] lg:rounded-[36px]">
+    <div class="mx-auto flex min-h-screen w-full max-w-[1760px] items-center p-2 sm:p-3 lg:p-4">
+        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie shadow-[0_32px_80px_-24px_rgb(76_29_149_/_0.35)] ring-1 ring-borde lg:min-h-[calc(100dvh-2rem)] lg:grid-cols-[1.08fr_1fr] lg:rounded-[36px]">
 
             {{-- Panel de marca: decorativo, con la metáfora de carpetas y las cinco fases (CSS y SVG propios) --}}
             <section aria-hidden="true"
-                     class="guest-panel relative hidden overflow-hidden p-10 text-white lg:m-3 lg:flex lg:flex-col lg:justify-between lg:rounded-[28px] xl:p-12">
+                     class="guest-panel relative hidden overflow-hidden p-10 text-white lg:m-3 lg:flex lg:flex-col lg:justify-between lg:rounded-[28px] xl:p-14">
                 <div>
                     <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-sidebar-texto-suave" style="--stagger: 0;">
                         <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
@@ -35,7 +35,7 @@
 
                 {{-- Carpetas de las cinco fases, una tras otra, con la última aprobada --}}
                 <div class="relative mt-8">
-                    <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[22rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
+                    <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[26rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
                         @foreach (['inicio', 'planificacion', 'ejecucion', 'seguimiento', 'cierre'] as $i => $phaseKey)
                             <g style="transform: translate({{ $i * 28 }}px, {{ $i * 24 }}px);">
                                 <g class="anim-stagger" style="--stagger: {{ 3 + $i }};">
@@ -72,7 +72,7 @@
 
             {{-- Zona del formulario --}}
             <main id="contenido" class="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14 xl:px-16">
-                <div class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
+                <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
                     <a href="{{ route('login') }}" class="mb-8 inline-flex w-fit items-center gap-3 no-underline">
                         <span class="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sidebar-profundo via-primario to-sidebar-borde text-white shadow-md shadow-primario/30" aria-hidden="true">
                             <x-icon name="folder" size="size-5" />
@@ -86,7 +86,7 @@
                     @yield('contenido')
                 </div>
 
-                <footer class="mx-auto mt-8 w-full max-w-sm border-t border-borde pt-4 text-sm text-texto-secundario">
+                <footer class="mx-auto mt-8 w-full max-w-md border-t border-borde pt-4 text-sm text-texto-secundario">
                     <a href="{{ route('estado') }}" class="inline-flex min-h-11 items-center gap-2 font-medium text-primario underline hover:text-primario-hover">
                         <x-icon name="activity" size="size-4" />
                         Consultar estado del sistema
