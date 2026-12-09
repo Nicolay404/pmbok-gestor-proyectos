@@ -71,7 +71,7 @@
 - [X] T022 [P] [US1] Escribir el guion `src/monitoring/k6/pr.js` según `contracts/monitoreo-json.md` §Guion de carga (login con CSRF, `setup()` con identificadores de proyecto, escenarios `calentamiento` y `carga`, sin thresholds)
 - [X] T023 [US1] Verificar en local que la imagen `prod` arranca con `compose.prod.yaml`, que `/metrics` da 404 en `:8080` y que k6 `pr.js` produce series en Prometheus (quickstart §2 y §5)
 - [X] T024 [US1] Añadir el job `monitoreo` a `.github/workflows/calidad.yml`: en paralelo, `timeout-minutes: 7`; genera un `.env.ci` efímero con valores aleatorios (`openssl rand`) para todas las variables de `compose.prod.yaml` (no hay `.env.prod` ni secretos en el runner, también en PR desde forks) y lo pasa con `--env-file`; buildx `target: prod` con caché gha `scope=app-prod`; `pull` en paralelo; `up --wait`; `php artisan db:seed --force` (las migraciones las hace `start-prod.sh`); k6; `monitoreo.cjs` en el runner contra `http://127.0.0.1:9090`; captura con autenticación básica del admin de `.env.ci` y reintentos; artefacto `informe-monitoreo` con `archive: false`; salida `panel-url`; logs y `down -v` con `if: always()`. Pasar `informe` a `needs: [verificaciones, monitoreo]` con `monitoring`, `monitoringResult` y `panelUrl`, y añadir a `verificaciones` los tests de scripts con `docker compose run --rm --no-deps app node --test "/var/www/ci-scripts/*.test.cjs"` (research R6 a R10)
-- [ ] T025 [US1] Abrir el PR 1 y validar quickstart §3 (comentario, actualización en un segundo commit, tiempo del job menor de 6 minutos también sin caché, dos ejecuciones con p95 a menos de un 30 %)
+- [X] T025 [US1] Abrir el PR 1 y validar quickstart §3 (comentario, actualización en un segundo commit, tiempo del job menor de 6 minutos también sin caché, dos ejecuciones con p95 a menos de un 30 %)
 
 **Punto de control**: el MVP de la spec está completo.
 
@@ -130,7 +130,7 @@
 - [X] T042 Medir la sobrecarga del registro (quickstart §7) y anotar el resultado de SC-007 en `specs/011-observabilidad/plan.md`
 - [X] T043 [P] Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila de la 011 en `docs/equipo/responsables.md`; actualizar el estado de `AGENTS.md` §1 y del README
 - [X] T044 Pasar ADR-008 a "Aceptada" cuando se integre el PR 2
-- [ ] T045 Ejecutar `composer lint`, `composer analyse`, `composer test:coverage` y `docker compose exec app node --test "/var/www/ci-scripts/*.test.cjs"`, y `python scripts/spec.py pre-pr` antes de cada PR
+- [X] T045 Ejecutar `composer lint`, `composer analyse`, `composer test:coverage` y `docker compose exec app node --test "/var/www/ci-scripts/*.test.cjs"`, y `python scripts/spec.py pre-pr` antes de cada PR
 
 ---
 
