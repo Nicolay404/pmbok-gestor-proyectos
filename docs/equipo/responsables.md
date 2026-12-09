@@ -17,7 +17,7 @@ Reparto propuesto en [ADR-002 D7](../decisions/ADR-002-decisiones-iniciales.md) 
 | 008 | `008-seguimiento-control` | 3 | 007 | rafapalacios5 | mpguallo | Integrada | #28 |
 | 009 | `009-fase-cierre` | 3 | 008 | mpguallo | Nicolay | En revisión | #30, #31 |
 | 010 | `010-cmi-completo` | 4 | 005, 008 | rafapalacios5 | mpguallo | En revisión | #32 |
-| 011 | `011-observabilidad` | 4 | 001, 003 | Nicolay | rafapalacios5 | Pendiente | |
+| 011 | `011-observabilidad` | 4 | 001, 003 | Nicolay | rafapalacios5 | En revisión | #35 |
 | 012 | `012-ux-accesibilidad-entrega` | 4 | 009, 010, 011 | Todo el equipo (coordina rafapalacios5) | Revisión cruzada | Pendiente | |
 
 ## Equipo

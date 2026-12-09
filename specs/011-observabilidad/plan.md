@@ -174,3 +174,14 @@ docs/decisions/ADR-008-...md                # nuevo
 | FrankenPHP en el target `prod` | Concurrencia real para que la carga mida la app; servidor apto para producción | `artisan serve`: atiende de una en una y no es para producción. php-fpm + nginx: dos contenedores y otra imagen para los activos (ADR-008) |
 | Servicios Prometheus, Grafana, cAdvisor, k6 y renderizador | Los exige el enunciado §7.4 y ADR-002 D3 | Ninguna: son el requisito |
 | `compose.prod.yaml` aparte | El override de desarrollo montaría el código sobre la imagen | Perfil en `compose.yaml` (ADR-008) |
+
+## Resultado de SC-007 (sobrecarga del registro de métricas)
+
+Medido el 2026-12-09 con la imagen `prod` en local (prueba `pr.js`, p95 de k6 en ms), dos corridas cada una:
+
+| Corrida | Con métricas | Sin métricas (`METRICS_ENABLED=false`) | Diferencia |
+|---|---|---|---|
+| 1 | 9,6 | 8,3 | 1,3 |
+| 2 | 8,2 | 8,1 | 0,1 |
+
+La diferencia de p95 es menor de 5 ms: cumple SC-007.

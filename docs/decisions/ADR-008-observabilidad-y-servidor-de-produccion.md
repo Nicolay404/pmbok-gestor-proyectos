@@ -1,6 +1,6 @@
 # ADR-008: Observabilidad con APCu y servidor de producción con FrankenPHP
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-12-08
 - **Spec relacionada:** 011-observabilidad
 - **Autor/a:** Nicolay

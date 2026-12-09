@@ -95,11 +95,11 @@
 
 **Prueba independiente**: quickstart §4 y §5.
 
-- [ ] T029 [US3] Crear `.github/workflows/publicar.yml` (`push` a `main` y `workflow_dispatch`, permisos `packages: write`, build `target: prod` con `load: true` y prueba de humo, push a `data-model.md` VersiónPublicada.Repositorio con VersiónPublicada.Etiquetas, VersiónPublicada.Plataforma y VersiónPublicada.Etiqueta OCI, caché gha `scope=app-prod` con `mode=max` para que los PR la reutilicen, `timeout-minutes: 15`)
-- [ ] T030 [P] [US3] Crear `src/.env.prod.example` con `APP_KEY`, `APP_URL`, `METRICS_TOKEN`, `GF_ADMIN_USER`, `GF_ADMIN_PASSWORD`, `GF_VIEWER_USER`, `GF_VIEWER_PASSWORD`, `GF_SERVER_ROOT_URL`, `DISCORD_WEBHOOK_URL` y `DIAGNOSTICO_TOKEN` (sin valores reales) y añadir `!.env.prod.example` a `.gitignore`
-- [ ] T031 [US3] Endurecer `src/compose.prod.yaml` para producción: variables obligatorias con `${VAR:?mensaje}`, `APP_ENV=production`, `APP_DEBUG=false`, Grafana sin acceso anónimo ni registro, retención de 15 días y volúmenes persistentes (FR-018 a FR-020); añadir las variables nuevas al `.env.ci` que genera el job `monitoreo` para que el PR siga en verde
-- [ ] T032 [P] [US3] Crear `src/monitoring/grafana/init-viewer.sh` y el servicio `grafana-init` en `src/compose.prod.yaml` (crea o actualiza el usuario de solo lectura con rol `Viewer`, idempotente) (research R14)
-- [ ] T033 [US3] Verificar quickstart §5 en local con `APP_IMAGE=pmbok-app:ci` (falla sin variables obligatorias, 404 en `/metrics`, usuario de solo lectura sin edición, persistencia tras `down`/`up`) y que el check `monitoreo` del PR sigue en verde
+- [X] T029 [US3] Crear `.github/workflows/publicar.yml` (`push` a `main` y `workflow_dispatch`, permisos `packages: write`, build `target: prod` con `load: true` y prueba de humo, push a `data-model.md` VersiónPublicada.Repositorio con VersiónPublicada.Etiquetas, VersiónPublicada.Plataforma y VersiónPublicada.Etiqueta OCI, caché gha `scope=app-prod` con `mode=max` para que los PR la reutilicen, `timeout-minutes: 15`)
+- [X] T030 [P] [US3] Crear `src/.env.prod.example` con `APP_KEY`, `APP_URL`, `METRICS_TOKEN`, `GF_ADMIN_USER`, `GF_ADMIN_PASSWORD`, `GF_VIEWER_USER`, `GF_VIEWER_PASSWORD`, `GF_SERVER_ROOT_URL`, `DISCORD_WEBHOOK_URL` y `DIAGNOSTICO_TOKEN` (sin valores reales) y añadir `!.env.prod.example` a `.gitignore`
+- [X] T031 [US3] Endurecer `src/compose.prod.yaml` para producción: variables obligatorias con `${VAR:?mensaje}`, `APP_ENV=production`, `APP_DEBUG=false`, Grafana sin acceso anónimo ni registro, retención de 15 días y volúmenes persistentes (FR-018 a FR-020); añadir las variables nuevas al `.env.ci` que genera el job `monitoreo` para que el PR siga en verde
+- [X] T032 [P] [US3] Crear `src/monitoring/grafana/init-viewer.sh` y el servicio `grafana-init` en `src/compose.prod.yaml` (crea o actualiza el usuario de solo lectura con rol `Viewer`, idempotente) (research R14)
+- [X] T033 [US3] Verificar quickstart §5 en local con `APP_IMAGE=pmbok-app:ci` (falla sin variables obligatorias, 404 en `/metrics`, usuario de solo lectura sin edición, persistencia tras `down`/`up`) y que el check `monitoreo` del PR sigue en verde
 
 ---
 
@@ -111,25 +111,25 @@
 
 ### Tests (deben fallar primero)
 
-- [ ] T034 [P] [US4] Test Feature de diagnóstico en `src/tests/Feature/Metrics/DiagnosticsTest.php`: sin `DIAGNOSTICO_TOKEN` las rutas no existen (404); con token incorrecto 403; con token correcto 500 en `/error`; en `/lento`, `ms` fuera de 0 a 3000 o no entero da 422 y un valor válido espera ese tiempo (`contracts/alertas.md` §Rutas de diagnóstico)
-- [ ] T035 [P] [US4] Test `node:test` en `.github/scripts/alertas.test.cjs` que lee `src/monitoring/grafana/provisioning/alerting/rules.yaml` y comprueba `data-model.md` ReglaDeAlerta.uid, ReglaDeAlerta.expr (usa `pmbok_http_request_duration_seconds` con `[1m]`), ReglaDeAlerta.threshold, ReglaDeAlerta.for y ReglaDeAlerta.noDataState / execErrState (sin dependencias nuevas: Node no trae parser de YAML, así que el test busca los campos en el texto de cada regla)
+- [X] T034 [P] [US4] Test Feature de diagnóstico en `src/tests/Feature/Metrics/DiagnosticsTest.php`: sin `DIAGNOSTICO_TOKEN` las rutas no existen (404); con token incorrecto 403; con token correcto 500 en `/error`; en `/lento`, `ms` fuera de 0 a 3000 o no entero da 422 y un valor válido espera ese tiempo (`contracts/alertas.md` §Rutas de diagnóstico)
+- [X] T035 [P] [US4] Test `node:test` en `.github/scripts/alertas.test.cjs` que lee `src/monitoring/grafana/provisioning/alerting/rules.yaml` y comprueba `data-model.md` ReglaDeAlerta.uid, ReglaDeAlerta.expr (usa `pmbok_http_request_duration_seconds` con `[1m]`), ReglaDeAlerta.threshold, ReglaDeAlerta.for y ReglaDeAlerta.noDataState / execErrState (sin dependencias nuevas: Node no trae parser de YAML, así que el test busca los campos en el texto de cada regla)
 
 ### Implementación
 
-- [ ] T036 [US4] Implementar `src/app/Http/Requests/SlowDiagnosticRequest.php` (`ms` entero de 0 a 3000, por defecto 1500; constitución XII), `src/app/Http/Controllers/DiagnosticsController.php` y las rutas condicionales en `src/routes/web.php`, registradas solo si `config('metrics.diagnostics_token')` no está vacío (no `env()`, por `config:cache`) y con throttle de 600/min, hasta que T034 pase
-- [ ] T037 [US4] Crear `src/monitoring/grafana/provisioning/alerting/rules.yaml` con las dos reglas de `contracts/alertas.md` (`data-model.md` ReglaDeAlerta.uid, ReglaDeAlerta.expr, ReglaDeAlerta.threshold, ReglaDeAlerta.for, ReglaDeAlerta.noDataState / execErrState) hasta que T035 pase
-- [ ] T038 [P] [US4] Crear `src/monitoring/grafana/provisioning/alerting-discord/contact-point.yaml` y `policies.yaml`, y `src/monitoring/grafana/entrypoint.sh`: el repositorio se monta de solo lectura en `/etc/grafana/provisioning-src`; el script copia su contenido a `/etc/grafana/provisioning` (ruta interna del contenedor) y añade `alerting-discord/` solo si `DISCORD_WEBHOOK_URL` no está vacía, sin escribir nunca en la copia de trabajo; usarlo como entrypoint de `grafana` en `compose.prod.yaml` y en `compose.yaml` (FR-023a)
-- [ ] T039 [P] [US4] Escribir `src/monitoring/k6/alertas.js` (tasa fija de 10 peticiones/s: 1 a `/_diagnostico/error` y 9 a `/estado`, durante 6 minutos, por debajo del throttle de 600/min; el token llega a k6 como variable `DIAGNOSTICO_TOKEN` del servicio)
-- [ ] T040 [US4] Verificar quickstart §6 (disparo en menos de 7 minutos, notificación con valor, umbral y enlace, resolución automática y su aviso, rutas a 404 al quitar el token)
-- [ ] T041 [P] [US4] Documentar en `AGENTS.md` y `README.md` el modo producción, las variables de `.env.prod`, las acciones manuales del plan y cómo probar las alertas (FR-025, FR-026)
+- [X] T036 [US4] Implementar `src/app/Http/Requests/SlowDiagnosticRequest.php` (`ms` entero de 0 a 3000, por defecto 1500; constitución XII), `src/app/Http/Controllers/DiagnosticsController.php` y las rutas condicionales en `src/routes/web.php`, registradas solo si `config('metrics.diagnostics_token')` no está vacío (no `env()`, por `config:cache`) y con throttle de 600/min, hasta que T034 pase
+- [X] T037 [US4] Crear `src/monitoring/grafana/provisioning/alerting/rules.yaml` con las dos reglas de `contracts/alertas.md` (`data-model.md` ReglaDeAlerta.uid, ReglaDeAlerta.expr, ReglaDeAlerta.threshold, ReglaDeAlerta.for, ReglaDeAlerta.noDataState / execErrState) hasta que T035 pase
+- [X] T038 [P] [US4] Crear `src/monitoring/grafana/provisioning/alerting-discord/contact-point.yaml` y `policies.yaml`, y `src/monitoring/grafana/entrypoint.sh`: el repositorio se monta de solo lectura en `/etc/grafana/provisioning-src`; el script copia su contenido a `/etc/grafana/provisioning` (ruta interna del contenedor) y añade `alerting-discord/` solo si `DISCORD_WEBHOOK_URL` no está vacía, sin escribir nunca en la copia de trabajo; usarlo como entrypoint de `grafana` en `compose.prod.yaml` y en `compose.yaml` (FR-023a)
+- [X] T039 [P] [US4] Escribir `src/monitoring/k6/alertas.js` (tasa fija de 10 peticiones/s: 1 a `/_diagnostico/error` y 9 a `/estado`, durante 6 minutos, por debajo del throttle de 600/min; el token llega a k6 como variable `DIAGNOSTICO_TOKEN` del servicio)
+- [X] T040 [US4] Verificar quickstart §6 (disparo en menos de 7 minutos, notificación con valor, umbral y enlace, resolución automática y su aviso, rutas a 404 al quitar el token)
+- [X] T041 [P] [US4] Documentar en `AGENTS.md` y `README.md` el modo producción, las variables de `.env.prod`, las acciones manuales del plan y cómo probar las alertas (FR-025, FR-026)
 
 ---
 
 ## Fase 7: Cierre
 
-- [ ] T042 Medir la sobrecarga del registro (quickstart §7) y anotar el resultado de SC-007 en `specs/011-observabilidad/plan.md`
-- [ ] T043 [P] Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila de la 011 en `docs/equipo/responsables.md`; actualizar el estado de `AGENTS.md` §1 y del README
-- [ ] T044 Pasar ADR-008 a "Aceptada" cuando se integre el PR 2
+- [X] T042 Medir la sobrecarga del registro (quickstart §7) y anotar el resultado de SC-007 en `specs/011-observabilidad/plan.md`
+- [X] T043 [P] Añadir una entrada en `docs/lecciones-aprendidas.md` y actualizar la fila de la 011 en `docs/equipo/responsables.md`; actualizar el estado de `AGENTS.md` §1 y del README
+- [X] T044 Pasar ADR-008 a "Aceptada" cuando se integre el PR 2
 - [ ] T045 Ejecutar `composer lint`, `composer analyse`, `composer test:coverage` y `docker compose exec app node --test "/var/www/ci-scripts/*.test.cjs"`, y `python scripts/spec.py pre-pr` antes de cada PR
 
 ---
