@@ -79,7 +79,7 @@ description: "Lista de tareas TDD para la implementación de la spec 009: Fase d
 - [X] T027 [US6] Pruebas de aislamiento y auditoría de toda la fase (404 en cruces, 403 de escritura del Superadmin, `closing_report.created`, `lesson_consolidation.confirmed`) en `tests/Feature/Closing/ClosingSecurityTest.php`
 - [X] T028 [US4] Aviso visible de proyecto archivado en solo lectura en el layout del proyecto Cerrado (`resources/views/components/project-folder.blade.php` o la vista de fase) con prueba en `tests/Feature/Closing/ArchivedBannerTest.php`
 - [X] T029 Migración y pruebas de la reapertura de entregables (T003) en `tests/Feature/Closing/ClosingMigrationTest.php`
-- [ ] T030 PR 1: ejecutar `composer test`, `composer lint`, `composer analyse` y `python scripts/spec.py pre-pr`; marcar tareas, actualizar `plan.md` con desviaciones
+- [X] T030 PR 1: ejecutar `composer test`, `composer lint`, `composer analyse` y `python scripts/spec.py pre-pr`; marcar tareas, actualizar `plan.md` con desviaciones
 
 ---
 
