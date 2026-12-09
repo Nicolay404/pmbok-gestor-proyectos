@@ -37,6 +37,7 @@
     <div aria-hidden="true" class="guest-hero pointer-events-none fixed inset-0" style="{{ $screenStyle }}"></div>
 
     <div class="relative mx-auto flex min-h-screen w-full max-w-[1312px] items-center p-3 sm:p-8 lg:p-14">
+        <div class="guest-neon relative w-full rounded-[28px] lg:rounded-[40px]">
         <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:min-h-[34rem] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
 
             {{-- Panel de marca: decorativo; usa la imagen si existe o las carpetas de las cinco fases si no --}}
@@ -111,6 +112,7 @@
                     @yield('contenido')
                 </div>
             </main>
+        </div>
         </div>
     </div>
 </body>
