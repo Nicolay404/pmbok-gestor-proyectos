@@ -69,6 +69,47 @@
         accent-color: var(--color-primario);
     }
 
+    /* Estados comunes de controles: deshabilitado e inválido (siempre con texto o icono además del color) */
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    input:not([type='checkbox'], [type='radio']):hover:enabled,
+    select:hover:enabled,
+    textarea:hover:enabled {
+        border-color: color-mix(in srgb, var(--color-primario) 45%, var(--color-borde));
+    }
+
+    input:not([type='checkbox'], [type='radio']):disabled,
+    select:disabled,
+    textarea:disabled {
+        background-color: var(--color-fondo);
+        color: var(--color-texto-secundario);
+    }
+
+    [aria-invalid='true'] {
+        border-color: var(--color-salud-rojo);
+    }
+
+    /* Carga: formulario o botón marcado con aria-busy muestra estado de espera sin mover el diseño */
+    [aria-busy='true'] {
+        cursor: progress;
+    }
+
+    /* Sin movimiento para quien lo pide: anula también las transiciones de utilidades */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
+
     /* Diálogos modales en top-layer con animación de entrada/salida y respeto a reduced-motion */
     dialog {
         opacity: 0;
@@ -246,7 +287,7 @@
         padding: 0.45rem 0.95rem 0.95rem 0.95rem;
         border-top-left-radius: 16px;
         border-top-right-radius: 12px;
-        font-size: 0.75rem;
+        font-size: 0.875rem;
         font-weight: 700;
         line-height: 1.1;
         box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
