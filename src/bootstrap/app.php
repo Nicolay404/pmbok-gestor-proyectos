@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // /metrics va fuera del grupo web: sin sesión, cookies ni CSRF (spec 011, contracts/metricas.md).
         then: function (): void {
             Route::get('/metrics', MetricsController::class)->name('metrics');
+            require __DIR__.'/../routes/diagnostics.php';
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
