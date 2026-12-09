@@ -72,6 +72,15 @@
                     </a>
                 @endif
 
+                @if(Route::has('lessons.library'))
+                    <a href="{{ route('lessons.library') }}"
+                       @if(request()->routeIs('lessons.library')) aria-current="page" @endif
+                       class="flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm transition {{ request()->routeIs('lessons.library') ? 'bg-primario-suave font-semibold text-primario' : 'font-medium text-texto hover:bg-fondo' }}">
+                        <x-icon name="file-text" size="size-4" />
+                        <span>Lecciones aprendidas</span>
+                    </a>
+                @endif
+
                 @stack('menu_especificaciones')
 
                 @if($usuario && $usuario->isSuperadmin() && (Route::has('templates.index') || Route::has('statuses.index') || Route::has('risk-categories.index')))

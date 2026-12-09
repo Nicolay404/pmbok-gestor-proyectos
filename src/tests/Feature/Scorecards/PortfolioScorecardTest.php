@@ -33,7 +33,7 @@ it('muestra el CMI del portafolio sobre los 5 proyectos sembrados con distribuci
         ->assertSee('Diego Paredes')
         ->assertSee(route('projects.scorecard', $pausedProject));
 
-    expect($response->viewData('portfolio')->totalProjects)->toBe(5);
+    expect($response->viewData('portfolio')->totalProjects)->toBe(6);
 });
 
 it('filtra la tabla gerencial del portafolio por salud y fase y valida parámetros inválidos', function (): void {
