@@ -29,9 +29,25 @@ class ProjectHealthEvaluator
         ?int $phaseDaysCritical = null,
         ?int $scheduleWarningDays = null,
     ) {
-        $this->phaseDaysWarning = $phaseDaysWarning ?? (int) config('cmi.thresholds.phase_days_warning', 15);
-        $this->phaseDaysCritical = $phaseDaysCritical ?? (int) config('cmi.thresholds.phase_days_critical', 30);
-        $this->scheduleWarningDays = $scheduleWarningDays ?? (int) config('cmi.thresholds.schedule_warning_days', 7);
+        $configured = ($phaseDaysWarning === null || $phaseDaysCritical === null || $scheduleWarningDays === null)
+            ? $this->resolveConfiguredThresholds()
+            : null;
+
+        $this->phaseDaysWarning = $phaseDaysWarning ?? ($configured['phase_days_warning'] ?? (int) config('cmi.thresholds.phase_days_warning', 15));
+        $this->phaseDaysCritical = $phaseDaysCritical ?? ($configured['phase_days_critical'] ?? (int) config('cmi.thresholds.phase_days_critical', 30));
+        $this->scheduleWarningDays = $scheduleWarningDays ?? ($configured['schedule_warning_days'] ?? (int) config('cmi.thresholds.schedule_warning_days', 7));
+    }
+
+    /**
+     * @return array{phase_days_warning: int, phase_days_critical: int, schedule_warning_days: int}|null
+     */
+    private function resolveConfiguredThresholds(): ?array
+    {
+        try {
+            return app(KpiSettingsService::class)->operationalThresholds();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**
