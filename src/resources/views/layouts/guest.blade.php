@@ -1,25 +1,49 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php
+    // Imagen opcional del acceso: public/images/login-fondo.(jpg|webp|png). Sin ella se usa el degradado morado con las carpetas.
+    $loginImage = collect(['jpg', 'webp', 'png'])
+        ->map(fn (string $ext): string => 'images/login-fondo.'.$ext)
+        ->first(fn (string $path): bool => file_exists(public_path($path)));
+    $imageStyle = $loginImage ? "background-image: url('".asset($loginImage)."');" : '';
+@endphp
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Acceso') | {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="guest-backdrop min-h-screen overflow-x-hidden font-sans text-texto antialiased">
+<body class="guest-backdrop relative min-h-screen overflow-x-hidden font-sans text-texto antialiased">
     <a href="#contenido"
        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primario focus:px-4 focus:py-2 focus:text-white">
         Saltar al contenido
     </a>
 
-    <div class="mx-auto flex min-h-screen w-full max-w-[1760px] items-center p-2 sm:p-3 lg:p-4">
-        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie shadow-[0_32px_80px_-24px_rgb(76_29_149_/_0.35)] ring-1 ring-borde lg:min-h-[calc(100dvh-2rem)] lg:grid-cols-[1.08fr_1fr] lg:rounded-[36px]">
+    {{-- Recorte inclinado con esquinas suaves para el panel de marca (coordenadas relativas al panel) --}}
+    <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <clipPath id="guest-panel-clip" clipPathUnits="objectBoundingBox">
+                <path d="M0.05 0H0.95Q1 0 0.995 0.04L0.935 0.96Q0.93 1 0.88 1H0.05Q0 1 0 0.96V0.04Q0 0 0.05 0Z" />
+            </clipPath>
+        </defs>
+    </svg>
 
-            {{-- Panel de marca: decorativo, con la metáfora de carpetas y las cinco fases (CSS y SVG propios) --}}
+    {{-- Fondo de pantalla completa: la misma imagen con un corte inclinado hacia la zona clara --}}
+    <div aria-hidden="true" class="guest-hero pointer-events-none fixed inset-0 hidden md:block" style="{{ $imageStyle }}"></div>
+
+    <div class="relative mx-auto flex min-h-screen w-full max-w-[1560px] items-center p-3 sm:p-6 lg:p-8">
+        <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:min-h-[min(46rem,calc(100dvh-4rem))] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
+
+            {{-- Panel de marca: decorativo; usa la imagen si existe o las carpetas de las cinco fases si no --}}
             <section aria-hidden="true"
-                     class="guest-panel relative hidden overflow-hidden p-10 text-white lg:m-3 lg:flex lg:flex-col lg:justify-between lg:rounded-[28px] xl:p-14">
-                <div>
-                    <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-sidebar-texto-suave" style="--stagger: 0;">
+                     class="guest-panel relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14"
+                     style="clip-path: url(#guest-panel-clip); {{ $imageStyle }}">
+                @if ($loginImage)
+                    <span class="guest-panel-scrim absolute inset-0"></span>
+                @endif
+
+                <div class="relative">
+                    <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-sm" style="--stagger: 0;">
                         <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
                         Estándar PMBOK 7.ª edición
                     </p>
@@ -33,41 +57,37 @@
                     </p>
                 </div>
 
-                {{-- Carpetas de las cinco fases, una tras otra, con la última aprobada --}}
-                <div class="relative mt-8">
-                    <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[26rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
-                        @foreach (['inicio', 'planificacion', 'ejecucion', 'seguimiento', 'cierre'] as $i => $phaseKey)
-                            <g style="transform: translate({{ $i * 28 }}px, {{ $i * 24 }}px);">
-                                <g class="anim-stagger" style="--stagger: {{ 3 + $i }};">
-                                    <rect x="0" y="0" width="96" height="30" rx="11" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
-                                    <rect x="0" y="14" width="232" height="128" rx="18" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
-                                    <rect x="16" y="30" width="46" height="6" rx="3" fill="var(--color-fase-{{ $phaseKey }})" opacity="0.55" />
-                                    @if ($phaseKey === 'cierre')
-                                        {{-- Carpeta delantera: avance completo y aprobación --}}
-                                        <rect x="16" y="64" width="150" height="8" rx="4" fill="var(--color-fase-cierre)" />
-                                        <rect x="16" y="84" width="96" height="6" rx="3" fill="var(--color-fase-cierre)" opacity="0.4" />
-                                        <circle cx="196" cy="94" r="22" fill="var(--color-primario)" />
-                                        <path d="M185 94l8 8 14-16" stroke="var(--color-superficie)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-                                    @endif
+                <div class="relative mt-8 pr-8">
+                    @unless ($loginImage)
+                        {{-- Carpetas de las cinco fases, una tras otra, con la última aprobada --}}
+                        <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[26rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
+                            @foreach (['inicio', 'planificacion', 'ejecucion', 'seguimiento', 'cierre'] as $i => $phaseKey)
+                                <g style="transform: translate({{ $i * 28 }}px, {{ $i * 24 }}px);">
+                                    <g class="anim-stagger" style="--stagger: {{ 3 + $i }};">
+                                        <rect x="0" y="0" width="96" height="30" rx="11" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
+                                        <rect x="0" y="14" width="232" height="128" rx="18" fill="var(--color-fase-{{ $phaseKey }}-fondo)" stroke="var(--color-fase-{{ $phaseKey }})" stroke-width="2" />
+                                        <rect x="16" y="30" width="46" height="6" rx="3" fill="var(--color-fase-{{ $phaseKey }})" opacity="0.55" />
+                                        @if ($phaseKey === 'cierre')
+                                            <rect x="16" y="64" width="150" height="8" rx="4" fill="var(--color-fase-cierre)" />
+                                            <rect x="16" y="84" width="96" height="6" rx="3" fill="var(--color-fase-cierre)" opacity="0.4" />
+                                            <circle cx="196" cy="94" r="22" fill="var(--color-primario)" />
+                                            <path d="M185 94l8 8 14-16" stroke="var(--color-superficie)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                                        @endif
+                                    </g>
                                 </g>
-                            </g>
-                        @endforeach
-                    </svg>
+                            @endforeach
+                        </svg>
+                    @endunless
 
                     <ol class="mt-6 flex flex-wrap gap-1.5">
                         @foreach (['inicio' => 'Inicio', 'planificacion' => 'Planificación', 'ejecucion' => 'Ejecución', 'seguimiento' => 'Seguimiento', 'cierre' => 'Cierre'] as $phaseKey => $label)
-                            <li class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-semibold"
+                            <li class="inline-flex items-center rounded-full px-2.5 py-1 text-sm font-semibold"
                                 style="background-color: var(--color-fase-{{ $phaseKey }}-fondo); color: var(--color-fase-{{ $phaseKey }});">
                                 {{ $label }}
                             </li>
                         @endforeach
                     </ol>
                 </div>
-
-                {{-- Borde curvo que une el panel con la zona del formulario --}}
-                <svg class="pointer-events-none absolute inset-y-0 -right-px h-full w-14 text-superficie" viewBox="0 0 56 640" preserveAspectRatio="none" fill="currentColor">
-                    <path d="M56 0H0C26 120 4 230 24 330C44 430 10 540 0 640H56Z" />
-                </svg>
             </section>
 
             {{-- Zona del formulario --}}
