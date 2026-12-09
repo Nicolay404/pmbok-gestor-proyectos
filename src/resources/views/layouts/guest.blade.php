@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 @php
-    // Imagen opcional del acceso: public/images/login-fondo.(jpg|webp|png). Sin ella se usa el degradado morado con las carpetas.
-    $loginImage = collect(['jpg', 'webp', 'png'])
-        ->map(fn (string $ext): string => 'images/login-fondo.'.$ext)
-        ->first(fn (string $path): bool => file_exists(public_path($path)));
-    $imageStyle = $loginImage ? "background-image: url('".asset($loginImage)."');" : '';
+    // Carrusel del panel: public/images/login-carrusel-N.(jpg|webp|png), en orden. Sin imágenes se usa el degradado con las carpetas.
+    $slides = collect(glob(public_path('images/login-carrusel-*.{jpg,webp,png}'), GLOB_BRACE) ?: [])
+        ->sort()
+        ->map(fn (string $file): string => 'images/'.basename($file))
+        ->values();
+    $slidePositions = ['50% 38%', '50% 40%', '62% 100%'];
+    $loginImage = $slides->first();
     // Fondo de pantalla completa: login-fondo-pantalla.* y, si no existe, la misma imagen del panel.
     $screenImage = collect(['jpg', 'webp', 'png'])
         ->map(fn (string $ext): string => 'images/login-fondo-pantalla.'.$ext)
@@ -41,14 +43,22 @@
         <div class="anim-card-enter grid w-full overflow-hidden rounded-[28px] bg-superficie p-0 shadow-[0_32px_80px_-24px_rgb(31_27_46_/_0.55)] lg:h-[710px] lg:grid-cols-[1.08fr_1fr] lg:rounded-[40px] lg:p-3">
 
             {{-- Panel de marca: decorativo; usa la imagen si existe o las carpetas de las cinco fases si no --}}
-            <section aria-hidden="true"
+            <section data-carousel
+                     aria-label="Presentación del producto"
                      class="guest-panel relative hidden overflow-hidden p-8 text-white lg:flex lg:flex-col lg:justify-between"
-                     style="clip-path: url(#guest-panel-clip); {{ $imageStyle }}">
-                @if ($loginImage)
-                    <span class="guest-panel-scrim absolute inset-0"></span>
+                     style="clip-path: url(#guest-panel-clip);">
+                @if ($slides->isNotEmpty())
+                    <div aria-hidden="true" class="absolute inset-0">
+                        @foreach ($slides as $n => $slide)
+                            <div data-slide-item
+                                 class="guest-slide {{ $n === 0 ? 'is-active' : '' }}"
+                                 style="background-image: url('{{ asset($slide) }}'); background-position: {{ $slidePositions[$n] ?? 'center' }};"></div>
+                        @endforeach
+                    </div>
+                    <span aria-hidden="true" class="guest-panel-scrim absolute inset-0"></span>
                 @endif
 
-                <div class="relative">
+                <div class="relative" aria-hidden="true">
                     <p class="anim-stagger inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-sm" style="--stagger: 0;">
                         <span class="size-2 rounded-full bg-salud-verde-fondo"></span>
                         Estándar PMBOK 7.ª edición
@@ -63,7 +73,7 @@
                     </p>
                 </div>
 
-                <div class="relative mt-8 pr-4">
+                <div class="relative mt-8 pr-4" aria-hidden="true">
                     @unless ($loginImage)
                         {{-- Carpetas de las cinco fases, una tras otra, con la última aprobada --}}
                         <svg viewBox="0 0 360 250" class="mx-auto w-full max-w-[26rem] drop-shadow-[0_18px_28px_rgb(31_27_46_/_0.35)]" fill="none">
@@ -94,6 +104,25 @@
                         @endforeach
                     </ol>
                 </div>
+                @if ($slides->count() > 1)
+                    {{-- Controles del carrusel: pausa y selección de imagen (WCAG 2.2.2) --}}
+                    <div role="group" aria-label="Carrusel de imágenes" class="absolute right-7 top-5 z-10 flex items-center">
+                        @foreach ($slides as $n => $slide)
+                            <button type="button" data-slide-dot="{{ $n }}"
+                                    aria-label="Ver imagen {{ $n + 1 }} de {{ $slides->count() }}"
+                                    aria-current="{{ $n === 0 ? 'true' : 'false' }}"
+                                    class="guest-dot group inline-flex size-11 items-center justify-center rounded-full">
+                                <span class="guest-dot-mark block h-2.5 rounded-full bg-white/55 transition-all"></span>
+                            </button>
+                        @endforeach
+                        <button type="button" data-carousel-toggle
+                                aria-label="Pausar carrusel"
+                                class="ml-1 inline-flex size-11 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20">
+                            <span data-icon-pause><x-icon name="pause" size="size-4" /></span>
+                            <span data-icon-play class="hidden"><x-icon name="play" size="size-4" /></span>
+                        </button>
+                    </div>
+                @endif
             </section>
 
             {{-- Zona del formulario --}}
@@ -115,5 +144,39 @@
         </div>
         </div>
     </div>
+
+    <script>
+        (() => {
+            const root = document.querySelector('[data-carousel]');
+            if (!root) { return; }
+            const slides = [...root.querySelectorAll('[data-slide-item]')];
+            const dots = [...root.querySelectorAll('[data-slide-dot]')];
+            const toggle = root.querySelector('[data-carousel-toggle]');
+            if (slides.length < 2 || !toggle) { return; }
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let current = 0;
+            let timer = null;
+
+            const show = (index) => {
+                current = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+                dots.forEach((dot, i) => dot.setAttribute('aria-current', i === current ? 'true' : 'false'));
+            };
+            const setToggle = (playing) => {
+                toggle.setAttribute('aria-label', playing ? 'Pausar carrusel' : 'Reanudar carrusel');
+                toggle.querySelector('[data-icon-pause]').classList.toggle('hidden', !playing);
+                toggle.querySelector('[data-icon-play]').classList.toggle('hidden', playing);
+            };
+            const stop = () => { clearInterval(timer); timer = null; setToggle(false); };
+            const play = () => { clearInterval(timer); timer = setInterval(() => show(current + 1), 6000); setToggle(true); };
+
+            dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); if (timer) { play(); } }));
+            toggle.addEventListener('click', () => (timer ? stop() : play()));
+
+            // Con "reducir movimiento" el carrusel arranca en pausa; la persona puede cambiar de imagen a mano.
+            reduceMotion.matches ? stop() : play();
+        })();
+    </script>
 </body>
 </html>
